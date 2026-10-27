@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image from "@/components/image";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { formatAED, formatDate } from "@/lib/format";

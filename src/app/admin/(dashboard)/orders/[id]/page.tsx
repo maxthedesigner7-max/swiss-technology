@@ -6,6 +6,7 @@ import { OrderItemsCard } from "@/components/admin/order-items-card";
 import { OrderProgress } from "@/components/admin/order-progress";
 import { OrderMessageCard } from "@/components/admin/order-message-card";
 import { PrintButton } from "@/components/admin/print-button";
+import { getActiveSession } from "@/lib/auth";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -71,6 +72,7 @@ const ACTION_LABELS: Record<string, string> = {
 
 export default async function AdminOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const isOwner = (await getActiveSession())?.role === "owner";
 
   const [order, settings] = await Promise.all([
     prisma.order.findUnique({
@@ -90,6 +92,17 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
   ]);
 
   if (!order) notFound();
+
+  // Units still returnable per line: bought minus every return that wasn't rejected.
+  const returnedQty = new Map<string, number>();
+  for (const entry of order.returns) {
+    if (entry.status === "rejected") continue;
+    for (const line of entry.items) {
+      returnedQty.set(line.orderItemId, (returnedQty.get(line.orderItemId) ?? 0) + line.qty);
+    }
+  }
+  const returnableQty = (item: { id: string; qty: number }) =>
+    Math.max(0, item.qty - (returnedQty.get(item.id) ?? 0));
 
   const subtotal = order.subtotal || order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
   const cogs = order.items.reduce((sum, item) => sum + item.costPrice * item.qty, 0);
@@ -163,19 +176,21 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               <ClipboardSlip />
               Packing slip
             </Link>
-            <PrintButton />
-            <form action={deleteOrder}>
-              <input type="hidden" name="id" value={order.id} />
-              <input type="hidden" name="redirectTo" value="/admin/orders" />
-              <ConfirmButton
-                message={`Delete order ${order.reference}? Held stock will be returned to the catalogue.`}
-                className="btn btn-outline text-red-600 hover:border-red-200 hover:bg-red-50"
-                title="Delete order"
-              >
-                <TrashIcon className="h-4 w-4" />
-                Delete
-              </ConfirmButton>
-            </form>
+            <PrintButton className="text-xs" />
+            {isOwner && (
+              <form action={deleteOrder}>
+                <input type="hidden" name="id" value={order.id} />
+                <input type="hidden" name="redirectTo" value="/admin/orders" />
+                <ConfirmButton
+                  message={`Delete order ${order.reference}? Held stock will be returned to the catalogue.`}
+                  className="btn btn-outline text-xs text-red-600 hover:border-red-200 hover:bg-red-50"
+                  title="Delete order"
+                >
+                  <TrashIcon className="h-4 w-4" />
+                  Delete
+                </ConfirmButton>
+              </form>
+            )}
           </div>
         </div>
       </div>
@@ -298,7 +313,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               })}
             </ul>
 
-            {order.items.length > 0 && order.items.some((item) => item.qty > 0) && (
+            {order.items.some((item) => returnableQty(item) > 0) && (
               <details className="border-t border-line px-5 py-3">
                 <summary className="cursor-pointer text-xs font-semibold text-brand marker:content-['']">
                   + Record a return
@@ -311,7 +326,10 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                       <div key={item.id} className="flex items-center justify-between gap-3">
                         <span className="min-w-0 truncate text-sm text-ink">
                           {item.name}
-                          <span className="ml-2 text-xs text-faint">ordered ×{item.qty}</span>
+                          <span className="ml-2 text-xs text-faint">
+                            ordered ×{item.qty}
+                            {returnableQty(item) < item.qty && ` · ${returnableQty(item)} returnable`}
+                          </span>
                         </span>
                         <label className="flex items-center gap-2 text-xs text-faint">
                           Return
@@ -319,7 +337,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                             type="number"
                             name={`qty-${item.id}`}
                             min={0}
-                            max={item.qty}
+                            max={returnableQty(item)}
                             defaultValue={0}
                             className="field w-20 py-1.5 text-sm"
                           />

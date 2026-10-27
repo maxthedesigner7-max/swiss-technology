@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "إتمام الطلب",
-  description: "أكمل طلبك — الاسم وبيانات التواصل وعنوان التوصيل.",
+  description: "أكمل طلبك — الاسم وبيانات التواصل وطريقة الاستلام.",
   robots: { index: false },
 };
 

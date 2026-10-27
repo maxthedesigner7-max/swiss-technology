@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/image";
 import Link from "next/link";
 import {
   ArrowRightIcon,
@@ -27,6 +27,7 @@ import { formatAED } from "@/lib/format";
 import { getAllActiveProducts } from "@/lib/queries";
 import { CATEGORIES, whatsappLink } from "@/lib/site";
 import { homeHighlights } from "@/lib/storefront";
+import { getStoreSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -76,7 +77,7 @@ const FEATURES = [
 ];
 
 export default async function HomePage() {
-  const products = await getAllActiveProducts();
+  const [products, settings] = await Promise.all([getAllActiveProducts(), getStoreSettings()]);
   const featured = products.filter((p) => p.featured).slice(0, 3);
   const latest = (featured.length ? featured : products.slice(0, 3)).slice(0, 3);
   const heroProduct = featured[0] ?? products[0];
@@ -286,7 +287,7 @@ export default async function HomePage() {
       <DealsSection locale="en" products={highlights.deals} />
       <BudgetSection locale="en" bands={highlights.bands} />
       <GradesSection locale="en" grades={highlights.grades} />
-      <StepsSection locale="en" />
+      <StepsSection locale="en" deliveryEnabled={settings.deliveryEnabled} />
 
       {/* ============ TESTIMONIALS ============ */}
       <section className="container-page py-14 sm:py-16">

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/image";
 import Link from "next/link";
 import {
   ArrowRightIcon,
@@ -28,6 +28,7 @@ import { formatAED } from "@/lib/format";
 import { getAllActiveProducts } from "@/lib/queries";
 import { CATEGORIES, whatsappLink } from "@/lib/site";
 import { homeHighlights } from "@/lib/storefront";
+import { getStoreSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ const FEATURES = [
 ];
 
 export default async function ArabicHomePage() {
-  const products = await getAllActiveProducts();
+  const [products, settings] = await Promise.all([getAllActiveProducts(), getStoreSettings()]);
   const featured = products.filter((p) => p.featured).slice(0, 3);
   const latest = (featured.length ? featured : products.slice(0, 3)).slice(0, 3);
   const heroProduct = featured[0] ?? products[0];
@@ -249,7 +250,7 @@ export default async function ArabicHomePage() {
 
       <BudgetSection locale="ar" bands={highlights.bands} />
       <DealsSection locale="ar" products={highlights.deals} />
-      <StepsSection locale="ar" />
+      <StepsSection locale="ar" deliveryEnabled={settings.deliveryEnabled} />
       <GradesSection locale="ar" grades={highlights.grades} />
 
       {/* ============ TESTIMONIALS ============ */}

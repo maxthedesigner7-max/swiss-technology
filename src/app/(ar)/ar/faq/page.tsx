@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { WhatsAppIcon } from "@/components/icons";
+import { getStoreSettings } from "@/lib/settings";
 import { whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -42,7 +43,18 @@ const FAQS = [
   },
 ];
 
-export default function ArabicFaqPage() {
+// Answers that change while home delivery is switched off in Admin → Settings.
+const PICKUP_ONLY_ANSWERS: Record<string, string> = {
+  "كيف يتم التوصيل والاستلام؟":
+    "حاليًا يتم استلام الطلبات من متجرنا في عجمان مجانًا، ولا يتوفر التوصيل في الوقت الحالي. سنراسلك عبر واتساب عندما يصبح جهازك جاهزًا. يتم فحص كل جهاز مرة أخيرة قبل مغادرته المتجر.",
+};
+
+export default async function ArabicFaqPage() {
+  const { deliveryEnabled } = await getStoreSettings();
+  const faqs = FAQS.map((faq) =>
+    !deliveryEnabled && PICKUP_ONLY_ANSWERS[faq.q] ? { ...faq, a: PICKUP_ONLY_ANSWERS[faq.q] } : faq,
+  );
+
   return (
     <>
       <section className="border-b border-line bg-surface">
@@ -57,7 +69,7 @@ export default function ArabicFaqPage() {
 
       <section className="container-page py-12">
         <div className="mx-auto max-w-3xl space-y-4">
-          {FAQS.map((faq) => (
+          {faqs.map((faq) => (
             <details key={faq.q} className="card p-5">
               <summary className="cursor-pointer text-sm font-semibold text-ink">{faq.q}</summary>
               <p className="mt-3 text-sm leading-relaxed text-muted">{faq.a}</p>

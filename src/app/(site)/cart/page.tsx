@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CartView } from "@/components/cart-view";
+import { getStoreSettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Your cart",
@@ -7,7 +8,9 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function CartPage() {
+export default async function CartPage() {
+  const settings = await getStoreSettings();
+
   return (
     <>
       <section className="border-b border-line bg-surface">
@@ -19,7 +22,7 @@ export default function CartPage() {
         </div>
       </section>
 
-      <CartView />
+      <CartView settings={settings} />
     </>
   );
 }

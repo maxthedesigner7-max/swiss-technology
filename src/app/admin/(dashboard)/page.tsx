@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image from "@/components/image";
 import Link from "next/link";
 import { AreaChart } from "@/components/admin/area-chart";
 import { AutoSubmitForm } from "@/components/admin/form-controls";
@@ -523,30 +523,71 @@ export default async function AdminDashboardPage({
             ))}
           </div>
 
-          <section className="card p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-sm font-semibold text-ink">{showMoney ? "Booked revenue" : "Orders"}</h2>
-                <p className="mt-0.5 text-xs text-faint">
-                  {windowOrders} order{windowOrders === 1 ? "" : "s"}
-                  {showMoney && ` · ${formatAED(windowRevenue)} booked`}
-                </p>
+          <div className="space-y-6">
+            <section className="card p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-semibold text-ink">{showMoney ? "Booked revenue" : "Orders"}</h2>
+                  <p className="mt-0.5 text-xs text-faint">
+                    {windowOrders} order{windowOrders === 1 ? "" : "s"}
+                    {showMoney && ` · ${formatAED(windowRevenue)} booked`}
+                  </p>
+                </div>
+                {showMoney && <p className="text-lg font-bold tracking-tight text-ink">{formatAED(windowRevenue)}</p>}
               </div>
-              {showMoney && <p className="text-lg font-bold tracking-tight text-ink">{formatAED(windowRevenue)}</p>}
-            </div>
-            <div className="mt-4">
-              <AreaChart
-                format={showMoney ? "aed" : "count"}
-                ariaLabel={showMoney ? `Booked revenue, ${activeRange.label}` : `Orders, ${activeRange.label}`}
-                points={buckets.map((bucket) => ({
-                  label: bucket.label,
-                  short: bucket.short,
-                  value: showMoney ? bucket.revenue : bucket.orders,
-                  detail: showMoney ? `${bucket.orders} order${bucket.orders === 1 ? "" : "s"}` : undefined,
-                }))}
-              />
-            </div>
-          </section>
+              <div className="mt-4">
+                <AreaChart
+                  format={showMoney ? "aed" : "count"}
+                  ariaLabel={showMoney ? `Booked revenue, ${activeRange.label}` : `Orders, ${activeRange.label}`}
+                  points={buckets.map((bucket) => ({
+                    label: bucket.label,
+                    short: bucket.short,
+                    value: showMoney ? bucket.revenue : bucket.orders,
+                    detail: showMoney ? `${bucket.orders} order${bucket.orders === 1 ? "" : "s"}` : undefined,
+                  }))}
+                />
+              </div>
+            </section>
+
+            <section className="card overflow-hidden">
+              <div className="flex items-center justify-between border-b border-line px-5 py-4">
+                <h2 className="text-sm font-semibold text-ink">Recent orders</h2>
+                <Link href="/admin/orders" className="group flex items-center gap-1 text-xs font-semibold text-brand hover:underline">
+                  All orders <ArrowRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                </Link>
+              </div>
+
+              {recentOrders.length === 0 ? (
+                <p className="px-5 py-8 text-center text-sm text-muted">No orders yet.</p>
+              ) : (
+                <ul className="divide-y divide-line">
+                  {recentOrders.map((order) => (
+                    <li key={order.id}>
+                      <Link
+                        href={`/admin/orders/${order.id}`}
+                        className="flex items-center gap-3 px-5 py-3 transition hover:bg-surface/60"
+                      >
+                        <Avatar name={order.customer} />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-ink">
+                            {order.customer} <span className="font-mono text-xs font-medium text-faint">· {order.reference}</span>
+                          </p>
+                          <p className="truncate text-xs text-muted">
+                            {order.items.map((item) => item.name).join(", ") || "—"}
+                          </p>
+                        </div>
+                        <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
+                          <StatusPill status={order.status} />
+                          <StatusPill status={order.paymentStatus} label={paymentStatusLabel(order.paymentStatus)} />
+                        </div>
+                        <p className="w-24 shrink-0 text-end text-sm font-bold text-ink">{formatAED(order.total)}</p>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
 
           <section className="card order-first overflow-hidden xl:order-none">
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
@@ -649,45 +690,6 @@ export default async function AdminDashboardPage({
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <div className="space-y-6">
-            <section className="card overflow-hidden">
-              <div className="flex items-center justify-between border-b border-line px-5 py-4">
-                <h2 className="text-sm font-semibold text-ink">Recent orders</h2>
-                <Link href="/admin/orders" className="group flex items-center gap-1 text-xs font-semibold text-brand hover:underline">
-                  All orders <ArrowRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-                </Link>
-              </div>
-
-              {recentOrders.length === 0 ? (
-                <p className="px-5 py-8 text-center text-sm text-muted">No orders yet.</p>
-              ) : (
-                <ul className="divide-y divide-line">
-                  {recentOrders.map((order) => (
-                    <li key={order.id}>
-                      <Link
-                        href={`/admin/orders/${order.id}`}
-                        className="flex items-center gap-3 px-5 py-3 transition hover:bg-surface/60"
-                      >
-                        <Avatar name={order.customer} />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-ink">
-                            {order.customer} <span className="font-mono text-xs font-medium text-faint">· {order.reference}</span>
-                          </p>
-                          <p className="truncate text-xs text-muted">
-                            {order.items.map((item) => item.name).join(", ") || "—"}
-                          </p>
-                        </div>
-                        <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
-                          <StatusPill status={order.status} />
-                          <StatusPill status={order.paymentStatus} label={paymentStatusLabel(order.paymentStatus)} />
-                        </div>
-                        <p className="w-24 shrink-0 text-end text-sm font-bold text-ink">{formatAED(order.total)}</p>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
             <section className="card overflow-hidden">
               <div className="flex items-center justify-between border-b border-line px-5 py-4">
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">

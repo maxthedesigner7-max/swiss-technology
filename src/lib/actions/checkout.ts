@@ -13,10 +13,10 @@ import { rateLimit, requestIp } from "@/lib/rate-limit";
 import { attachDevicesToLine } from "@/lib/units";
 import {
   deliveryFeeForStore,
+  enabledFulfillmentOptions,
   enabledPaymentOptions,
 } from "@/lib/store-config";
 import {
-  FULFILLMENT_OPTIONS,
   paymentLabel,
   paymentStatusForMethod,
 } from "@/lib/site";
@@ -128,9 +128,11 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const settings = await getStoreSettings();
   const enabledPayments = enabledPaymentOptions(settings);
 
-  const fulfillment = FULFILLMENT_OPTIONS.some((option) => option.value === values.fulfillment)
+  // Only what the store offers: with delivery off, every order is a pickup.
+  const fulfillmentOptions = enabledFulfillmentOptions(settings);
+  const fulfillment = fulfillmentOptions.some((option) => option.value === values.fulfillment)
     ? values.fulfillment
-    : "delivery";
+    : fulfillmentOptions[0].value;
   const selectedPayment = enabledPayments.find((option) => option.value === values.paymentMethod);
   const paymentMethod = selectedPayment?.value ?? enabledPayments[0]?.value ?? "";
 

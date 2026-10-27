@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WhatsAppIcon } from "@/components/icons";
+import { getStoreSettings } from "@/lib/settings";
 import { SITE, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -66,7 +67,21 @@ const FAQS: { section: string; items: { q: string; a: string }[] }[] = [
   },
 ];
 
-export default function FaqPage() {
+// Answers that change while home delivery is switched off in Admin → Settings.
+const PICKUP_ONLY_ANSWERS: Record<string, string> = {
+  "Do you deliver?":
+    "Not at the moment — orders are collected from our Ajman store, free of charge. We'll message you on WhatsApp when your device is ready.",
+};
+
+export default async function FaqPage() {
+  const { deliveryEnabled } = await getStoreSettings();
+  const faqs = FAQS.map((group) => ({
+    ...group,
+    items: group.items.map((item) =>
+      !deliveryEnabled && PICKUP_ONLY_ANSWERS[item.q] ? { ...item, a: PICKUP_ONLY_ANSWERS[item.q] } : item,
+    ),
+  }));
+
   return (
     <>
       <section className="border-b border-line bg-surface">
@@ -81,7 +96,7 @@ export default function FaqPage() {
 
       <div className="container-page grid gap-10 py-12 lg:grid-cols-[1fr_300px] lg:gap-16">
         <div className="space-y-10">
-          {FAQS.map((group) => (
+          {faqs.map((group) => (
             <section key={group.section}>
               <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-brand">{group.section}</h2>
               <div className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">

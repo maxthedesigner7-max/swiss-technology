@@ -117,6 +117,21 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
             <p className="mt-1 text-xs text-muted">
               Catalogue prices remain tax-inclusive. The VAT rate is used to split invoices correctly.
             </p>
+            <label className="mt-4 flex items-start gap-3 rounded-xl border border-line p-3 transition hover:border-faint">
+              <input
+                type="checkbox"
+                name="deliveryEnabled"
+                defaultChecked={settings.deliveryEnabled}
+                className="mt-0.5 h-4 w-4 accent-[#f10e0e]"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-ink">Home delivery</span>
+                <span className="mt-0.5 block text-xs text-muted">
+                  Off: checkout offers in-store pickup only, and cash on delivery is hidden. The fees below apply
+                  only while delivery is on.
+                </span>
+              </span>
+            </label>
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
               <div>
                 <label className="label" htmlFor="settings-delivery-fee">

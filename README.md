@@ -440,7 +440,8 @@ _reference/
   classes.
 - All product imagery is local, so the site does not hotlink the live store. Photos uploaded through
   the admin are stored under `public/uploads/products/` and served by Next; pasted https image URLs
-  are also supported (`next.config.ts` whitelists remote https images).
+  are also supported: they load straight from their own site (`src/components/image.tsx`), so the
+  image optimizer only ever resizes this shop's files and `next.config.ts` allows no remote hosts.
 - Data pages are `force-dynamic`, so changes made in the admin panel appear immediately without a
   rebuild.
 

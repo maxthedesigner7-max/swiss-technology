@@ -1,4 +1,4 @@
-import { PAYMENT_OPTIONS } from "@/lib/site";
+import { FULFILLMENT_OPTIONS, PAYMENT_OPTIONS } from "@/lib/site";
 
 /**
  * Plain settings shape shared by server pages/actions and the checkout client.
@@ -13,6 +13,7 @@ export type StoreSettings = {
   city: string;
   country: string;
   trn: string;
+  deliveryEnabled: boolean; // false = in-store pickup only
   deliveryFee: number;
   freeDeliveryOver: number;
   vatRate: number; // basis points, 500 = 5%
@@ -31,6 +32,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   city: "Ajman",
   country: "United Arab Emirates",
   trn: "",
+  deliveryEnabled: true,
   deliveryFee: 25,
   freeDeliveryOver: 1000,
   vatRate: 500,
@@ -61,18 +63,25 @@ export function vatRatePercent(rateBps: number): string {
   return (Math.max(0, rateBps) / 100).toFixed(2).replace(/\.?0+$/, "");
 }
 
-export function enabledPaymentOptions(
-  settings: Pick<StoreSettings, "codEnabled" | "payInStoreEnabled" | "bankTransferEnabled">,
-) {
+type PaymentSettings = Pick<
+  StoreSettings,
+  "deliveryEnabled" | "codEnabled" | "payInStoreEnabled" | "bankTransferEnabled"
+>;
+
+/** Delivery and/or pickup, as offered at checkout. Pickup is always available. */
+export function enabledFulfillmentOptions(settings: Pick<StoreSettings, "deliveryEnabled">) {
+  return FULFILLMENT_OPTIONS.filter((option) => option.value !== "delivery" || settings.deliveryEnabled);
+}
+
+export function enabledPaymentOptions(settings: PaymentSettings) {
   return PAYMENT_OPTIONS.filter((option) => {
-    if (option.value === "cash-on-delivery") return settings.codEnabled;
+    // Cash on delivery needs a courier, so it goes when delivery is switched off.
+    if (option.value === "cash-on-delivery") return settings.codEnabled && settings.deliveryEnabled;
     if (option.value === "pay-in-store") return settings.payInStoreEnabled;
     return settings.bankTransferEnabled;
   });
 }
 
-export function enabledPaymentValues(
-  settings: Pick<StoreSettings, "codEnabled" | "payInStoreEnabled" | "bankTransferEnabled">,
-): string[] {
+export function enabledPaymentValues(settings: PaymentSettings): string[] {
   return enabledPaymentOptions(settings).map((option) => option.value);
 }

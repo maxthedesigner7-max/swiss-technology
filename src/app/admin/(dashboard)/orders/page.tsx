@@ -244,16 +244,18 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                   </div>
                   <div className="flex items-center gap-3">
                     <p className="text-base font-bold text-ink">{formatAED(order.total)}</p>
-                    <form action={deleteOrder}>
-                      <input type="hidden" name="id" value={order.id} />
-                      <ConfirmButton
-                        message={`Delete order ${order.reference}? Held stock will be returned to the catalogue.`}
-                        className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-red-50 hover:text-red-600"
-                        title="Delete order"
-                      >
-                        <TrashIcon className="h-4 w-4" />
-                      </ConfirmButton>
-                    </form>
+                    {user?.role === "owner" && (
+                      <form action={deleteOrder}>
+                        <input type="hidden" name="id" value={order.id} />
+                        <ConfirmButton
+                          message={`Delete order ${order.reference}? Held stock will be returned to the catalogue.`}
+                          className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-red-50 hover:text-red-600"
+                          title="Delete order"
+                        >
+                          <TrashIcon className="h-4 w-4" />
+                        </ConfirmButton>
+                      </form>
+                    )}
                   </div>
                 </div>
 

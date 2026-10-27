@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Prisma } from "@prisma/client";
-import Image from "next/image";
+import Image from "@/components/image";
 import Link from "next/link";
 import {
   ArrowRightIcon,

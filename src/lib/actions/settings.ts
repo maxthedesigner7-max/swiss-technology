@@ -33,6 +33,7 @@ export async function saveSettings(
   const city = str(formData, "city");
   const country = str(formData, "country");
   const trn = str(formData, "trn");
+  const deliveryEnabled = formData.get("deliveryEnabled") === "on";
   const deliveryFee = int(formData, "deliveryFee");
   const freeDeliveryOver = int(formData, "freeDeliveryOver");
   const vatPercent = Number(str(formData, "vatRate"));
@@ -53,8 +54,12 @@ export async function saveSettings(
   }
   if (deliveryFee < 0) return { error: "Delivery fee cannot be negative." };
   if (freeDeliveryOver < 0) return { error: "Free-delivery threshold cannot be negative." };
-  if (!codEnabled && !payInStoreEnabled && !bankTransferEnabled) {
-    return { error: "Enable at least one payment method." };
+  if (!(codEnabled && deliveryEnabled) && !payInStoreEnabled && !bankTransferEnabled) {
+    return {
+      error: deliveryEnabled
+        ? "Enable at least one payment method."
+        : "With delivery off, enable pay in store or bank transfer — cash on delivery needs delivery.",
+    };
   }
 
   const data = {
@@ -66,6 +71,7 @@ export async function saveSettings(
     city,
     country,
     trn,
+    deliveryEnabled,
     deliveryFee,
     freeDeliveryOver,
     vatRate: Math.round(vatPercent * 100),

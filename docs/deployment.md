@@ -187,7 +187,7 @@ WantedBy=multi-user.target
 ### 4.3 TLS
 
 `deploy/nginx.conf` is a ready-to-edit reverse proxy: HTTP → HTTPS redirect,
-TLS 1.2/1.3, HSTS, a 12 MB body cap, static caching for `/uploads/` and a
+TLS 1.2/1.3, HSTS, a 12 MB body cap, static caching for uploaded photos under `/media/` and a
 `/api/health` location with logging switched off. Point the certificate paths
 at your certificates and reload nginx.
 

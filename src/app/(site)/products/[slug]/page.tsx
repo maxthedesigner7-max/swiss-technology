@@ -24,6 +24,7 @@ import { formatAED } from "@/lib/format";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { getProductBySlug, getRelatedProducts } from "@/lib/queries";
 import { categoryLabel, CONDITION_STYLES, productWhatsAppMessage, SITE, whatsappLink } from "@/lib/site";
+import { getStoreSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,10 @@ export default async function ProductPage({ params }: PageProps) {
   // Fire-and-forget view counter.
   await prisma.product.update({ where: { slug }, data: { views: { increment: 1 } } }).catch(() => {});
 
-  const related = await getRelatedProducts(product.category, product.id, 4);
+  const [related, settings] = await Promise.all([
+    getRelatedProducts(product.category, product.id, 4),
+    getStoreSettings(),
+  ]);
   const specs = [
     ["Brand", product.brand],
     ["Category", categoryLabel(product.category)],
@@ -183,10 +187,12 @@ export default async function ProductPage({ params }: PageProps) {
               <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
               Free pickup at our store in {SITE.city}
             </li>
-            <li className="flex items-start gap-2.5">
-              <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-              Delivery available — message us for details and fees
-            </li>
+            {settings.deliveryEnabled && (
+              <li className="flex items-start gap-2.5">
+                <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                Delivery available — message us for details and fees
+              </li>
+            )}
           </ul>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">

@@ -237,6 +237,7 @@ model StoreSetting {
   city                String   @default("Ajman")
   country             String   @default("United Arab Emirates")
   trn                 String   @default("")
+  deliveryEnabled     Boolean  @default(true) // off = in-store pickup only
   deliveryFee         Int      @default(25)
   freeDeliveryOver    Int      @default(1000)
   vatRate             Int      @default(500) // basis points: 500 = 5%

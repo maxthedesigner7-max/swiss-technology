@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image from "@/components/image";
 import Link from "next/link";
 import { BulkSelectAll } from "@/components/admin/bulk-select-all";
 import { ConfirmButton } from "@/components/admin/form-controls";
@@ -372,7 +372,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                         </td>
                         <td data-col="stock" className="px-4 py-3">
                           <span
-                            className={`badge ${
+                            className={`badge whitespace-nowrap ${
                               product.stock === 0
                                 ? "bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200"
                                 : lowStock

@@ -40,3 +40,17 @@ export function slugify(input: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
 }
+
+/**
+ * A period-over-period change: "▲ 12%", "▼ 4%", or "▲ 8.6×" once growth
+ * passes 3× — against a near-empty previous period a four-digit percentage
+ * reads as noise.
+ */
+export function formatDelta(value: number): string {
+  const arrow = value > 0 ? "▲" : value < 0 ? "▼" : "•";
+  if (value >= 200) {
+    const multiple = (100 + value) / 100;
+    return `${arrow} ${multiple < 10 ? multiple.toFixed(1) : Math.round(multiple)}×`;
+  }
+  return `${arrow} ${Math.abs(value)}%`;
+}

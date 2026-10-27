@@ -12,7 +12,7 @@ import {
   TruckIcon,
   WalletIcon,
 } from "@/components/icons";
-import { formatAED, formatDate } from "@/lib/format";
+import { formatAED, formatDate, formatDelta } from "@/lib/format";
 import { requirePermission } from "@/lib/auth";
 import {
   getReportSnapshot,
@@ -242,7 +242,7 @@ export default async function AdminReportsPage({
                 <p className={`mt-2 text-xs font-semibold ${deltaClass(card.delta)}`}>
                   {card.delta === null
                     ? "No prior baseline"
-                    : `${card.delta > 0 ? "▲" : card.delta < 0 ? "▼" : "•"} ${Math.abs(card.delta)}% vs previous period`}
+                    : `${formatDelta(card.delta)} vs previous period`}
                 </p>
               )}
             </div>
@@ -297,9 +297,7 @@ export default async function AdminReportsPage({
                     ? "No comparison for all time"
                     : metrics.revenueDelta === null
                       ? "No prior baseline"
-                      : `${metrics.revenueDelta > 0 ? "▲" : metrics.revenueDelta < 0 ? "▼" : "•"} ${Math.abs(
-                          metrics.revenueDelta,
-                        )}%`}
+                      : formatDelta(metrics.revenueDelta)}
                 </p>
               </div>
             </div>

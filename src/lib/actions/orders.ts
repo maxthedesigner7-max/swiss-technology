@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logActivity } from "@/lib/activity";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { discountAmountForSnapshot } from "@/lib/discounts";
 import { logStockMovement } from "@/lib/inventory";
@@ -511,13 +511,28 @@ export async function createReturn(formData: FormData): Promise<void> {
   const orderId = str(formData, "orderId");
   if (!orderId) return;
 
-  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      items: true,
+      returns: { where: { status: { not: "rejected" } }, include: { items: true } },
+    },
+  });
   if (!order) return;
+
+  // A line can't be returned more times than it was bought, across all returns.
+  const alreadyReturned = new Map<string, number>();
+  for (const entry of order.returns) {
+    for (const line of entry.items) {
+      alreadyReturned.set(line.orderItemId, (alreadyReturned.get(line.orderItemId) ?? 0) + line.qty);
+    }
+  }
 
   const picks = order.items
     .map((item) => {
       const qty = Math.floor(Number(formData.get(`qty-${item.id}`) ?? 0));
-      return { item, qty: Number.isFinite(qty) ? Math.min(Math.max(0, qty), item.qty) : 0 };
+      const returnable = Math.max(0, item.qty - (alreadyReturned.get(item.id) ?? 0));
+      return { item, qty: Number.isFinite(qty) ? Math.min(Math.max(0, qty), returnable) : 0 };
     })
     .filter((pick) => pick.qty > 0);
 
@@ -708,7 +723,9 @@ export async function updateReturnStatus(formData: FormData): Promise<void> {
  * ---------------------------------------------------------------- */
 
 export async function deleteOrder(formData: FormData): Promise<void> {
-  const actor = await requireAdmin();
+  // Deleting removes an invoiced sale from the books, so only the owner may;
+  // everyone else cancels instead.
+  const actor = await requireRole("owner");
   const id = str(formData, "id");
   const redirectTo = str(formData, "redirectTo");
   if (!id) return;
@@ -754,6 +771,14 @@ export async function deleteOrder(formData: FormData): Promise<void> {
         });
       }
     }
+    // Like cancelling, deleting gives the coupon redemption back to the pool.
+    if (order.discountId && !order.discountReleased) {
+      await tx.discount.updateMany({
+        where: { id: order.discountId, usedCount: { gt: 0 } },
+        data: { usedCount: { decrement: 1 } },
+      });
+    }
+
     await tx.order.delete({ where: { id } });
   });
 

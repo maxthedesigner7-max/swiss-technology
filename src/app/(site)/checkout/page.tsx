@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Checkout",
-  description: "Complete your order — name, contact details and delivery address.",
+  description: "Complete your order — your name, contact details and how you'd like to receive it.",
   robots: { index: false },
 };
 

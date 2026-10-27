@@ -1,15 +1,15 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/image";
 import Link from "next/link";
 import { ArrowRightIcon, CartIcon, MinusIcon, PlusIcon, TrashIcon } from "@/components/icons";
 import { formatAED } from "@/lib/format";
-import { deliveryFeeFor, FREE_DELIVERY_OVER, SITE } from "@/lib/site";
+import { deliveryFeeForStore, type StoreSettings } from "@/lib/store-config";
 import { useCart } from "@/lib/use-cart";
 import { useProductsBySlugs } from "@/lib/use-products-by-slugs";
 import { useCopy } from "@/i18n/provider";
 
-export function CartView() {
+export function CartView({ settings }: { settings: StoreSettings }) {
   const { lines, ready, setQty, remove, clear } = useCart();
   const copy = useCopy();
   const base = copy.base;
@@ -25,7 +25,8 @@ export function CartView() {
   const available = rows.filter((row) => row.product && row.product.stock > 0);
   const subtotal = available.reduce((sum, row) => sum + (row.product?.price ?? 0) * row.qty, 0);
   const itemCount = available.reduce((sum, row) => sum + row.qty, 0);
-  const delivery = deliveryFeeFor(subtotal, "delivery");
+  // The estimate uses the store's own settings; with delivery off it's a free pickup.
+  const delivery = deliveryFeeForStore(subtotal, settings.deliveryEnabled ? "delivery" : "pickup", settings);
   const hasUnavailable = rows.some((row) => !row.product || row.product.stock < 1);
 
   if (!ready) {
@@ -199,7 +200,7 @@ export function CartView() {
               <dd className="font-semibold text-ink">{formatAED(subtotal)}</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-muted">{copy.cart.delivery} (estimate)</dt>
+              <dt className="text-muted">{settings.deliveryEnabled ? copy.cart.delivery : copy.cart.pickup}</dt>
               <dd className="font-semibold text-ink">{delivery === 0 ? copy.cart.free : formatAED(delivery)}</dd>
             </div>
             <div className="flex items-center justify-between border-t border-line pt-2 text-base">
@@ -209,9 +210,15 @@ export function CartView() {
           </dl>
 
           <p className="mt-3 rounded-lg bg-surface px-3 py-2 text-[11px] leading-relaxed text-muted">
-            {subtotal >= FREE_DELIVERY_OVER
-              ? copy.cart.freeDeliveryHint
-              : `Free delivery on orders over ${formatAED(FREE_DELIVERY_OVER)}. Pickup from our ${SITE.city} store is always free.`}
+            {!settings.deliveryEnabled
+              ? copy.cart.pickupHint.replace("{city}", settings.city)
+              : settings.freeDeliveryOver <= 0
+                ? copy.cart.pickupHint.replace("{city}", settings.city)
+                : subtotal >= settings.freeDeliveryOver
+                  ? copy.cart.freeDeliveryHint
+                  : copy.cart.deliveryOverHint
+                      .replace("{amount}", formatAED(settings.freeDeliveryOver))
+                      .replace("{city}", settings.city)}
           </p>
 
           {hasUnavailable && (

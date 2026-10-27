@@ -40,10 +40,10 @@ const nextConfig: NextConfig = {
   // with working buttons (Next blocks its dev scripts for non-localhost hosts).
   // Update the address if the PC's local IP changes (`ipconfig`).
   allowedDevOrigins: ["192.168.70.137"],
+  // No remote hosts: pasted https image URLs skip the optimizer and load
+  // directly (see src/components/image.tsx), so it only ever resizes our files.
   images: {
-    // Product images are uploaded locally, but the admin can also paste any
-    // https image URL (manufacturer shots, supplier feeds, etc.).
-    remotePatterns: [{ protocol: "https", hostname: "**" }],
+    remotePatterns: [],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

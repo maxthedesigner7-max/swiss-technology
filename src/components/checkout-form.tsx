@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/image";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import {
@@ -21,11 +21,11 @@ import { previewDiscount, type DiscountPreviewState } from "@/lib/actions/discou
 import { formatAED } from "@/lib/format";
 import {
   deliveryFeeForStore,
+  enabledFulfillmentOptions,
   enabledPaymentOptions,
   type StoreSettings,
 } from "@/lib/store-config";
 import {
-  FULFILLMENT_OPTIONS,
   paymentLabel,
   SITE,
   whatsappLink,
@@ -82,7 +82,8 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
   const base = copy.base;
   const { lines, ready, clear } = useCart();
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, null);
-  const [fulfillment, setFulfillment] = useState("delivery");
+  const fulfillmentOptions = enabledFulfillmentOptions(settings);
+  const [fulfillment, setFulfillment] = useState<string>(fulfillmentOptions[0].value);
   const paymentOptions = enabledPaymentOptions(settings);
   const [paymentMethod, setPaymentMethod] = useState<string>(paymentOptions[0]?.value ?? "");
   const [discountCode, setDiscountCode] = useState(
@@ -331,9 +332,11 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
           </section>
 
           <section className="card p-5">
-            <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-faint">{copy.checkout.deliveryOrPickup}</h2>
+            <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-faint">
+              {settings.deliveryEnabled ? copy.checkout.deliveryOrPickup : copy.checkout.pickupOnly}
+            </h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {FULFILLMENT_OPTIONS.map((option) => (
+              {fulfillmentOptions.map((option) => (
                 <ChoiceCard
                   key={option.value}
                   name="fulfillment"

@@ -172,7 +172,7 @@ Beyond vanity numbers, resale electronics businesses track:
 | Analytics / reports + date ranges | ✅ Done | 7 / 30 / 90 / 365 day, all-time and custom ranges; KPIs, trend, product/category/customer/returns/inventory breakdowns, CSV exports |
 | Settings (store, delivery fees, VAT, payments) | ✅ Done | Owner-only singleton settings drive checkout, invoices and delivery rules |
 | Staff & roles, audit log | ✅ Done | Owner / manager / staff roles, per-user extra-access grants, safe deactivation, password resets, immediate re-checks, and a searchable cross-record audit log at `/admin/activity` |
-| ⌘K palette, dark mode | ❌ Missing | Notification bell shipped; command palette and theme still open |
+| ⌘K palette, dark mode | ⚠️ Partly done | Notification bell and Ctrl/⌘K command palette shipped (`command-palette.tsx`); dark mode still open |
 | CSV import/export | ✅ Done | Reporting exports plus authenticated catalogue export, template, preview and commit import; scheduled exports still open |
 | Content/CMS for banners & home sections | ❌ Missing | Home content is code |
 | Arabic / RTL storefront | ✅ Done | Full storefront at `/ar` with the original site's Arabic chrome, a translated catalogue (descriptions, features, colours), one shared dictionary, RTL layout and a language switch |
@@ -378,5 +378,5 @@ Implemented (October 2026):
   account (`AdminUser.preferences`), so they follow the person between devices, with a browser copy for
   instant paint.
 
-Still open from the roadmap: CMS, command palette/dark mode, scheduled report delivery, and automatic
-email/WhatsApp notifications.
+Still open from the roadmap: CMS, dark mode, scheduled report delivery, and automatic
+email/WhatsApp notifications. (The Ctrl/⌘K command palette has since shipped.)

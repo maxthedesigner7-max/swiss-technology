@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/image";
 import Link from "next/link";
 import {
   BatteryIcon,
@@ -308,8 +308,10 @@ export function GradesSection({ locale, grades }: { locale: Locale; grades: Grad
 
 const STEP_ICONS = [SearchIcon, CartIcon, TruckIcon, ShieldCheckIcon];
 
-export function StepsSection({ locale }: { locale: Locale }) {
+export function StepsSection({ locale, deliveryEnabled }: { locale: Locale; deliveryEnabled: boolean }) {
   const copy = copyFor(locale);
+  // Step 3 is "pick up or delivery"; with delivery off it becomes pickup only.
+  const steps = deliveryEnabled ? copy.home.steps : copy.home.steps.map((step, index) => (index === 2 ? copy.home.pickupStep : step));
 
   return (
     <section className="bg-surface py-14 sm:py-16">
@@ -318,8 +320,8 @@ export function StepsSection({ locale }: { locale: Locale }) {
         <ol className="relative mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {/* Connecting rule behind the step icons on wide screens. */}
           <span className="pointer-events-none absolute inset-x-[12.5%] top-[2.6rem] hidden h-px bg-gradient-to-r from-transparent via-brand/30 to-transparent lg:block" />
-          {copy.home.steps.map((step, index) => {
-            const Icon = STEP_ICONS[index] ?? ShieldCheckIcon;
+          {steps.map((step, index) => {
+            const Icon = index === 2 && !deliveryEnabled ? StoreIcon : (STEP_ICONS[index] ?? ShieldCheckIcon);
             return (
               <li key={step.title} data-reveal className="relative rounded-2xl border border-line bg-white p-5">
                 <div className="flex items-center gap-3">

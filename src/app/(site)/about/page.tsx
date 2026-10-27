@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRightIcon, CheckIcon, MapPinIcon, ShieldCheckIcon, StarIcon } from "@/components/icons";
+import { getStoreSettings } from "@/lib/settings";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -8,7 +9,8 @@ export const metadata: Metadata = {
   description: `${SITE.name} sells certified pre-owned devices in ${SITE.city}, ${SITE.country}.`,
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { deliveryEnabled } = await getStoreSettings();
   return (
     <>
       <section className="border-b border-line bg-surface">
@@ -51,7 +53,7 @@ export default function AboutPage() {
                 "7-day warranty on every device",
                 "Straight answers on WhatsApp",
                 "Fair buy-back and trade-in",
-                "Pickup in Ajman, delivery available",
+                deliveryEnabled ? "Pickup in Ajman, delivery available" : "Free pickup from our Ajman store",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />

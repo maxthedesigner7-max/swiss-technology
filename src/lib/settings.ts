@@ -23,6 +23,7 @@ export async function getStoreSettings(): Promise<StoreSettings> {
       city: row.city || DEFAULT_STORE_SETTINGS.city,
       country: row.country || DEFAULT_STORE_SETTINGS.country,
       trn: row.trn ?? "",
+      deliveryEnabled: row.deliveryEnabled,
       deliveryFee: Math.max(0, Math.round(row.deliveryFee)),
       freeDeliveryOver: Math.max(0, Math.round(row.freeDeliveryOver)),
       vatRate: Math.max(0, Math.min(10000, Math.round(row.vatRate))),

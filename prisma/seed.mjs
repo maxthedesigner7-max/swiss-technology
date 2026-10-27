@@ -141,12 +141,15 @@ async function main() {
       city: 'Ajman',
       country: 'United Arab Emirates',
       trn: '',
+      // A real store starts as in-store pickup paid at the counter; the sample
+      // data keeps every option on so all order types have something to show.
+      deliveryEnabled: DEMO,
       deliveryFee: 25,
       freeDeliveryOver: 1000,
       vatRate: 500,
-      codEnabled: true,
+      codEnabled: DEMO,
       payInStoreEnabled: true,
-      bankTransferEnabled: true,
+      bankTransferEnabled: DEMO,
     },
   });
   console.log('  store settings ready');

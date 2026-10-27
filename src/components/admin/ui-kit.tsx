@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRightIcon } from "@/components/icons";
+import { formatDelta } from "@/lib/format";
 
 /*
  * Small presentational pieces shared by the admin pages. All server-safe
@@ -126,7 +127,7 @@ export function DeltaBadge({ value }: { value: number | null }) {
     value > 0 ? "bg-emerald-50 text-emerald-700" : value < 0 ? "bg-red-50 text-red-700" : "bg-zinc-100 text-zinc-600";
   return (
     <span className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${tone}`}>
-      {value > 0 ? "▲" : value < 0 ? "▼" : "•"} {Math.abs(value)}%
+      {formatDelta(value)}
     </span>
   );
 }
