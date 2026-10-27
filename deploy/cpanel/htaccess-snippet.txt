@@ -1,0 +1,16 @@
+# Add above the "CLOUDLINUX PASSENGER CONFIGURATION BEGIN" block in the
+# domain's document-root .htaccess (cPanel only manages its marked blocks).
+
+# Redirect plain HTTP to HTTPS (the admin login cookie is HTTPS-only).
+# /.well-known stays reachable over HTTP for AutoSSL certificate renewals.
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# The app's pages are dynamic (live stock and prices): ask the host's nginx
+# cache in front of LiteSpeed not to store them. Without this it ignores the
+# app's Cache-Control: no-store and serves stale pages.
+<IfModule mod_headers.c>
+Header always set X-Accel-Expires "0"
+</IfModule>
