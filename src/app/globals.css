@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand palette sampled from the original site */
+  --color-brand: #f10e0e;
+  --color-brand-dark: #c60b0b;
+  --color-brand-deep: #2b0a0a;
+  --color-brand-ink: #140505;
+
+  --color-ink: #111214;
+  --color-ink-soft: #383838;
+  --color-muted: #6b6f76;
+  --color-faint: #8a8d94;
+
+  --color-line: #e4e4e7;
+  --color-surface: #f6f6f7;
+
+  --color-wa: #25d366;
+  --color-wa-dark: #1ebe5a;
+  --color-wa-deep: #1a8a4a;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: #ffffff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-brand);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .container-page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 80rem; /* 1280px */
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .container-page { padding-inline: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .container-page { padding-inline: 2rem; }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.65rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    padding: 0.7rem 1.15rem;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .btn:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: var(--color-brand);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--color-brand-dark); }
+
+  .btn-dark {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-dark:hover { background: #000; }
+
+  .btn-outline {
+    border: 1px solid var(--color-line);
+    background: #fff;
+    color: var(--color-ink);
+  }
+  .btn-outline:hover { border-color: #c9c9ce; background: #fafafa; }
+
+  .btn-whatsapp {
+    background: var(--color-wa);
+    color: #04310f;
+  }
+  .btn-whatsapp:hover { background: var(--color-wa-dark); }
+
+  .btn-ghost-light {
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .btn-ghost-light:hover { background: rgba(255, 255, 255, 0.14); }
+
+  .field {
+    width: 100%;
+    border: 1px solid var(--color-line);
+    border-radius: 0.65rem;
+    background: #fff;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+    outline: none;
+  }
+  .field:focus {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px rgba(241, 14, 14, 0.12);
+  }
+  .field::placeholder { color: #a3a3ad; }
+
+  .label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink-soft);
+    margin-bottom: 0.35rem;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 0.2rem 0.55rem;
+    text-transform: uppercase;
+  }
+
+  .hero-glow {
+    background:
+      radial-gradient(120% 90% at 22% 10%, #8e0b0b 0%, #4a0606 34%, #220404 62%, #0b0101 100%);
+  }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 38s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* ------------------------------------------------------------------
+ * Storefront motion — CSS only, no JavaScript. Everything below is
+ * skipped for visitors who ask for reduced motion, and nothing is ever
+ * hidden in a browser that can't run the animation.
+ * ------------------------------------------------------------------ */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Page-load entrance. Stagger siblings with a delay, e.g. class="[--delay:120ms]". */
+  .animate-rise {
+    animation: rise-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  .animate-float {
+    animation: float-y 6s ease-in-out infinite;
+  }
+
+  /* Meter bars fill from the reading start (left, or right in Arabic). */
+  .animate-grow {
+    animation: grow-x 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+    transform-origin: left center;
+  }
+  [dir="rtl"] .animate-grow {
+    transform-origin: right center;
+  }
+
+  /* Scroll reveal: fades an element up as it enters the viewport, driven by
+     scroll position rather than a script. */
+  @supports (animation-timeline: view()) {
+    [data-reveal] {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 14mm;
+}

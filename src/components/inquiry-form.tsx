@@ -1,0 +1,84 @@
+"use client";
+
+import { useActionState } from "react";
+import { sendInquiry, type FormState } from "@/lib/actions/storefront";
+import { FIELD_LIMITS } from "@/lib/form-limits";
+import { useCopy } from "@/i18n/provider";
+
+export function InquiryForm({
+  productId,
+  productName,
+}: {
+  productId?: string;
+  productName?: string;
+}) {
+  const copy = useCopy();
+  const [state, action, pending] = useActionState<FormState, FormData>(sendInquiry, null);
+
+  return (
+    <form action={action} className="card p-5 sm:p-6">
+      {productId && <input type="hidden" name="productId" value={productId} />}
+
+      <h2 className="text-base font-semibold text-ink">{copy.forms.inquiryTitle}</h2>
+      <p className="mt-1 text-sm text-muted">{copy.forms.inquiryHint}</p>
+
+      {state?.ok ? (
+        <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+          {state.message}
+        </div>
+      ) : (
+        <>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="inq-name">
+                {copy.forms.name}
+              </label>
+              <input id="inq-name" maxLength={FIELD_LIMITS.name} name="name" className="field" placeholder="Your name" required />
+            </div>
+            <div>
+              <label className="label" htmlFor="inq-email">
+                {copy.forms.email}
+              </label>
+              <input id="inq-email" maxLength={FIELD_LIMITS.email} name="email" type="email" className="field" placeholder="you@example.com" required />
+            </div>
+          </div>
+
+          <div className="mt-3">
+            <label className="label" htmlFor="inq-phone">
+              {copy.forms.phone} <span className="font-normal text-faint">{copy.forms.optional}</span>
+            </label>
+            <input id="inq-phone" maxLength={FIELD_LIMITS.phone} name="phone" className="field" placeholder="+971 …" />
+          </div>
+
+          <div className="mt-3">
+            <label className="label" htmlFor="inq-body">
+              {copy.forms.message}
+            </label>
+            <textarea
+              id="inq-body"
+              maxLength={FIELD_LIMITS.message}
+              name="body"
+              rows={4}
+              className="field resize-y"
+              defaultValue={
+                productName
+                  ? copy.forms.inquiryAbout.replace('{name}', productName)
+                  : ""
+              }
+              placeholder={copy.forms.messagePlaceholder}
+              required
+            />
+          </div>
+
+          {state && !state.ok && (
+            <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.message}</p>
+          )}
+
+          <button type="submit" className="btn btn-primary mt-4 w-full" disabled={pending}>
+            {pending ? copy.forms.sending : copy.forms.sendInquiry}
+          </button>
+        </>
+      )}
+    </form>
+  );
+}

@@ -1,0 +1,53 @@
+# Production stack: Next.js (standalone) + PostgreSQL + a volume for uploads.
+#
+#   cp .env.production.example .env.production   # then edit the secrets
+#   docker compose --env-file .env.production up -d --build
+#
+# The app is published on 127.0.0.1:3000 — put nginx (or a cloud load
+# balancer) in front of terminate TLS. See docs/deployment.md.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-swiss}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-swiss}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-swiss} -d ${POSTGRES_DB:-swiss}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Not published: only the app container may reach the database.
+    expose:
+      - "5432"
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-swiss}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-swiss}?schema=public&connection_limit=10
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://swisstechnologies.ae}
+      UPLOAD_DIR: /app/public/uploads
+    volumes:
+      - uploads:/app/public/uploads
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  db-data:
+  uploads:

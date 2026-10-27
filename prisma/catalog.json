@@ -1,0 +1,910 @@
+[
+  {
+    "slug": "iphone-14-pro-256gb",
+    "name": "iPhone 14 Pro 256GB",
+    "brand": "Apple",
+    "category": "iphone",
+    "categoryLabel": "iPhone",
+    "condition": "Excellent",
+    "price": 2799,
+    "description": "Well maintained iPhone 14 Pro. Minor signs of use, screen is flawless. Comes with original box and charging cable.",
+    "storage": "256GB",
+    "color": "Deep Purple",
+    "battery": "91%",
+    "features": [
+      "Face ID",
+      "5G capable",
+      "Triple 48MP camera system",
+      "Dynamic Island",
+      "MagSafe compatible"
+    ],
+    "images": [
+      "/products/iphone-14-pro-256gb/1.jpg",
+      "/products/iphone-14-pro-256gb/2.jpg",
+      "/products/iphone-14-pro-256gb/3.jpg"
+    ],
+    "views": 17,
+    "rating": 5,
+    "reviewCount": 1,
+    "reviews": [
+      {
+        "author": "Fatima R.",
+        "rating": 5,
+        "body": "Bought an iPhone that looked brand new for half the price. They were upfront about the battery health before I even asked."
+      }
+    ]
+  },
+  {
+    "slug": "ipad-air-5th-gen-64gb-wi-fi",
+    "name": "iPad Air 5th Gen 64GB Wi-Fi",
+    "brand": "Apple",
+    "category": "ipad",
+    "categoryLabel": "iPad",
+    "condition": "Like New",
+    "price": 1899,
+    "description": "Barely used iPad Air, still under Apple warranty. No scratches or dents. Includes Apple Pencil 2 compatibility.",
+    "storage": "64GB",
+    "color": "Space Gray",
+    "battery": null,
+    "features": [
+      "Apple M1 chip",
+      "Apple Pencil (2nd gen) support",
+      "Touch ID",
+      "Center Stage front camera"
+    ],
+    "images": [
+      "/products/ipad-air-5th-gen-64gb-wi-fi/1.jpg"
+    ],
+    "views": 15,
+    "rating": 4,
+    "reviewCount": 1,
+    "reviews": [
+      {
+        "author": "Sara K.",
+        "rating": 4,
+        "body": "Traded in my old iPad and got a fair price on the spot. Way less hassle than selling it myself."
+      }
+    ]
+  },
+  {
+    "slug": "macbook-pro-14-m2-pro-512gb",
+    "name": "MacBook Pro 14\" M2 Pro 512GB",
+    "brand": "Apple",
+    "category": "laptops",
+    "categoryLabel": "Laptops",
+    "condition": "Excellent",
+    "price": 5999,
+    "description": "MacBook Pro 14-inch with M2 Pro chip. Excellent battery health, light usage as a secondary work machine.",
+    "storage": "512GB",
+    "color": null,
+    "battery": null,
+    "features": [
+      "Apple M2 Pro chip",
+      "Liquid Retina XDR display",
+      "Up to 18 hours battery life",
+      "Three Thunderbolt 4 ports",
+      "1080p FaceTime HD camera"
+    ],
+    "images": [
+      "/products/macbook-pro-14-m2-pro-512gb/1.jpg"
+    ],
+    "views": 20,
+    "rating": 5,
+    "reviewCount": 1,
+    "reviews": [
+      {
+        "author": "James T.",
+        "rating": 5,
+        "body": "Easy WhatsApp back-and-forth, picked up the laptop same day. Exactly as described, no surprises."
+      }
+    ]
+  },
+  {
+    "slug": "samsung-galaxy-s23-ultra-256gb",
+    "name": "Samsung Galaxy S23 Ultra 256GB",
+    "brand": "Samsung",
+    "category": "android-phones",
+    "categoryLabel": "Android Phones",
+    "condition": "Good",
+    "price": 2199,
+    "description": "Samsung Galaxy S23 Ultra with S Pen included. Light scratches on frame, screen protector applied since day one.",
+    "storage": "256GB",
+    "color": "Phantom Black",
+    "battery": "88%",
+    "features": [
+      "Built-in S Pen",
+      "200MP main camera",
+      "5G capable",
+      "120Hz AMOLED display"
+    ],
+    "images": [
+      "/products/samsung-galaxy-s23-ultra-256gb/1.jpg"
+    ],
+    "views": 17,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "dell-xps-13-i7-16gb-512gb",
+    "name": "Dell XPS 13 i7 16GB/512GB",
+    "brand": "Dell",
+    "category": "laptops",
+    "categoryLabel": "Laptops",
+    "condition": "Good",
+    "price": 2899,
+    "description": "Reliable ultrabook, great for work and study. Some light wear on the lid, fully functional and fast.",
+    "storage": "512GB",
+    "color": null,
+    "battery": null,
+    "features": [
+      "Intel Core i7",
+      "Thunderbolt 4",
+      "Backlit keyboard",
+      "Fingerprint reader"
+    ],
+    "images": [
+      "/products/dell-xps-13-i7-16gb-512gb/1.jpg"
+    ],
+    "views": 17,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "apple-watch-series-8-45mm",
+    "name": "Apple Watch Series 8 45mm",
+    "brand": "Apple",
+    "category": "smartwatches",
+    "categoryLabel": "Smartwatches",
+    "condition": "Like New",
+    "price": 999,
+    "description": "Apple Watch Series 8 GPS, barely worn. Comes with an extra sport band.",
+    "storage": null,
+    "color": "Midnight",
+    "battery": "100%",
+    "features": [
+      "Always-On Retina display",
+      "Crash detection",
+      "Water resistant (50m)",
+      "Blood oxygen app"
+    ],
+    "images": [
+      "/products/apple-watch-series-8-45mm/1.jpg"
+    ],
+    "views": 16,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "ipad-pro-11-inch-m2-128gb",
+    "name": "iPad Pro 11-inch M2 128GB",
+    "brand": "Apple",
+    "category": "ipad",
+    "categoryLabel": "iPad",
+    "condition": "Excellent",
+    "price": 3199,
+    "description": "iPad Pro with M2 chip, ideal for creative work. Includes Magic Keyboard.",
+    "storage": "128GB",
+    "color": "Silver",
+    "battery": null,
+    "features": [
+      "Apple M2 chip",
+      "ProMotion 120Hz display",
+      "Face ID",
+      "Magic Keyboard compatible",
+      "Thunderbolt / USB 4"
+    ],
+    "images": [
+      "/products/ipad-pro-11-inch-m2-128gb/1.jpg"
+    ],
+    "views": 16,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "google-pixel-8-128gb",
+    "name": "Google Pixel 8 128GB",
+    "brand": "Google",
+    "category": "android-phones",
+    "categoryLabel": "Android Phones",
+    "condition": "Excellent",
+    "price": 1599,
+    "description": "Clean Pixel 8 with stock Android. No damage, always used with a case.",
+    "storage": "128GB",
+    "color": "Obsidian",
+    "battery": "94%",
+    "features": [
+      "5G capable",
+      "Titan M2 security chip",
+      "7 years of OS updates",
+      "Stock Android"
+    ],
+    "images": [
+      "/products/google-pixel-8-128gb/1.jpg"
+    ],
+    "views": 17,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "iphone-15-pro-max-256gb",
+    "name": "iPhone 15 Pro Max 256GB",
+    "brand": "Apple",
+    "category": "iphone",
+    "categoryLabel": "iPhone",
+    "condition": "Like New",
+    "price": 4599,
+    "description": "Practically unused iPhone 15 Pro Max, still has factory screen protector on. Full original packaging and accessories included.",
+    "storage": "256GB",
+    "color": "Natural Titanium",
+    "battery": "98%",
+    "features": [
+      "Titanium frame",
+      "Action button",
+      "48MP main camera",
+      "USB-C",
+      "5x Telephoto zoom"
+    ],
+    "images": [
+      "/products/iphone-15-pro-max-256gb/1.jpg",
+      "/products/iphone-15-pro-max-256gb/2.jpg",
+      "/products/iphone-15-pro-max-256gb/3.jpg"
+    ],
+    "views": 25,
+    "rating": 5,
+    "reviewCount": 1,
+    "reviews": [
+      {
+        "author": "Omar H.",
+        "rating": 5,
+        "body": "Titanium finish looked untouched and the battery health was exactly as listed. Would buy from them again."
+      }
+    ]
+  },
+  {
+    "slug": "iphone-15-128gb",
+    "name": "iPhone 15 128GB",
+    "brand": "Apple",
+    "category": "iphone",
+    "categoryLabel": "iPhone",
+    "condition": "Like New",
+    "price": 2999,
+    "description": "iPhone 15 in excellent cosmetic condition, purchased 4 months ago. Selling due to upgrade.",
+    "storage": "128GB",
+    "color": "Blue",
+    "battery": "96%",
+    "features": [
+      "Dynamic Island",
+      "USB-C",
+      "48MP main camera",
+      "Face ID",
+      "Crash detection"
+    ],
+    "images": [
+      "/products/iphone-15-128gb/1.jpg",
+      "/products/iphone-15-128gb/2.jpg"
+    ],
+    "views": 18,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "iphone-13-128gb",
+    "name": "iPhone 13 128GB",
+    "brand": "Apple",
+    "category": "iphone",
+    "categoryLabel": "iPhone",
+    "condition": "Good",
+    "price": 1699,
+    "description": "Reliable daily driver, light scuffing on the frame but screen is crack-free. Battery health tested and disclosed.",
+    "storage": "128GB",
+    "color": "Midnight",
+    "battery": "87%",
+    "features": [
+      "Face ID",
+      "Dual 12MP camera",
+      "Cinematic mode",
+      "5G capable"
+    ],
+    "images": [
+      "/products/iphone-13-128gb/1.jpg",
+      "/products/iphone-13-128gb/2.jpg"
+    ],
+    "views": 16,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "iphone-se-3rd-gen-64gb",
+    "name": "iPhone SE (3rd Gen) 64GB",
+    "brand": "Apple",
+    "category": "iphone",
+    "categoryLabel": "iPhone",
+    "condition": "Excellent",
+    "price": 999,
+    "description": "Compact and fast budget iPhone, great as a first phone or backup device. Touch ID works perfectly.",
+    "storage": "64GB",
+    "color": "Starlight",
+    "battery": "93%",
+    "features": [
+      "Touch ID",
+      "A15 Bionic chip",
+      "5G capable",
+      "12MP camera with Portrait mode"
+    ],
+    "images": [
+      "/products/iphone-se-3rd-gen-64gb/1.jpg"
+    ],
+    "views": 16,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "iphone-12-mini-64gb",
+    "name": "iPhone 12 Mini 64GB",
+    "brand": "Apple",
+    "category": "iphone",
+    "categoryLabel": "iPhone",
+    "condition": "Fair",
+    "price": 1099,
+    "description": "Budget-friendly compact iPhone. Noticeable battery wear (79% health, disclosed upfront) and light scratches on the back glass — fully functional, priced accordingly.",
+    "storage": "64GB",
+    "color": "Product RED",
+    "battery": "79%",
+    "features": [
+      "5.4-inch Super Retina XDR",
+      "Face ID",
+      "MagSafe compatible",
+      "Dual 12MP camera"
+    ],
+    "images": [
+      "/products/iphone-12-mini-64gb/1.jpg"
+    ],
+    "views": 18,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "samsung-galaxy-s24-ultra-512gb",
+    "name": "Samsung Galaxy S24 Ultra 512GB",
+    "brand": "Samsung",
+    "category": "android-phones",
+    "categoryLabel": "Android Phones",
+    "condition": "Like New",
+    "price": 4299,
+    "description": "Top-spec S24 Ultra with 512GB storage. Used for 2 months, comes with S Pen and original case.",
+    "storage": "512GB",
+    "color": "Titanium Black",
+    "battery": "99%",
+    "features": [
+      "Built-in S Pen",
+      "200MP main camera",
+      "Titanium frame",
+      "6.8-inch QHD+ AMOLED",
+      "100x Space Zoom"
+    ],
+    "images": [
+      "/products/samsung-galaxy-s24-ultra-512gb/1.jpg",
+      "/products/samsung-galaxy-s24-ultra-512gb/2.jpg"
+    ],
+    "views": 26,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "oneplus-12-256gb",
+    "name": "OnePlus 12 256GB",
+    "brand": "OnePlus",
+    "category": "android-phones",
+    "categoryLabel": "Android Phones",
+    "condition": "Excellent",
+    "price": 2799,
+    "description": "Flagship performance at a fair price. Hasselblad camera system, blazing-fast 100W charging brick included.",
+    "storage": "256GB",
+    "color": "Flowy Emerald",
+    "battery": "95%",
+    "features": [
+      "Hasselblad camera tuning",
+      "100W SuperVOOC charging",
+      "6.82-inch LTPO AMOLED",
+      "5G capable"
+    ],
+    "images": [
+      "/products/oneplus-12-256gb/1.jpg"
+    ],
+    "views": 18,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "xiaomi-14-ultra-512gb",
+    "name": "Xiaomi 14 Ultra 512GB",
+    "brand": "Xiaomi",
+    "category": "android-phones",
+    "categoryLabel": "Android Phones",
+    "condition": "Excellent",
+    "price": 3499,
+    "description": "Photography-focused flagship with Leica-tuned quad camera system. Minor wear on the frame only.",
+    "storage": "512GB",
+    "color": "Black",
+    "battery": "96%",
+    "features": [
+      "Leica quad camera",
+      "Variable aperture main lens",
+      "90W fast charging",
+      "6.73-inch AMOLED"
+    ],
+    "images": [
+      "/products/xiaomi-14-ultra-512gb/1.jpg"
+    ],
+    "views": 17,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "google-pixel-7a-128gb",
+    "name": "Google Pixel 7a 128GB",
+    "brand": "Google",
+    "category": "android-phones",
+    "categoryLabel": "Android Phones",
+    "condition": "Good",
+    "price": 999,
+    "description": "Great value Pixel with clean stock Android and reliable cameras. Small nick on the corner, doesn't affect use.",
+    "storage": "128GB",
+    "color": "Charcoal",
+    "battery": "89%",
+    "features": [
+      "64MP main camera",
+      "Tensor G2 chip",
+      "5 years of security updates",
+      "Wireless charging"
+    ],
+    "images": [
+      "/products/google-pixel-7a-128gb/1.jpg"
+    ],
+    "views": 16,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "ipad-10th-generation-64gb-wi-fi",
+    "name": "iPad 10th Generation 64GB Wi-Fi",
+    "brand": "Apple",
+    "category": "ipad",
+    "categoryLabel": "iPad",
+    "condition": "Like New",
+    "price": 1399,
+    "description": "Colorful and fast entry-level iPad, ideal for students. Barely used, no scratches.",
+    "storage": "64GB",
+    "color": "Blue",
+    "battery": null,
+    "features": [
+      "A14 Bionic chip",
+      "USB-C",
+      "12MP Ultra Wide front camera",
+      "Apple Pencil (1st gen) support"
+    ],
+    "images": [
+      "/products/ipad-10th-generation-64gb-wi-fi/1.jpg",
+      "/products/ipad-10th-generation-64gb-wi-fi/2.jpg"
+    ],
+    "views": 16,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "ipad-mini-6th-gen-64gb",
+    "name": "iPad mini 6th Gen 64GB",
+    "brand": "Apple",
+    "category": "ipad",
+    "categoryLabel": "iPad",
+    "condition": "Excellent",
+    "price": 1699,
+    "description": "Pocketable full-power iPad, great for reading and note-taking. Includes a folio case.",
+    "storage": "64GB",
+    "color": "Starlight",
+    "battery": null,
+    "features": [
+      "A15 Bionic chip",
+      "Apple Pencil (2nd gen) support",
+      "USB-C",
+      "12MP Wide camera"
+    ],
+    "images": [
+      "/products/ipad-mini-6th-gen-64gb/1.jpg"
+    ],
+    "views": 18,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "ipad-pro-12-9-m2-256gb",
+    "name": "iPad Pro 12.9\" M2 256GB",
+    "brand": "Apple",
+    "category": "ipad",
+    "categoryLabel": "iPad",
+    "condition": "Like New",
+    "price": 4799,
+    "description": "The largest, most powerful iPad Pro with mini-LED display. Used lightly for digital art, comes with Apple Pencil 2.",
+    "storage": "256GB",
+    "color": "Space Gray",
+    "battery": null,
+    "features": [
+      "Apple M2 chip",
+      "Liquid Retina XDR (mini-LED)",
+      "Face ID",
+      "Thunderbolt / USB 4",
+      "ProMotion 120Hz"
+    ],
+    "images": [
+      "/products/ipad-pro-12-9-m2-256gb/1.jpg",
+      "/products/ipad-pro-12-9-m2-256gb/2.jpg"
+    ],
+    "views": 17,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "macbook-air-13-m2-256gb",
+    "name": "MacBook Air 13\" M2 256GB",
+    "brand": "Apple",
+    "category": "laptops",
+    "categoryLabel": "Laptops",
+    "condition": "Like New",
+    "price": 3499,
+    "description": "Fanless and silent, perfect everyday laptop. Almost no visible wear, sold with original charger.",
+    "storage": "256GB",
+    "color": null,
+    "battery": null,
+    "features": [
+      "Apple M2 chip",
+      "Liquid Retina display",
+      "MagSafe charging",
+      "18-hour battery life",
+      "1080p FaceTime HD camera"
+    ],
+    "images": [
+      "/products/macbook-air-13-m2-256gb/1.jpg",
+      "/products/macbook-air-13-m2-256gb/2.jpg"
+    ],
+    "views": 18,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "macbook-pro-16-m3-pro-512gb",
+    "name": "MacBook Pro 16\" M3 Pro 512GB",
+    "brand": "Apple",
+    "category": "laptops",
+    "categoryLabel": "Laptops",
+    "condition": "Excellent",
+    "price": 8999,
+    "description": "Powerhouse laptop for creative professionals. Excellent battery health, light cosmetic wear on the base.",
+    "storage": "512GB",
+    "color": null,
+    "battery": null,
+    "features": [
+      "Apple M3 Pro chip",
+      "Liquid Retina XDR display",
+      "Up to 22 hours battery life",
+      "Three Thunderbolt 4 ports",
+      "ProMotion 120Hz"
+    ],
+    "images": [
+      "/products/macbook-pro-16-m3-pro-512gb/1.jpg",
+      "/products/macbook-pro-16-m3-pro-512gb/2.jpg"
+    ],
+    "views": 28,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "hp-spectre-x360-13-5-i7-16gb-1tb",
+    "name": "HP Spectre x360 13.5\" i7 16GB/1TB",
+    "brand": "HP",
+    "category": "laptops",
+    "categoryLabel": "Laptops",
+    "condition": "Good",
+    "price": 3299,
+    "description": "Convertible 2-in-1 with a gorgeous OLED touchscreen. Hinge is solid, light wear on the palm rest.",
+    "storage": "1TB",
+    "color": null,
+    "battery": null,
+    "features": [
+      "Intel Core i7-1355U",
+      "OLED touchscreen",
+      "360-degree hinge",
+      "Thunderbolt 4",
+      "Bang & Olufsen audio"
+    ],
+    "images": [
+      "/products/hp-spectre-x360-13-5-i7-16gb-1tb/1.jpg"
+    ],
+    "views": 17,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "garmin-fenix-7",
+    "name": "Garmin Fenix 7",
+    "brand": "Garmin",
+    "category": "smartwatches",
+    "categoryLabel": "Smartwatches",
+    "condition": "Excellent",
+    "price": 1899,
+    "description": "Rugged multisport GPS watch with solar charging. Barely visible wear on the titanium bezel.",
+    "storage": null,
+    "color": "Slate Gray",
+    "battery": "Excellent",
+    "features": [
+      "Solar charging",
+      "Multi-band GNSS",
+      "Up to 18 days battery life",
+      "Built-in maps",
+      "100+ sport modes"
+    ],
+    "images": [
+      "/products/garmin-fenix-7/1.jpg"
+    ],
+    "views": 24,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "airpods-pro-2nd-gen-usb-c",
+    "name": "AirPods Pro (2nd Gen, USB-C)",
+    "brand": "Apple",
+    "category": "accessories",
+    "categoryLabel": "Accessories",
+    "condition": "Like New",
+    "price": 699,
+    "description": "Latest AirPods Pro with USB-C case. Used for a few weeks, includes all ear tip sizes.",
+    "storage": null,
+    "color": "White",
+    "battery": null,
+    "features": [
+      "Active Noise Cancellation",
+      "Adaptive Transparency",
+      "Personalized Spatial Audio",
+      "H2 chip",
+      "MagSafe charging case"
+    ],
+    "images": [
+      "/products/airpods-pro-2nd-gen-usb-c/1.jpg",
+      "/products/airpods-pro-2nd-gen-usb-c/2.jpg"
+    ],
+    "views": 24,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "airpods-max",
+    "name": "AirPods Max",
+    "brand": "Apple",
+    "category": "accessories",
+    "categoryLabel": "Accessories",
+    "condition": "Excellent",
+    "price": 1499,
+    "description": "Premium over-ear headphones with exceptional build quality. Ear cushions in great shape, includes Smart Case.",
+    "storage": null,
+    "color": "Space Gray",
+    "battery": null,
+    "features": [
+      "Active Noise Cancellation",
+      "Spatial Audio",
+      "40-hour battery (ANC off)",
+      "Digital Crown"
+    ],
+    "images": [
+      "/products/airpods-max/1.jpg"
+    ],
+    "views": 24,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "apple-magic-keyboard-for-ipad-pro-12-9",
+    "name": "Apple Magic Keyboard for iPad Pro 12.9\"",
+    "brand": "Apple",
+    "category": "accessories",
+    "categoryLabel": "Accessories",
+    "condition": "Good",
+    "price": 799,
+    "description": "Turns your iPad Pro into a laptop-like setup. Keys and trackpad work perfectly, light wear on the exterior.",
+    "storage": null,
+    "color": "Black",
+    "battery": null,
+    "features": [
+      "Backlit keys",
+      "Built-in trackpad",
+      "Floating cantilever design",
+      "USB-C passthrough charging"
+    ],
+    "images": [
+      "/products/apple-magic-keyboard-for-ipad-pro-12-9/1.jpg"
+    ],
+    "views": 25,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "anker-737-power-bank-powercore-24k",
+    "name": "Anker 737 Power Bank (PowerCore 24K)",
+    "brand": "Anker",
+    "category": "accessories",
+    "categoryLabel": "Accessories",
+    "condition": "Like New",
+    "price": 299,
+    "description": "High-capacity power bank with fast charging for phones and laptops alike. Includes original USB-C cable.",
+    "storage": null,
+    "color": "Black",
+    "battery": null,
+    "features": [
+      "140W max output",
+      "24,000mAh capacity",
+      "Digital display",
+      "Charges 3 devices at once"
+    ],
+    "images": [
+      "/products/anker-737-power-bank-powercore-24k/1.jpg"
+    ],
+    "views": 23,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "apple-pencil-2nd-generation",
+    "name": "Apple Pencil (2nd Generation)",
+    "brand": "Apple",
+    "category": "accessories",
+    "categoryLabel": "Accessories",
+    "condition": "Excellent",
+    "price": 349,
+    "description": "Barely used Apple Pencil, magnetically attaches and charges. Tip has been replaced with a fresh one.",
+    "storage": null,
+    "color": "White",
+    "battery": null,
+    "features": [
+      "Wireless pairing & charging",
+      "Pressure & tilt sensitivity",
+      "Double-tap gesture"
+    ],
+    "images": [
+      "/products/apple-pencil-2nd-generation/1.jpg"
+    ],
+    "views": 28,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "lenovo-thinkpad-x1-carbon-gen-11-i7-16gb-512gb",
+    "name": "Lenovo ThinkPad X1 Carbon Gen 11 i7 16GB/512GB",
+    "brand": "Lenovo",
+    "category": "laptops",
+    "categoryLabel": "Laptops",
+    "condition": "Excellent",
+    "price": 3999,
+    "description": "Business-grade ultrabook, MIL-SPEC tested durability. Previous single owner, well cared for.",
+    "storage": "512GB",
+    "color": null,
+    "battery": null,
+    "features": [
+      "Intel Core i7-1355U",
+      "14-inch WUXGA display",
+      "Backlit keyboard",
+      "Fingerprint reader",
+      "Rapid Charge"
+    ],
+    "images": [
+      "/products/lenovo-thinkpad-x1-carbon-gen-11-i7-16gb-512gb/1.jpg"
+    ],
+    "views": 18,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "apple-watch-ultra-2-49mm",
+    "name": "Apple Watch Ultra 2 49mm",
+    "brand": "Apple",
+    "category": "smartwatches",
+    "categoryLabel": "Smartwatches",
+    "condition": "Like New",
+    "price": 2799,
+    "description": "Top-of-the-line Apple Watch for outdoor and fitness use. Comes with both Trail Loop and Ocean Band.",
+    "storage": null,
+    "color": "Titanium",
+    "battery": "100%",
+    "features": [
+      "Titanium case",
+      "Action button",
+      "100m water resistance",
+      "Dual-frequency GPS",
+      "36-hour battery life"
+    ],
+    "images": [
+      "/products/apple-watch-ultra-2-49mm/1.jpg",
+      "/products/apple-watch-ultra-2-49mm/2.jpg"
+    ],
+    "views": 18,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "apple-watch-se-2nd-gen-40mm",
+    "name": "Apple Watch SE (2nd Gen) 40mm",
+    "brand": "Apple",
+    "category": "smartwatches",
+    "categoryLabel": "Smartwatches",
+    "condition": "Excellent",
+    "price": 699,
+    "description": "Affordable entry into the Apple Watch lineup. Screen is flawless, comes with two extra bands.",
+    "storage": null,
+    "color": "Starlight",
+    "battery": "97%",
+    "features": [
+      "Crash detection",
+      "Heart rate monitoring",
+      "Water resistant (50m)",
+      "Always-On altimeter"
+    ],
+    "images": [
+      "/products/apple-watch-se-2nd-gen-40mm/1.jpg"
+    ],
+    "views": 17,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  },
+  {
+    "slug": "samsung-galaxy-watch-6-classic-47mm",
+    "name": "Samsung Galaxy Watch 6 Classic 47mm",
+    "brand": "Samsung",
+    "category": "smartwatches",
+    "categoryLabel": "Smartwatches",
+    "condition": "Good",
+    "price": 999,
+    "description": "Classic rotating bezel design with premium build. Light scratches on the bezel, screen is pristine.",
+    "storage": null,
+    "color": "Black",
+    "battery": "90%",
+    "features": [
+      "Rotating physical bezel",
+      "Body composition analysis",
+      "AMOLED display",
+      "Water resistant (5ATM)"
+    ],
+    "images": [
+      "/products/samsung-galaxy-watch-6-classic-47mm/1.jpg"
+    ],
+    "views": 17,
+    "rating": null,
+    "reviewCount": 0,
+    "reviews": []
+  }
+]
