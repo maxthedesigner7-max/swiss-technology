@@ -25,7 +25,7 @@ RUN sed -i "s/^\([[:space:]]*provider[[:space:]]*=[[:space:]]*\)\"sqlite\"/\1\"$
 RUN npx prisma generate
 # NEXT_PUBLIC_* values are compiled into the build, so the public URL used by
 # robots.txt and sitemap.xml has to be known here, not only at runtime.
-ARG NEXT_PUBLIC_SITE_URL=https://swisstechnologies.ae
+ARG NEXT_PUBLIC_SITE_URL=https://swisstechnology.ae
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
 RUN npm run build
 

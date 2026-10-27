@@ -30,6 +30,11 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    // Runs next to the standalone server.js, which is CommonJS.
+    files: ["deploy/cpanel/app.js"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
 ]);
 
 export default eslintConfig;

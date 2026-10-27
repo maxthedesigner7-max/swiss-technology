@@ -15,7 +15,7 @@ export function hashPassword(password) {
   return `scrypt$${salt}$${derived}`;
 }
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@swisstechnologies.ae';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@swisstechnology.ae';
 
 // The first owner's password. There is deliberately no well-known default:
 // ADMIN_PASSWORD is used when set, otherwise a one-off password is generated
@@ -134,7 +134,7 @@ async function main() {
     create: {
       id: 'store',
       storeName: 'Swiss Technology',
-      email: 'contact@swisstechnologies.ae',
+      email: 'contact@swisstechnology.ae',
       phone: '+971 52 299 2877',
       whatsapp: '971522992877',
       street: 'Al Ammar bin Yasir St, Al Rashidiya 1',

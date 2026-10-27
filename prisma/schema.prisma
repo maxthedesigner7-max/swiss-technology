@@ -1,6 +1,9 @@
 // Swiss Technology — Prisma schema (SQLite)
 generator client {
   provider = "prisma-client-js"
+  // native for this machine and Docker; rhel-openssl-3.0.x for the cPanel
+  // (CloudLinux 9) host, where the app runs without installing node_modules.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -230,7 +233,7 @@ model AdminSession {
 model StoreSetting {
   id                  String   @id @default("store")
   storeName           String   @default("Swiss Technology")
-  email               String   @default("contact@swisstechnologies.ae")
+  email               String   @default("contact@swisstechnology.ae")
   phone               String   @default("+971 52 299 2877")
   whatsapp            String   @default("971522992877")
   street              String   @default("Al Ammar bin Yasir St, Al Rashidiya 1")

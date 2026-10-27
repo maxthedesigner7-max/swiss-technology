@@ -140,7 +140,7 @@ On the first deploy only, load the catalogue and create the owner account:
 
 ```bash
 docker compose --env-file .env.production run --rm \
-  -e ADMIN_EMAIL=you@swisstechnologies.ae -e ADMIN_PASSWORD='choose-a-long-password' \
+  -e ADMIN_EMAIL=you@swisstechnology.ae -e ADMIN_PASSWORD='choose-a-long-password' \
   app npm run db:seed
 ```
 
@@ -200,7 +200,7 @@ at your certificates and reload nginx.
 | `DATABASE_URL` | Database connection | Never commit it. |
 | `SESSION_SECRET` | Signs the admin session cookie | 32+ random characters; rotating it signs everyone out. |
 | `UPLOAD_DIR` | Where product photos are written | Point at a volume. |
-| `NEXT_PUBLIC_SITE_URL` | Public URL for metadata | `https://swisstechnologies.ae`. |
+| `NEXT_PUBLIC_SITE_URL` | Public URL for metadata | `https://swisstechnology.ae`. |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | First seeded owner | Only used by `npm run db:seed`. |
 
 Generate a secret:

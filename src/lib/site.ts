@@ -6,7 +6,7 @@ export const SITE = {
   phone: "+971 52 299 2877",
   phoneHref: "+971522992877",
   whatsapp: "971522992877",
-  email: "contact@swisstechnologies.ae",
+  email: "contact@swisstechnology.ae",
   street: "Al Ammar bin Yasir St, Al Rashidiya 1",
   city: "Ajman",
   country: "United Arab Emirates",

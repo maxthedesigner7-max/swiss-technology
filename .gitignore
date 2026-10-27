@@ -51,3 +51,6 @@ next-env.d.ts
 # local-only: mirror of the old site and the separate floor-plan prototype
 /_reference/
 /interior-studio/
+
+# cPanel deploy bundles (deploy/cpanel/build.sh)
+/dist/

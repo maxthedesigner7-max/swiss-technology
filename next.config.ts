@@ -36,6 +36,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // NEXT_OUTPUT=standalone builds a self-contained server for the cPanel host
+  // (deploy/cpanel); Docker and local `next start` keep the default output.
+  ...(process.env.NEXT_OUTPUT === "standalone" ? { output: "standalone" as const } : {}),
   // Dev server only: lets a phone on the same Wi-Fi open http://<this PC>:3000
   // with working buttons (Next blocks its dev scripts for non-localhost hosts).
   // Update the address if the PC's local IP changes (`ipconfig`).

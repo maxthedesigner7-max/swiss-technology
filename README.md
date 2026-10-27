@@ -194,7 +194,7 @@ Then open:
 
 ### First admin login
 
-`npm run db:seed` creates the owner account `admin@swisstechnologies.ae` (or `ADMIN_EMAIL`).
+`npm run db:seed` creates the owner account `admin@swisstechnology.ae` (or `ADMIN_EMAIL`).
 Its password comes from `ADMIN_PASSWORD`; if that isn't set, the seed generates one and
 prints it once in the terminal — note it down. Seeding a production database requires
 `ADMIN_PASSWORD`.
