@@ -51,6 +51,10 @@ bundle will serve (`https://swisstechnology.ae`).
   `app.js` points `PRISMA_QUERY_ENGINE_LIBRARY` at the bundled
   `rhel-openssl-3.0.x` engine. Scripts run outside the app (the seed) need the
   same variable.
+- **The machine has 128 cores.** Prisma's engine starts one worker thread per
+  core, which exhausts the account's process limit: database pages then hang
+  while static files still load, and SSH logins get dropped. `app.js` caps it
+  with `TOKIO_WORKER_THREADS=2`. The same applies to scripts run outside the app.
 - **LiteSpeed starts the app with the server's own `TZ` (US time).** `app.js`
   lets `.env` override inherited variables so `TZ=Asia/Dubai` applies.
 - **An nginx cache sits in front of LiteSpeed** (`X-Proxy-Cache` header) and

@@ -22,4 +22,10 @@ if (!process.env.PRISMA_QUERY_ENGINE_LIBRARY && fs.existsSync(engine)) {
   process.env.PRISMA_QUERY_ENGINE_LIBRARY = engine;
 }
 
+// The host has 128 cores and Prisma's engine starts one worker thread per
+// core, which runs the account into its process limit: queries then hang
+// waiting for threads that can't be created. A small shop needs very few.
+process.env.TOKIO_WORKER_THREADS ??= "2";
+process.env.UV_THREADPOOL_SIZE ??= "4";
+
 require("./server.js");
