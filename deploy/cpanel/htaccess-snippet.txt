@@ -8,6 +8,11 @@ RewriteCond %{HTTPS} off
 RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+# Serve the shop on swisstechnology.ae without www.
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://swisstechnology.ae%{REQUEST_URI} [L,R=301]
+
 # The app's pages are dynamic (live stock and prices): ask the host's nginx
 # cache in front of LiteSpeed not to store them. Without this it ignores the
 # app's Cache-Control: no-store and serves stale pages.

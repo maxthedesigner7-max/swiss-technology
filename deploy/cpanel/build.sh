@@ -2,7 +2,7 @@
 # Builds the upload bundle for the cPanel host: a standalone Next.js server
 # for Node 22, built against PostgreSQL, from the committed HEAD.
 #
-#   deploy/cpanel/build.sh https://new.swisstechnology.ae
+#   deploy/cpanel/build.sh https://swisstechnology.ae
 #   → dist/swisstech-<commit>.tar.gz
 #
 # The bundle needs no `npm install` on the server. It contains:

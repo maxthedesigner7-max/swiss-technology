@@ -14,7 +14,9 @@ plain VPS.
 | `~/swisstech/releases/` | Uploaded bundles, one per commit. |
 | `~/swisstech/backups/` | Nightly database dumps and photo archives (14 days). |
 | `~/swisstech/backup.sh` | The backup script. |
-| `~/new.swisstechnology.ae/.htaccess` | Document root: cPanel's Passenger block plus our HTTPS redirect and cache header ([htaccess-snippet.txt](../deploy/cpanel/htaccess-snippet.txt)). |
+| `~/swisstechnology.ae/.htaccess` | Document root of the live domain: our HTTPS and www→apex redirects and cache header ([htaccess-snippet.txt](../deploy/cpanel/htaccess-snippet.txt)) above cPanel's Passenger block. Keep any other files out of this folder. |
+| `~/new.swisstechnology.ae/.htaccess` | The old test address; 301-redirects everything to https://swisstechnology.ae. |
+| `~/swisstech/old-site/` | The earlier project that used to sit in the live domain's document root, moved out on go-live (archive in `backups/old-swisstechnology.ae-2026-10-28.tar.gz`). |
 
 Database `swissp14_swisstech`, user `swissp14_stapp`. The password lives only
 in `~/swisstech/app/.env`.
@@ -23,7 +25,7 @@ in `~/swisstech/app/.env`.
 
 ```bash
 # on your machine, from a clean commit
-deploy/cpanel/build.sh https://new.swisstechnology.ae     # → dist/swisstech-<commit>.tar.gz
+deploy/cpanel/build.sh https://swisstechnology.ae         # → dist/swisstech-<commit>.tar.gz
 scp -P 2222 dist/swisstech-<commit>.tar.gz swissp14@23.235.219.244:swisstech/releases/
 
 # on the server
@@ -39,7 +41,7 @@ your machine with `npx prisma migrate diff --from-url <old> --to-schema-datamode
 prisma/schema.prisma --script`, review it, and run it with `psql`.
 
 `NEXT_PUBLIC_SITE_URL` is compiled into the build, so pass the address the
-bundle will serve (`https://swisstechnology.ae` after go-live).
+bundle will serve (`https://swisstechnology.ae`).
 
 ## Things this host does differently
 
@@ -59,13 +61,13 @@ bundle will serve (`https://swisstechnology.ae` after go-live).
 - The app sees the real visitor IP in `X-Forwarded-For`, so per-IP login and
   form limits work as designed.
 
-## Going live on swisstechnology.ae
+## Go-live record (28 October 2026)
 
-1. Rebuild with `https://swisstechnology.ae` and deploy it to the app root.
-2. In cPanel → Setup Node.js App, point the `swisstechnology.ae` domain at
-   `swisstech/app`. The old app currently registered for that domain (an
-   earlier, different project in `~/swisstechnology.ae`) has to be removed
-   from that domain first. Copy the snippet into that docroot's `.htaccess`.
-3. In cPanel → Zone Editor, change the `A` records for `swisstechnology.ae`
-   and `www` from Vercel (`76.76.21.21`) to `23.235.219.244`.
-4. Run AutoSSL once DNS has switched, then check `/api/health` over HTTPS.
+1. Rebuilt with `https://swisstechnology.ae` and deployed it to the app root.
+2. Backed up and unregistered the earlier Node app on `swisstechnology.ae`,
+   moved its files out of the document root to `~/swisstech/old-site/`, and
+   re-pointed the `swisstech/app` app to `swisstechnology.ae`.
+3. Changed the apex `A` record from Vercel (`76.76.21.21`) to
+   `23.235.219.244`; `www` is a CNAME to the apex. TTL 900.
+4. The account's AutoSSL certificate already covers `swisstechnology.ae` and
+   `*.swisstechnology.ae` and renews automatically.
