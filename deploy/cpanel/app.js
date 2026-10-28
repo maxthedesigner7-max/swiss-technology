@@ -15,6 +15,15 @@ if (fs.existsSync(envFile)) Object.assign(process.env, parseEnv(fs.readFileSync(
 // needs to reach the app locally.
 process.env.HOSTNAME = "127.0.0.1";
 
+// LiteSpeed hands the app its own socket and ignores the port, but Next.js
+// still believes it listens on PORT (default 3000). After a server action
+// redirects (sign-in, sign-out, saving a form) Next.js fetches the next page
+// from 127.0.0.1:PORT — and on this account port 3000 is a different app, so
+// the browser got that app's page (and the request carried our cookies).
+// Port 1 can only be bound by root: the internal fetch fails at once and the
+// browser follows the redirect itself.
+process.env.PORT = "1";
+
 // CloudLinux hides /etc/os-release from accounts, so Prisma can't detect the
 // OS and looks for a Debian engine. Point it at the bundled CloudLinux 9 one.
 const engine = path.join(__dirname, "node_modules/.prisma/client/libquery_engine-rhel-openssl-3.0.x.so.node");

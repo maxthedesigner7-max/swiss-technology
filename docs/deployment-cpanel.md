@@ -56,6 +56,11 @@ bundle will serve (`https://swisstechnology.ae`).
   core, which exhausts the account's process limit: database pages then hang
   while static files still load, and SSH logins get dropped. `app.js` caps it
   with `TOKIO_WORKER_THREADS=2`. The same applies to scripts run outside the app.
+- **Next.js can't reach itself.** LiteSpeed gives the app a socket and
+  ignores the port, but Next.js fetches its own pages from `127.0.0.1:PORT`
+  after a server action redirects — and port 3000 is the account's PM2 app
+  (`swiss-property`). `app.js` sets `PORT=1` so that fetch fails and the
+  browser follows the redirect instead.
 - **LiteSpeed starts the app with the server's own `TZ` (US time).** `app.js`
   lets `.env` override inherited variables so `TZ=Asia/Dubai` applies.
 - **An nginx cache sits in front of LiteSpeed** (`X-Proxy-Cache` header) and
