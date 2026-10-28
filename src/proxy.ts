@@ -67,9 +67,23 @@ function challenge() {
   });
 }
 
+/**
+ * Same-origin URL for `pathname`. Built from nextUrl rather than request.url:
+ * behind the host's proxy request.url can carry the Basic credentials as
+ * user:password@, which would then leak into a Location header.
+ */
+function localUrl(request: NextRequest, pathname: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  url.search = "";
+  url.username = "";
+  url.password = "";
+  return url;
+}
+
 /** The storefront's own not-found page, so /admin looks like any missing page. */
 function notFound(request: NextRequest) {
-  return NextResponse.rewrite(new URL("/_admin-gate-not-found", request.url), { headers: noStore });
+  return NextResponse.rewrite(localUrl(request, "/_admin-gate-not-found"), { headers: noStore });
 }
 
 export function proxy(request: NextRequest) {
@@ -81,7 +95,8 @@ export function proxy(request: NextRequest) {
 
   if (pathname === gate.entry) {
     if (!hasGateCredentials(request, gate)) return challenge();
-    const response = NextResponse.redirect(new URL("/admin", request.url), { headers: noStore });
+    // Relative on purpose: no host or credentials can end up in Location.
+    const response = new NextResponse(null, { status: 303, headers: { ...noStore, Location: "/admin" } });
     response.cookies.set(GATE_COOKIE, gateToken(gate), {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
