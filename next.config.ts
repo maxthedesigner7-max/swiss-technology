@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { ADMIN_HIDDEN_HEADER } from "./src/lib/admin-gate";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -50,6 +51,21 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  // The staff gate (src/proxy.ts) marks admin page requests from visitors who
+  // haven't been through the secret entry address; serve them the storefront's
+  // ordinary 404 instead. Done here rather than as a rewrite in the proxy:
+  // behind the host's proxy Next.js mistakes that for an external URL.
+  async rewrites() {
+    const has = [{ type: "header" as const, key: ADMIN_HIDDEN_HEADER }];
+    return {
+      beforeFiles: [
+        { source: "/admin", has, destination: "/_not-found-page" },
+        { source: "/admin/:path*", has, destination: "/_not-found-page" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   turbopack: {
     rules: {

@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { ADMIN_HIDDEN_HEADER } from "@/lib/admin-gate";
 
 /**
  * Hides the back office from everyone but staff, in front of the app's own
@@ -68,22 +69,20 @@ function challenge() {
 }
 
 /**
- * Same-origin URL for `pathname`. Built from nextUrl rather than request.url:
- * behind the host's proxy request.url can carry the Basic credentials as
- * user:password@, which would then leak into a Location header.
+ * Makes /admin look like any missing page. Page requests are marked with a
+ * header that next.config.ts rewrites to the storefront's 404 (the admin
+ * layout also checks it). Server actions and API calls get a bare 404 here
+ * and never reach the app.
  */
-function localUrl(request: NextRequest, pathname: string) {
-  const url = request.nextUrl.clone();
-  url.pathname = pathname;
-  url.search = "";
-  url.username = "";
-  url.password = "";
-  return url;
-}
-
-/** The storefront's own not-found page, so /admin looks like any missing page. */
-function notFound(request: NextRequest) {
-  return NextResponse.rewrite(localUrl(request, "/_admin-gate-not-found"), { headers: noStore });
+function hideAdmin(request: NextRequest) {
+  const isPageView =
+    (request.method === "GET" || request.method === "HEAD") &&
+    !request.headers.has("next-action") &&
+    !request.nextUrl.pathname.startsWith("/api/");
+  if (!isPageView) return new NextResponse("Not found", { status: 404, headers: { "Cache-Control": "private, no-store" } });
+  const headers = new Headers(request.headers);
+  headers.set(ADMIN_HIDDEN_HEADER, "1");
+  return NextResponse.next({ request: { headers } });
 }
 
 export function proxy(request: NextRequest) {
@@ -95,8 +94,9 @@ export function proxy(request: NextRequest) {
 
   if (pathname === gate.entry) {
     if (!hasGateCredentials(request, gate)) return challenge();
-    // Relative on purpose: no host or credentials can end up in Location.
-    const response = new NextResponse(null, { status: 303, headers: { ...noStore, Location: "/admin" } });
+    // From the origin only: behind the host's proxy request.url carries the
+    // Basic credentials as user:password@, which must not reach Location.
+    const response = NextResponse.redirect(new URL("/admin", request.nextUrl.origin), { status: 303, headers: noStore });
     response.cookies.set(GATE_COOKIE, gateToken(gate), {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -108,9 +108,11 @@ export function proxy(request: NextRequest) {
   }
 
   if (!isAdmin) return NextResponse.next();
-  if (!hasGateCookie(request, gateToken(gate))) return notFound(request);
+  if (!hasGateCookie(request, gateToken(gate))) return hideAdmin(request);
   if (!hasGateCredentials(request, gate)) return challenge();
-  return NextResponse.next();
+  const headers = new Headers(request.headers);
+  headers.delete(ADMIN_HIDDEN_HEADER);
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {
