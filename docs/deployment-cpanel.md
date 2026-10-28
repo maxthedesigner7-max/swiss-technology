@@ -14,6 +14,7 @@ plain VPS.
 | `~/swisstech/releases/` | Uploaded bundles, one per commit. |
 | `~/swisstech/backups/` | Nightly database dumps and photo archives (14 days). |
 | `~/swisstech/backup.sh` | The backup script. |
+| `~/swisstech/ADMIN-GATE.txt` | The admin's secret entry address and gate username/password (mode 600). Their settings are `ADMIN_ENTRY_PATH`, `ADMIN_GATE_USER` and `ADMIN_GATE_PASSWORD_SHA256` in `app/.env`; see `src/proxy.ts`. |
 | `~/swisstechnology.ae/.htaccess` | Document root of the live domain: our HTTPS and www→apex redirects and cache header ([htaccess-snippet.txt](../deploy/cpanel/htaccess-snippet.txt)) above cPanel's Passenger block. Keep any other files out of this folder. |
 | `~/new.swisstechnology.ae/.htaccess` | The old test address; 301-redirects everything to https://swisstechnology.ae. |
 | `~/swisstech/old-site/` | The earlier project that used to sit in the live domain's document root, moved out on go-live (archive in `backups/old-swisstechnology.ae-2026-10-28.tar.gz`). |
