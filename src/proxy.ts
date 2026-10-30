@@ -1,56 +1,37 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_HIDDEN_HEADER } from "@/lib/admin-gate";
 
 /**
  * Hides the back office from everyone but staff, in front of the app's own
- * login. Enabled when ADMIN_ENTRY_PATH, ADMIN_GATE_USER and
- * ADMIN_GATE_PASSWORD_SHA256 are all set (production); off otherwise.
+ * login (the only login). Enabled when ADMIN_ENTRY_PATH is set (production);
+ * off otherwise.
  *
  * - /admin and /api/admin answer with the shop's ordinary 404 unless the
  *   browser holds the gate cookie, so the admin doesn't appear to exist.
- * - The secret entry address (ADMIN_ENTRY_PATH) asks for the gate username and
- *   password (HTTP Basic), sets the cookie and forwards to /admin.
- * - Every admin request also needs those Basic credentials, which the browser
- *   resends by itself once entered.
+ * - The secret entry address (ADMIN_ENTRY_PATH) sets the cookie and forwards
+ *   to /admin, where staff sign in as usual.
  *
  * Staff accounts, sessions and per-action permission checks are unchanged.
  */
 
 const GATE_COOKIE = "swt_gate";
 const GATE_MAX_AGE = 60 * 60 * 24 * 90;
-const REALM = "Swiss Technology staff";
 
 function gateConfig() {
   const entry = process.env.ADMIN_ENTRY_PATH?.trim().replace(/\/+$/, "");
-  const user = process.env.ADMIN_GATE_USER?.trim();
-  const hash = process.env.ADMIN_GATE_PASSWORD_SHA256?.trim().toLowerCase();
-  if (!entry || !user || !hash || !/^[0-9a-f]{64}$/.test(hash)) return null;
-  return { entry: entry.startsWith("/") ? entry : `/${entry}`, user, hash };
+  if (!entry) return null;
+  return { entry: entry.startsWith("/") ? entry : `/${entry}` };
 }
-
-const sha256 = (value: string) => createHash("sha256").update(value).digest();
 
 function sameBytes(a: Buffer, b: Buffer) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** True when the request carries the gate's Basic credentials. */
-function hasGateCredentials(request: NextRequest, gate: { user: string; hash: string }) {
-  const header = request.headers.get("authorization") ?? "";
-  if (!header.startsWith("Basic ")) return false;
-  const decoded = Buffer.from(header.slice(6), "base64").toString("utf8");
-  const split = decoded.indexOf(":");
-  if (split < 0) return false;
-  const userOk = sameBytes(sha256(decoded.slice(0, split)), sha256(gate.user));
-  const passwordOk = sameBytes(sha256(decoded.slice(split + 1)), Buffer.from(gate.hash, "hex"));
-  return userOk && passwordOk;
-}
-
-/** Cookie value tied to the current gate settings: changing any of them signs everyone out of the gate. */
-function gateToken(gate: { entry: string; user: string; hash: string }) {
+/** Cookie value tied to the entry address: changing it signs everyone out of the gate. */
+function gateToken(gate: { entry: string }) {
   return createHmac("sha256", process.env.SESSION_SECRET ?? "")
-    .update(`admin-gate\n${gate.entry}\n${gate.user}\n${gate.hash}`)
+    .update(`admin-gate\n${gate.entry}`)
     .digest("base64url");
 }
 
@@ -60,13 +41,6 @@ function hasGateCookie(request: NextRequest, token: string) {
 }
 
 const noStore = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
-
-function challenge() {
-  return new NextResponse("Authentication required.", {
-    status: 401,
-    headers: { ...noStore, "WWW-Authenticate": `Basic realm="${REALM}", charset="UTF-8"` },
-  });
-}
 
 /**
  * Makes /admin look like any missing page. Page requests are marked with a
@@ -93,9 +67,8 @@ export function proxy(request: NextRequest) {
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/api/admin/");
 
   if (pathname === gate.entry) {
-    if (!hasGateCredentials(request, gate)) return challenge();
-    // From the origin only: behind the host's proxy request.url carries the
-    // Basic credentials as user:password@, which must not reach Location.
+    // From the origin only: behind the host's proxy request.url can differ
+    // from the public address.
     const response = NextResponse.redirect(new URL("/admin", request.nextUrl.origin), { status: 303, headers: noStore });
     response.cookies.set(GATE_COOKIE, gateToken(gate), {
       httpOnly: true,
@@ -109,7 +82,6 @@ export function proxy(request: NextRequest) {
 
   if (!isAdmin) return NextResponse.next();
   if (!hasGateCookie(request, gateToken(gate))) return hideAdmin(request);
-  if (!hasGateCredentials(request, gate)) return challenge();
   const headers = new Headers(request.headers);
   headers.delete(ADMIN_HIDDEN_HEADER);
   return NextResponse.next({ request: { headers } });
