@@ -1,6 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { ADMIN_GATE_COOKIE } from "@/lib/admin-gate";
 import { authenticate, createSession, destroySession } from "@/lib/auth";
 import { clearRateLimit, minutesFromSeconds, rateLimit, requestIp } from "@/lib/rate-limit";
 
@@ -42,5 +44,8 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
 
 export async function logoutAction(): Promise<void> {
   await destroySession();
-  redirect("/admin/login");
+  // Close the staff gate too: the admin is hidden again until the secret
+  // entry address is used, so leave for the storefront rather than its 404.
+  (await cookies()).delete(ADMIN_GATE_COOKIE);
+  redirect("/");
 }

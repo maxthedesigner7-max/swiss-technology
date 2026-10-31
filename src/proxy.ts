@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { ADMIN_HIDDEN_HEADER } from "@/lib/admin-gate";
+import { ADMIN_GATE_COOKIE, ADMIN_HIDDEN_HEADER } from "@/lib/admin-gate";
 
 /**
  * Hides the back office from everyone but staff, in front of the app's own
@@ -10,13 +10,11 @@ import { ADMIN_HIDDEN_HEADER } from "@/lib/admin-gate";
  * - /admin and /api/admin answer with the shop's ordinary 404 unless the
  *   browser holds the gate cookie, so the admin doesn't appear to exist.
  * - The secret entry address (ADMIN_ENTRY_PATH) sets the cookie and forwards
- *   to /admin, where staff sign in as usual.
+ *   to /admin, where staff sign in as usual. The cookie lasts until the
+ *   browser closes or staff sign out, then the secret address is needed again.
  *
  * Staff accounts, sessions and per-action permission checks are unchanged.
  */
-
-const GATE_COOKIE = "swt_gate";
-const GATE_MAX_AGE = 60 * 60 * 24 * 90;
 
 function gateConfig() {
   const entry = process.env.ADMIN_ENTRY_PATH?.trim().replace(/\/+$/, "");
@@ -36,7 +34,7 @@ function gateToken(gate: { entry: string }) {
 }
 
 function hasGateCookie(request: NextRequest, token: string) {
-  const value = request.cookies.get(GATE_COOKIE)?.value ?? "";
+  const value = request.cookies.get(ADMIN_GATE_COOKIE)?.value ?? "";
   return sameBytes(Buffer.from(value), Buffer.from(token));
 }
 
@@ -70,12 +68,12 @@ export function proxy(request: NextRequest) {
     // From the origin only: behind the host's proxy request.url can differ
     // from the public address.
     const response = NextResponse.redirect(new URL("/admin", request.nextUrl.origin), { status: 303, headers: noStore });
-    response.cookies.set(GATE_COOKIE, gateToken(gate), {
+    // No maxAge: a browser-session cookie, gone when the browser closes.
+    response.cookies.set(ADMIN_GATE_COOKIE, gateToken(gate), {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: GATE_MAX_AGE,
     });
     return response;
   }
