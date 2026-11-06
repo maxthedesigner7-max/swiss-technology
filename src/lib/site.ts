@@ -3,12 +3,12 @@ export const SITE = {
   tagline: "Certified Pre-Owned",
   description:
     "Buy quality-checked used iPhones, iPads, laptops and more in the UAE. Every device is inspected and graded before listing.",
-  phone: "+971 52 299 2877",
-  phoneHref: "+971522992877",
-  whatsapp: "971522992877",
-  email: "contact@swisstechnology.ae",
-  street: "Al Ammar bin Yasir St, Al Rashidiya 1",
-  city: "Ajman",
+  phone: "+971 56 789 4691",
+  phoneHref: "+971567894691",
+  whatsapp: "971567894691",
+  email: "office.swisstechnology@gmail.com",
+  street: "8C85+CJM",
+  city: "Sharjah",
   country: "United Arab Emirates",
   currency: "AED",
   trn: "", // VAT registration number — shown on invoices once issued

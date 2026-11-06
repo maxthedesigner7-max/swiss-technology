@@ -79,7 +79,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
                   name="whatsapp"
                   className="field"
                   defaultValue={settings.whatsapp}
-                  placeholder="971522992877"
+                  placeholder="971567894691"
                   required
                 />
                 <p className="mt-1 text-[11px] text-faint">Digits only, including the country code.</p>

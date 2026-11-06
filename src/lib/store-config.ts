@@ -25,11 +25,11 @@ export type StoreSettings = {
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   storeName: "Swiss Technology",
-  email: "contact@swisstechnology.ae",
-  phone: "+971 52 299 2877",
-  whatsapp: "971522992877",
-  street: "Al Ammar bin Yasir St, Al Rashidiya 1",
-  city: "Ajman",
+  email: "office.swisstechnology@gmail.com",
+  phone: "+971 56 789 4691",
+  whatsapp: "971567894691",
+  street: "8C85+CJM",
+  city: "Sharjah",
   country: "United Arab Emirates",
   trn: "",
   deliveryEnabled: true,

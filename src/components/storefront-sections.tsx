@@ -344,7 +344,8 @@ export function StepsSection({ locale, deliveryEnabled }: { locale: Locale; deli
 export function VisitSection({ locale }: { locale: Locale }) {
   const copy = copyFor(locale);
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${SITE.name}, ${SITE.street}, ${SITE.city}`,
+    // The street is a Google Plus Code; "<code> <city>" is the form Maps resolves to the exact spot.
+    `${SITE.street} ${SITE.city}`,
   )}`;
 
   return (

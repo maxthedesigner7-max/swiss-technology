@@ -65,7 +65,7 @@ export function ReserveForm({ slug, productName }: { slug: string; productName: 
           <label className="label" htmlFor="res-emirate">
             {copy.forms.emirate}
           </label>
-          <input id="res-emirate" maxLength={FIELD_LIMITS.emirate} name="emirate" className="field" placeholder="Ajman" />
+          <input id="res-emirate" maxLength={FIELD_LIMITS.emirate} name="emirate" className="field" placeholder="Sharjah" />
         </div>
       </div>
 

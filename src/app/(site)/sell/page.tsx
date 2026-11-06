@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const STEPS = [
   { title: "Tell us the device", body: "Share the model, storage and rough condition." },
   { title: "Get a fair quote", body: "We price against real market values, not lowball offers." },
-  { title: "Hand it over", body: "Drop by the store or arrange a pickup in Ajman and nearby." },
+  { title: "Hand it over", body: "Drop by the store or arrange a pickup in Sharjah and nearby." },
   { title: "Get paid", body: "Same-day payment once the device is checked." },
 ];
 

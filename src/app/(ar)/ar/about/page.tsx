@@ -5,7 +5,7 @@ import { whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "من نحن",
-  description: "متجر عجمان المتخصص في بيع أجهزة آيفون وآيباد ولابتوب مستعملة ومفحوصة الجودة.",
+  description: "متجر الشارقة المتخصص في بيع أجهزة آيفون وآيباد ولابتوب مستعملة ومفحوصة الجودة.",
 };
 
 const STEPS = [
@@ -64,7 +64,7 @@ export default function ArabicAboutPage() {
 
       <section className="container-page py-12">
         <p className="max-w-3xl text-base leading-relaxed text-ink-soft">
-          Swiss Technology هو متجر مقره عجمان متخصص في بيع أجهزة آيفون وآيباد ولابتوب مستعملة
+          Swiss Technology هو متجر مقره الشارقة متخصص في بيع أجهزة آيفون وآيباد ولابتوب مستعملة
           ومفحوصة الجودة. نؤمن بأن شراء الأجهزة المستعملة لا يجب أن يكون مجازفة — كل جهاز يُفحص
           ويُقيَّم ويُسعَّر بصدق قبل أن يصلك.
         </p>

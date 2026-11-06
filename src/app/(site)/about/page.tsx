@@ -53,7 +53,7 @@ export default async function AboutPage() {
                 "7-day warranty on every device",
                 "Straight answers on WhatsApp",
                 "Fair buy-back and trade-in",
-                deliveryEnabled ? "Pickup in Ajman, delivery available" : "Free pickup from our Ajman store",
+                deliveryEnabled ? "Pickup in Sharjah, delivery available" : "Free pickup from our Sharjah store",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />

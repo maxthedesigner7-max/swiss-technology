@@ -44,7 +44,7 @@ const FAQS: { section: string; items: { q: string; a: string }[] }[] = [
       },
       {
         q: "Do you deliver?",
-        a: "Pickup from our Ajman store is free. Delivery is available across the UAE — message us for the fee and timing for your area.",
+        a: "Pickup from our Sharjah store is free. Delivery is available across the UAE — message us for the fee and timing for your area.",
       },
     ],
   },
@@ -70,7 +70,7 @@ const FAQS: { section: string; items: { q: string; a: string }[] }[] = [
 // Answers that change while home delivery is switched off in Admin → Settings.
 const PICKUP_ONLY_ANSWERS: Record<string, string> = {
   "Do you deliver?":
-    "Not at the moment — orders are collected from our Ajman store, free of charge. We'll message you on WhatsApp when your device is ready.",
+    "Not at the moment — orders are collected from our Sharjah store, free of charge. We'll message you on WhatsApp when your device is ready.",
 };
 
 export default async function FaqPage() {

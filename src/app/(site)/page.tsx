@@ -100,7 +100,7 @@ export default async function HomePage() {
             <div>
               <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium tracking-wide text-white/75">
                 <MapPinIcon className="h-3.5 w-3.5" />
-                Ajman · UAE
+                Sharjah · UAE
               </p>
 
               <h1 className="animate-rise mt-5 max-w-2xl text-4xl font-bold leading-[1.06] tracking-tight [--delay:80ms] sm:text-5xl lg:text-[3.9rem]">

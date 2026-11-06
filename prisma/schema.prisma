@@ -233,11 +233,11 @@ model AdminSession {
 model StoreSetting {
   id                  String   @id @default("store")
   storeName           String   @default("Swiss Technology")
-  email               String   @default("contact@swisstechnology.ae")
-  phone               String   @default("+971 52 299 2877")
-  whatsapp            String   @default("971522992877")
-  street              String   @default("Al Ammar bin Yasir St, Al Rashidiya 1")
-  city                String   @default("Ajman")
+  email               String   @default("office.swisstechnology@gmail.com")
+  phone               String   @default("+971 56 789 4691")
+  whatsapp            String   @default("971567894691")
+  street              String   @default("8C85+CJM")
+  city                String   @default("Sharjah")
   country             String   @default("United Arab Emirates")
   trn                 String   @default("")
   deliveryEnabled     Boolean  @default(true) // off = in-store pickup only
