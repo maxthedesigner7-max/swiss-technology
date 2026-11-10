@@ -41,7 +41,7 @@ export function StoreMapSection({ locale }: { locale: Locale }) {
       <section className="container-page pb-16 sm:pb-20">
         <SectionHeading eyebrow={t.eyebrow} title={t.title} subtitle={t.subtitle} />
 
-        <div data-reveal className="mt-8 grid overflow-hidden rounded-3xl border border-line bg-white shadow-sm lg:grid-cols-[0.85fr_1.15fr]">
+        <div data-reveal className="mt-8 grid grid-cols-1 overflow-hidden rounded-3xl border border-line bg-white shadow-sm lg:grid-cols-[0.85fr_1.15fr]">
           <div className="flex flex-col gap-6 p-6 sm:p-8">
             <a
               href={MAPS_PLACE_URL}

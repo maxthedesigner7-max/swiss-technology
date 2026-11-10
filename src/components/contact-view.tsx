@@ -131,7 +131,7 @@ export function ContactView({ locale }: { locale: Locale }) {
         </a>
       </PageHero>
 
-      <div className="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+      <div className="container-page grid grid-cols-1 gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
         <div>
           <SectionHeading eyebrow={t.channels} title={t.channelsTitle} />
           <div className="mt-7 space-y-3">

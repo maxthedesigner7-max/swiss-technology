@@ -71,7 +71,7 @@ export default async function ArabicHomePage() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(241,14,14,0.25),transparent_55%)]" />
         <GlowBackdrop dark />
         <div className="container-page relative">
-          <div className="grid gap-12 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-20">
+          <div className="grid grid-cols-1 gap-12 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-20">
             <div>
               <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium tracking-wide text-white/75">
                 <MapPinIcon className="h-3.5 w-3.5" />
@@ -152,7 +152,7 @@ export default async function ArabicHomePage() {
           </div>
 
           {marquee.length > 0 && (
-            <div className="relative border-t border-white/10 py-3">
+            <div className="relative border-t border-white/10 py-3" dir="ltr">
               <div className="flex w-max animate-marquee items-center gap-3">
                 {[...marquee, ...marquee].map((p, i) => (
                   <span key={`${p.id}-${i}`} className="flex items-center gap-2 text-xs text-white/60">

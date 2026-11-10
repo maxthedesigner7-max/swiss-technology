@@ -246,7 +246,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
   if (!ready || loading) {
     return (
       <div className="container-page py-10">
-        <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr]">
           <div className="h-96 animate-pulse rounded-2xl border border-line bg-surface" />
           <div className="h-72 animate-pulse rounded-2xl border border-line bg-surface" />
         </div>
@@ -305,7 +305,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
           const formData = new FormData(event.currentTarget);
           startTransition(() => action(formData));
         }}
-        className="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-start"
+        className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-start"
       >
         <input type="hidden" name="items" value={JSON.stringify(lines)} />
 

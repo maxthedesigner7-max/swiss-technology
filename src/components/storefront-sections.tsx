@@ -231,7 +231,7 @@ export function BudgetSection({ locale, bands }: { locale: Locale; bands: BandSu
             const body = (
               <>
                 {/* Decorative glow that grows on hover. */}
-                <span className="pointer-events-none absolute -end-8 -top-8 h-24 w-24 rounded-full bg-brand/[0.06] transition-transform duration-500 group-hover:scale-150" />
+                <span className="pointer-events-none absolute -end-8 -top-8 h-24 w-24 rounded-full bg-brand/[0.06] transition-transform duration-500 group-hover:scale-150" aria-hidden="true" />
                 <span className="relative text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
                   {fill(copy.home.budgetDevices, { n: band.count })}
                 </span>
@@ -365,7 +365,7 @@ export function VisitSection({ locale }: { locale: Locale }) {
     <section className="container-page pb-14 sm:pb-16">
       <div
         data-reveal
-        className="relative grid overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_24px_60px_-40px_rgba(17,18,20,0.45)] lg:grid-cols-[1fr_1.1fr]"
+        className="relative grid grid-cols-1 overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_24px_60px_-40px_rgba(17,18,20,0.45)] lg:grid-cols-[1fr_1.1fr]"
       >
         <div className="relative p-6 sm:p-8">
           <GlowBackdrop />

@@ -76,7 +76,7 @@ export default async function FaqPage() {
         subtitle="Everything you need to know about grades, warranty, payment and collection. Still unsure? Ask us on WhatsApp."
       />
 
-      <div className="container-page grid gap-10 py-12 lg:grid-cols-[1fr_300px] lg:gap-16">
+      <div className="container-page grid grid-cols-1 gap-10 py-12 lg:grid-cols-[1fr_300px] lg:gap-16">
         <div className="space-y-10">
           {faqs.map((group) => (
             <section key={group.section} data-reveal>

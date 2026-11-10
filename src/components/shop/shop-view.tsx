@@ -93,7 +93,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
           })}
         </div>
 
-        <div className="mt-5 grid gap-8 sm:mt-6 lg:grid-cols-[264px_1fr]">
+        <div className="mt-5 grid grid-cols-1 gap-8 sm:mt-6 lg:grid-cols-[264px_1fr]">
           {/* Desktop filters */}
           <aside className="hidden lg:block">
             <div className="card sticky top-32 max-h-[calc(100vh-9rem)] overflow-y-auto px-5 pb-2 pt-4">

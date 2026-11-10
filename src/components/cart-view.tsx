@@ -60,7 +60,7 @@ export function CartView({ settings }: { settings: StoreSettings }) {
   if (loading) {
     return (
       <div className="container-page py-10">
-        <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
           <div className="space-y-3">
             {Array.from({ length: Math.min(lines.length, 3) }).map((_, index) => (
               <div key={index} className="h-28 animate-pulse rounded-2xl border border-line bg-surface" />
@@ -98,7 +98,7 @@ export function CartView({ settings }: { settings: StoreSettings }) {
         </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
         <div className="space-y-3">
           {rows.map((row) => {
             const product = row.product;

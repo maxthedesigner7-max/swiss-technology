@@ -73,9 +73,11 @@ export default function ArabicTermsPage() {
               لديك سؤال حول هذه الشروط؟ تواصل معنا عبر البريد الإلكتروني أو واتساب.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <a href={`mailto:${SITE.email}`} className="btn btn-outline">
-                <MailIcon className="h-4 w-4" />
-                {SITE.email}
+              <a href={`mailto:${SITE.email}`} className="btn btn-outline max-w-full">
+                <MailIcon className="h-4 w-4 shrink-0" />
+                <span className="min-w-0 truncate" dir="ltr">
+                  {SITE.email}
+                </span>
               </a>
               <a
                 href={whatsappLink("مرحبًا، لدي سؤال حول الشروط.")}

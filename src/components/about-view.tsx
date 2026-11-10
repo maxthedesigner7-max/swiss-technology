@@ -359,7 +359,7 @@ export function AboutView({
       <section className="relative overflow-hidden border-b border-line bg-surface">
         <GlowBackdrop />
 
-        <div className="container-page relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="container-page relative grid grid-cols-1 items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
             <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-3 py-1 text-xs font-medium text-muted backdrop-blur">
               <MapPinIcon className="h-3.5 w-3.5 text-brand" />
@@ -425,7 +425,7 @@ export function AboutView({
       <section className="container-page pt-14 sm:pt-20">
         <div data-reveal className="hero-glow relative overflow-hidden rounded-3xl p-7 text-white sm:p-10">
           <div className="shine" aria-hidden="true" />
-          <div className="relative grid items-center gap-8 lg:grid-cols-[auto_1fr] lg:gap-12">
+          <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[auto_1fr] lg:gap-12">
             <div className="relative mx-auto grid h-36 w-36 place-items-center sm:h-44 sm:w-44" aria-hidden="true">
               <span className="absolute inset-0 rounded-full bg-brand/30 motion-safe:animate-ping [animation-duration:2.6s]" />
               <span className="absolute inset-3 rounded-full bg-brand/40" />
@@ -527,7 +527,7 @@ export function AboutView({
 
       {/* ============ WHY US + REVIEWS ============ */}
       <section className="container-page py-14 sm:py-20">
-        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <div>
             <SectionHeading title={t.why.title} />
             <ul className="mt-7 grid gap-3 sm:grid-cols-2">

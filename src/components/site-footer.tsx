@@ -53,7 +53,7 @@ export function SiteFooter() {
       <div className={`relative overflow-hidden border-t border-line bg-surface ${showCta ? "pt-16" : ""}`}>
         <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
       <div className="container-page relative py-14">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
           <div>
             <Image
               src="/logo-wordmark.png"

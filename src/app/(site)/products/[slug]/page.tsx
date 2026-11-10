@@ -246,7 +246,7 @@ export default async function ProductPage({ params }: PageProps) {
         </div>
       </div>
 
-      <div className="container-page grid gap-6 pb-12 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+      <div className="container-page grid grid-cols-1 gap-6 pb-12 lg:grid-cols-[1.2fr_1fr] lg:items-start">
         <div data-reveal className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-[0_24px_60px_-36px_rgba(17,18,20,0.8)] sm:p-7">
           <GlowBackdrop dark />
           <div className="shine" aria-hidden="true" />

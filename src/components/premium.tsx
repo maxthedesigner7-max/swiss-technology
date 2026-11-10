@@ -70,7 +70,7 @@ export function PageHero({
       <GlowBackdrop />
       <div
         className={`container-page relative ${
-          aside ? "grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]" : ""
+          aside ? "grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]" : ""
         } ${compact ? "py-10 sm:py-12" : "py-12 sm:py-16"}`}
       >
         <div>
