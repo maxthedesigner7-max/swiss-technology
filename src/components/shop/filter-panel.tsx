@@ -88,7 +88,7 @@ function CheckRow({
     );
   }
   return (
-    <Link href={href} scroll={false} role="checkbox" aria-checked={on} className={`${ROW} hover:bg-surface`}>
+    <Link href={href} scroll={false} prefetch={false} role="checkbox" aria-checked={on} className={`${ROW} hover:bg-surface`}>
       {body}
     </Link>
   );
@@ -117,7 +117,7 @@ function RadioRow({ href, on, label, count }: { href: string; on: boolean; label
     );
   }
   return (
-    <Link href={href} scroll={false} role="radio" aria-checked={on} className={`${ROW} hover:bg-surface`}>
+    <Link href={href} scroll={false} prefetch={false} role="radio" aria-checked={on} className={`${ROW} hover:bg-surface`}>
       {body}
     </Link>
   );
@@ -148,7 +148,7 @@ function SwitchRow({ href, on, label, count }: { href: string; on: boolean; labe
     );
   }
   return (
-    <Link href={href} scroll={false} role="switch" aria-checked={on} className={`${cls} hover:bg-surface`}>
+    <Link href={href} scroll={false} prefetch={false} role="switch" aria-checked={on} className={`${cls} hover:bg-surface`}>
       {body}
     </Link>
   );
@@ -212,7 +212,7 @@ export function FilterPanel({
         <Form
           key={`${filters.min ?? ""}-${filters.max ?? ""}`}
           action={`${base}/shop`}
-          scroll={false}
+          scroll={false} prefetch={false}
           className="mt-3 flex items-center gap-2"
         >
           {[...keep.entries()].map(([name, value]) => (
@@ -296,7 +296,7 @@ export function FilterPanel({
                 <Link
                   key={size.key}
                   href={href({ storage: toggled(filters.storage, size.key) })}
-                  scroll={false}
+                  scroll={false} prefetch={false}
                   role="checkbox"
                   aria-checked={on}
                   className={cls}
@@ -342,7 +342,7 @@ export function FilterPanel({
                 <Link
                   key={color.key}
                   href={href({ colors: toggled(filters.colors, color.key) })}
-                  scroll={false}
+                  scroll={false} prefetch={false}
                   role="checkbox"
                   aria-checked={on}
                   aria-label={`${label} (${color.count})`}

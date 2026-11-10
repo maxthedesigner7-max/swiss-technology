@@ -79,7 +79,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
               <Link
                 key={category.key ?? "all"}
                 href={shopHref(base, { ...filters, category: category.key })}
-                scroll={false}
+                scroll={false} prefetch={false}
                 className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                   on
                     ? "border-ink bg-ink text-white shadow-md shadow-ink/20"
@@ -103,7 +103,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
                   {t.filters}
                 </p>
                 {active > 0 && (
-                  <Link href={clearHref} scroll={false} className="text-xs font-semibold text-brand hover:underline">
+                  <Link href={clearHref} scroll={false} prefetch={false} className="text-xs font-semibold text-brand hover:underline">
                     {t.clearAll}
                   </Link>
                 )}
@@ -136,7 +136,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
                 <Link
                   key={chip.key}
                   href={chip.href}
-                  scroll={false}
+                  scroll={false} prefetch={false}
                   className="group inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/5 px-3 py-1 text-xs font-semibold text-brand transition hover:border-brand hover:bg-brand hover:text-white"
                 >
                   <span dir="auto">{chip.label}</span>
@@ -144,7 +144,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
                 </Link>
               ))}
               {chips.length > 1 && (
-                <Link href={clearHref} scroll={false} className="text-xs font-semibold text-muted underline-offset-2 hover:text-brand hover:underline">
+                <Link href={clearHref} scroll={false} prefetch={false} className="text-xs font-semibold text-muted underline-offset-2 hover:text-brand hover:underline">
                   {t.clearAll}
                 </Link>
               )}

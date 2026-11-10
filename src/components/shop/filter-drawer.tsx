@@ -75,7 +75,7 @@ export function FilterDrawer({
             </div>
             <div className="flex-1 overflow-y-auto overscroll-contain px-5">{children}</div>
             <div className="grid grid-cols-[auto_1fr] items-center gap-3 border-t border-line px-5 py-3">
-              <Link href={clearHref} scroll={false} className="btn btn-outline">
+              <Link href={clearHref} scroll={false} prefetch={false} className="btn btn-outline">
                 {clearLabel}
               </Link>
               <button type="button" onClick={() => setOpen(false)} className="btn btn-primary">
