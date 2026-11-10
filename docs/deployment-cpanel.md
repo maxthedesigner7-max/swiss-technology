@@ -13,7 +13,7 @@ plain VPS.
 | `~/swisstech/uploads/` | Admin-uploaded photos (`UPLOAD_DIR`), served by the app under `/media/`. |
 | `~/swisstech/releases/` | Uploaded bundles, one per commit. |
 | `~/swisstech/backups/` | Nightly database dumps and photo archives (14 days). |
-| `~/swisstech/backup.sh` | The backup script. |
+| `~/swisstech/backup.sh` | The backup script. Cron runs it every night at 15:30 server time (03:30 Dubai); errors go to `backups/backup.log`. |
 | `~/swisstech/ADMIN-GATE.txt` | The admin's secret entry address (mode 600). Its setting is `ADMIN_ENTRY_PATH` in `app/.env`; see `src/proxy.ts`. |
 | `~/swisstechnology.ae/.htaccess` | Document root of the live domain: our HTTPS and www→apex redirects and cache header ([htaccess-snippet.txt](../deploy/cpanel/htaccess-snippet.txt)) above cPanel's Passenger block. Keep any other files out of this folder. |
 | `~/new.swisstechnology.ae/.htaccess` | The old test address; 301-redirects everything to https://swisstechnology.ae. |
