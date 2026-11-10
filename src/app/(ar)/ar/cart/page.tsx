@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { CartIcon } from "@/components/icons";
+import { PageHero } from "@/components/premium";
 import { CartView } from "@/components/cart-view";
 import { getStoreSettings } from "@/lib/settings";
 
@@ -13,14 +15,14 @@ export default async function ArabicCartPage() {
 
   return (
     <>
-      <section className="border-b border-line bg-surface">
-        <div className="container-page py-10">
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">سلة التسوق</h1>
-          <p className="mt-2 text-sm text-muted">
-            تحقق من أجهزتك، عدّل الكميات، ثم أكمل الطلب. لا حاجة إلى حساب.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        compact
+        eyebrow="بدون حساب"
+        icon={CartIcon}
+        title="سلة"
+        accent="التسوق"
+        subtitle={<>تحقق من أجهزتك، عدّل الكميات، ثم أكمل الطلب. لا حاجة إلى حساب.</>}
+      />
 
       <CartView settings={settings} />
     </>

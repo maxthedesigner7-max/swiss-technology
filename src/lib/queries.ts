@@ -1,6 +1,5 @@
-import { containsText, prisma } from "@/lib/db";
+import { prisma } from "@/lib/db";
 import { parseJsonArray } from "@/lib/format";
-import { priceBand } from "@/lib/site";
 
 export type ProductView = {
   id: string;
@@ -63,44 +62,6 @@ function toView(p: RawProduct): ProductView {
     featuresAr: parseJsonArray(p.featuresAr),
     images: parseJsonArray(p.images),
   };
-}
-
-export type ShopQuery = {
-  category?: string;
-  q?: string;
-  sort?: string;
-  condition?: string;
-  price?: string;
-};
-
-export async function getShopProducts({ category, q, sort, condition, price }: ShopQuery) {
-  const where: Record<string, unknown> = { status: "active" };
-
-  if (category) where.category = category;
-  if (condition) where.condition = condition;
-  const band = priceBand(price);
-  if (band) where.price = { gte: band.min, ...(band.max !== null ? { lte: band.max } : {}) };
-  if (q) {
-    where.OR = [
-      { name: containsText(q) },
-      { brand: containsText(q) },
-      { description: containsText(q) },
-      { color: containsText(q) },
-      { storage: containsText(q) },
-    ];
-  }
-
-  const orderBy =
-    sort === "price-asc"
-      ? { price: "asc" as const }
-      : sort === "price-desc"
-        ? { price: "desc" as const }
-        : sort === "popular"
-          ? { views: "desc" as const }
-          : { createdAt: "desc" as const };
-
-  const products = await prisma.product.findMany({ where, orderBy });
-  return products.map(toView);
 }
 
 export async function getAllActiveProducts() {

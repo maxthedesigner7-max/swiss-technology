@@ -7,7 +7,7 @@ export const SITE = {
   phoneHref: "+971567894691",
   whatsapp: "971567894691",
   email: "office.swisstechnology@gmail.com",
-  street: "8C85+CJM",
+  street: "Shop No. A4, Smart Orbit Electronic Market, Industrial Area 2",
   city: "Sharjah",
   country: "United Arab Emirates",
   currency: "AED",
@@ -16,7 +16,44 @@ export const SITE = {
     { days: "Saturday – Thursday", time: "10:00 – 21:00" },
     { days: "Friday", time: "14:00 – 21:00" },
   ],
+  // The market's Google Maps listing: "Smart Orbit Electronics LLC", 71 St,
+  // Industrial Area 2, Sharjah (Plus Code 8C85+8P). The place ID opens that exact
+  // listing; the query is what Maps searches for if the ID ever stops resolving.
+  // The feature ID and coordinates are the same listing, as the embedded map needs them.
+  maps: {
+    listing: "Smart Orbit Electronics LLC",
+    query: "Smart Orbit Electronics LLC, Sharjah",
+    placeId: "ChIJ6Y75kuBZXz4R9IuckXgAJOI",
+    featureId: "0x3e5f59e092f98ee9:0xe2240078919c8bf4",
+    lat: 25.3157825,
+    lng: 55.4092746,
+  },
 } as const;
+
+/** Opens the store's Google Maps listing (photos, hours, the pin). */
+export const MAPS_PLACE_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  SITE.maps.query,
+)}&query_place_id=${SITE.maps.placeId}`;
+
+/** Starts directions to the store from wherever the customer is; opens the Maps app on phones. */
+export const MAPS_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+  SITE.maps.query,
+)}&destination_place_id=${SITE.maps.placeId}`;
+
+/**
+ * An embeddable map of the store's listing, labelled in the page's language.
+ * Google's "Embed a map" format, which needs no API key. The page's
+ * Content-Security-Policy must allow frames from www.google.com.
+ */
+export function mapsEmbedUrl(lang: "en" | "ar"): string {
+  const { lat, lng, featureId, listing } = SITE.maps;
+  return (
+    "https://www.google.com/maps/embed?pb=" +
+    `!1m18!1m12!1m3!1d1500!2d${lng}!3d${lat}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1` +
+    `!3m3!1m2!1s${encodeURIComponent(featureId)}!2s${encodeURIComponent(listing)}` +
+    `!5e0!3m2!1s${lang}!2sae!4v1762770000000!5m2!1s${lang}!2sae`
+  );
+}
 
 export type CategoryKey =
   | "iphone"

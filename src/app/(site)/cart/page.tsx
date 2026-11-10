@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { CartIcon } from "@/components/icons";
+import { PageHero } from "@/components/premium";
 import { CartView } from "@/components/cart-view";
 import { getStoreSettings } from "@/lib/settings";
 
@@ -13,14 +15,14 @@ export default async function CartPage() {
 
   return (
     <>
-      <section className="border-b border-line bg-surface">
-        <div className="container-page py-10">
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Your cart</h1>
-          <p className="mt-2 text-sm text-muted">
-            Check your devices, adjust quantities, then continue to checkout. No account needed.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        compact
+        eyebrow="No account needed"
+        icon={CartIcon}
+        title="Your"
+        accent="cart"
+        subtitle={<>Check your devices, adjust quantities, then continue to checkout. No account needed.</>}
+      />
 
       <CartView settings={settings} />
     </>

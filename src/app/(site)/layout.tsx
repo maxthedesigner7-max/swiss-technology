@@ -9,10 +9,10 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
   const inStock = await getInStockUnits();
 
   return (
-    <>
+    <div className="storefront flex min-h-full flex-1 flex-col">
       <SiteHeader inStock={inStock} />
       <main className="flex-1">{children}</main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

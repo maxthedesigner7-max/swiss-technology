@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { MailIcon, WhatsAppIcon } from "@/components/icons";
+import { PageHero, stagger } from "@/components/premium";
+import { MailIcon, ShieldCheckIcon, WhatsAppIcon } from "@/components/icons";
 import { SITE, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "الشروط والأحكام",
-  description: "شروط الشراء والحجز وبيع الأجهزة مع Swiss Technology.",
+  description: "شروط شراء الأجهزة وحجزها مع Swiss Technology.",
 };
 
 // Change this date whenever the terms change.
-const LAST_UPDATED = "28 أكتوبر 2026";
+const LAST_UPDATED = "10 نوفمبر 2026";
 
 const SECTIONS = [
   {
@@ -29,15 +30,11 @@ const SECTIONS = [
   },
   {
     title: "الضمان",
-    body: "تشمل الأجهزة المعتمدة ضمانًا لمدة 7 أيام من تاريخ استلامك للجهاز (أو وصوله إليك إذا قمنا بالتوصيل). يغطي الضمان الأعطال الوظيفية غير المذكورة في وصف المنتج، ولا يغطي الأضرار العرضية أو أضرار السوائل أو العبث بالجهاز بعد الشراء.",
+    body: "تشمل الأجهزة المعتمدة ضمانًا على الأجهزة والبرمجيات حتى 6 أشهر من تاريخ استلامك للجهاز (أو وصوله إليك إذا قمنا بالتوصيل). تختلف مدة الضمان حسب الجهاز؛ ونؤكد لك مدة ضمان جهازك قبل الشراء. يغطي الضمان الأعطال غير المذكورة في وصف المنتج، ولا يغطي الأضرار العرضية أو أضرار السوائل أو العبث بالجهاز بعد الشراء.",
   },
   {
     title: "الإرجاع",
     body: "إذا ظهر في الجهاز عطل مشمول بالضمان خلال فترة الضمان، أحضره مع فاتورتك وسنقوم بإصلاحه أو استبداله، أو نرد لك المبلغ إذا تعذّر ذلك. يجب إرجاع الأجهزة بالحالة التي بيعت بها.",
-  },
-  {
-    title: "استبدال الأجهزة وشراؤها",
-    body: "إرسال طلب استبدال لا يُعد التزامًا من أي من الطرفين. أي عرض سعر قبل معاينة جهازك حضوريًا هو تقدير أولي فقط. تؤكد أن أي جهاز تبيعه لنا ملكك وغير مُبلّغ عنه كمفقود أو مسروق، وقد نطلب إثبات الهوية ونسجّل الرقم التسلسلي / IMEI للجهاز.",
   },
   {
     title: "حدود المسؤولية",
@@ -52,23 +49,20 @@ const SECTIONS = [
 export default function ArabicTermsPage() {
   return (
     <>
-      <section className="border-b border-line bg-surface">
-        <div className="container-page py-12 sm:py-16">
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">الشروط والأحكام</h1>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
-            تحكم هذه الشروط الطلبات والحجوزات وعمليات استبدال الأجهزة وشرائها مع Swiss Technology في الشارقة،
-            الإمارات العربية المتحدة. طلبك أو حجزك أو بيعك جهازًا لنا يعني موافقتك عليها. لا شيء في هذه
-            الشروط يحد من حقوقك بموجب قانون حماية المستهلك في دولة الإمارات.
-          </p>
-          <p className="mt-2 text-xs text-faint">آخر تحديث: {LAST_UPDATED}</p>
-        </div>
-      </section>
+      <PageHero
+        compact
+        eyebrow={`آخر تحديث: ${LAST_UPDATED}`}
+        icon={ShieldCheckIcon}
+        title="الشروط"
+        accent="والأحكام"
+        subtitle="تحكم هذه الشروط الطلبات والحجوزات مع Swiss Technology في الشارقة، الإمارات العربية المتحدة. طلبك أو حجزك لجهاز يعني موافقتك عليها. لا شيء في هذه الشروط يحد من حقوقك بموجب قانون حماية المستهلك في دولة الإمارات."
+      />
 
       <section className="container-page py-12">
-        <div className="mx-auto max-w-3xl space-y-8">
-          {SECTIONS.map((section) => (
-            <div key={section.title}>
-              <h2 className="text-lg font-semibold text-ink">{section.title}</h2>
+        <div className="mx-auto max-w-3xl space-y-4">
+          {SECTIONS.map((section, index) => (
+            <div key={section.title} data-reveal style={stagger(index % 3)} className="card p-6">
+              <h2 className="flex items-center gap-2.5 text-lg font-semibold text-ink"><span className="h-4 w-1 rounded-full bg-gradient-to-b from-brand to-orange-500" aria-hidden="true" />{section.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">{section.body}</p>
             </div>
           ))}

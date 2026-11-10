@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { WhatsAppIcon } from "@/components/icons";
+import { MessageIcon, WhatsAppIcon } from "@/components/icons";
+import { GlowBackdrop, PageHero } from "@/components/premium";
 import { getStoreSettings } from "@/lib/settings";
 import { whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "الأسئلة الشائعة",
-  description: "كل ما تحتاج معرفته عن الشراء والبيع واستبدال الأجهزة معنا.",
+  description: "كل ما تحتاج معرفته عن شراء الأجهزة من متجرنا: الحالة والضمان والدفع والاستلام.",
 };
 
 const FAQS = [
@@ -15,7 +16,7 @@ const FAQS = [
   },
   {
     q: "هل تأتي الأجهزة بضمان؟",
-    a: "معظم المنتجات تشمل ضمانًا لمدة 7 أيام يغطي الأعطال الوظيفية، وبعض الأجهزة تشمل سياسة استرجاع لمدة 30 يومًا أو ما تبقى من ضمان الشركة المصنعة. الشروط الدقيقة لكل جهاز مذكورة في صفحته.",
+    a: "كل جهاز معتمد يشمل ضمانًا على الأجهزة والبرمجيات حتى 6 أشهر يغطي الأعطال غير المذكورة في وصفه، وتختلف مدته حسب الجهاز — نؤكدها لك قبل الشراء، وبعض الأجهزة تشمل سياسة استرجاع لمدة 30 يومًا أو ما تبقى من ضمان الشركة المصنعة. الشروط الدقيقة لكل جهاز مذكورة في صفحته.",
   },
   {
     q: "هل يمكنني إرجاع الجهاز إذا غيّرت رأيي؟",
@@ -24,10 +25,6 @@ const FAQS = [
   {
     q: "كيف يتم التوصيل والاستلام؟",
     a: "يمكنك استلام جهازك مجانًا من متجرنا، أو يمكننا ترتيب التوصيل — راسلنا عبر واتساب مع موقعك لمعرفة التفاصيل والرسوم. يتم فحص كل جهاز مرة أخيرة قبل مغادرته المتجر.",
-  },
-  {
-    q: "كيف يعمل استبدال جهازي القديم؟",
-    a: "أخبرنا بالعلامة التجارية والموديل وحالة جهازك عبر نموذج «بيع جهازك». سنرد عليك بعرض سعر عادل — إذا وافقت، أحضره إلينا (أو رتّب استلامًا) واحصل على المبلغ فورًا بعد فحص سريع.",
   },
   {
     q: "ما طرق الدفع المتاحة؟",
@@ -57,35 +54,45 @@ export default async function ArabicFaqPage() {
 
   return (
     <>
-      <section className="border-b border-line bg-surface">
-        <div className="container-page py-12 sm:py-16">
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">الأسئلة الشائعة</h1>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
-            كل ما تحتاج معرفته عن الشراء والبيع واستبدال الأجهزة معنا. لم تجد إجابتك؟ راسلنا عبر
-            واتساب.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="مركز المساعدة"
+        icon={MessageIcon}
+        title="الأسئلة"
+        accent="الشائعة"
+        subtitle="كل ما تحتاج معرفته عن شراء الأجهزة من متجرنا: الحالة والضمان والدفع والاستلام. لم تجد إجابتك؟ راسلنا عبر واتساب."
+      />
 
       <section className="container-page py-12">
         <div className="mx-auto max-w-3xl space-y-4">
-          {faqs.map((faq) => (
-            <details key={faq.q} className="card p-5">
-              <summary className="cursor-pointer text-sm font-semibold text-ink">{faq.q}</summary>
-              <p className="mt-3 text-sm leading-relaxed text-muted">{faq.a}</p>
-            </details>
-          ))}
+          <div data-reveal className="card divide-y divide-line overflow-hidden">
+            {faqs.map((faq) => (
+              <details
+                key={faq.q}
+                className="group px-5 py-4 transition-colors hover:bg-surface/60 open:bg-surface/50 [&_summary::-webkit-details-marker]:hidden"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink transition group-open:text-brand">
+                  {faq.q}
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line bg-white text-muted transition duration-300 group-open:rotate-45 group-open:border-brand group-open:bg-brand group-open:text-white">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-muted">{faq.a}</p>
+              </details>
+            ))}
+          </div>
 
-          <div className="card flex flex-wrap items-center justify-between gap-4 p-6">
-            <div>
-              <h2 className="text-base font-semibold text-ink">ما زال لديك سؤال؟</h2>
-              <p className="mt-1 text-sm text-muted">نرد عادةً خلال دقائق قليلة خلال ساعات العمل.</p>
+          <div data-reveal className="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-[0_24px_60px_-36px_rgba(17,18,20,0.8)]">
+            <GlowBackdrop dark />
+            <div className="shine" aria-hidden="true" />
+            <div className="relative">
+              <h2 className="text-lg font-semibold">ما زال لديك سؤال؟</h2>
+              <p className="mt-1 text-sm text-white/70">نرد عادةً خلال دقائق قليلة خلال ساعات العمل.</p>
             </div>
             <a
               href={whatsappLink("مرحبًا، لدي سؤال.")}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-whatsapp"
+              className="btn btn-whatsapp relative"
             >
               <WhatsAppIcon className="h-[18px] w-[18px]" />
               واتساب

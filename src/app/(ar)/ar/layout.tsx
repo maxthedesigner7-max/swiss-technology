@@ -24,7 +24,7 @@ export default async function ArabicLayout({ children }: { children: React.React
 
   return (
     <CopyProvider locale="ar">
-      <div dir="rtl" lang="ar" className="flex min-h-screen flex-col">
+      <div dir="rtl" lang="ar" className="storefront flex min-h-screen flex-col">
         <SiteHeader inStock={inStock} />
         <main className="flex-1">{children}</main>
         <SiteFooter />

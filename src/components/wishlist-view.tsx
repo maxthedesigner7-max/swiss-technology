@@ -40,7 +40,7 @@ export function WishlistView() {
           ))}
         </div>
       ) : error ? (
-        <div className="grid place-items-center rounded-2xl border border-dashed border-line bg-surface/60 px-6 py-20 text-center">
+        <div className="grid place-items-center rounded-3xl border border-dashed border-line bg-gradient-to-b from-surface to-white px-6 py-20 text-center">
           <h2 className="text-base font-semibold text-ink">{copy.wishlist.loadError}</h2>
           <p className="mt-1 max-w-sm text-sm text-muted">
             {copy.wishlist.loadErrorHint}
@@ -50,8 +50,8 @@ export function WishlistView() {
           </button>
         </div>
       ) : ready ? (
-        <div className="grid place-items-center rounded-2xl border border-dashed border-line bg-surface/60 px-6 py-20 text-center">
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-white text-faint ring-1 ring-line">
+        <div className="grid place-items-center rounded-3xl border border-dashed border-line bg-gradient-to-b from-surface to-white px-6 py-20 text-center">
+          <span className="animate-float grid h-14 w-14 place-items-center rounded-2xl bg-white text-brand shadow-lg shadow-ink/10 ring-1 ring-line">
             <HeartIcon className="h-5 w-5" />
           </span>
           <h2 className="mt-4 text-base font-semibold text-ink">{copy.wishlist.empty}</h2>

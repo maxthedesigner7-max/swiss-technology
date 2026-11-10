@@ -25,6 +25,8 @@ const securityHeaders = [
             "font-src 'self' data:",
             "connect-src 'self' https:",
             "media-src 'self' blob:",
+            // The embedded Google map of the store on the About page.
+            "frame-src 'self' https://www.google.com",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
@@ -51,6 +53,14 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  // The store no longer buys devices from customers; old "Sell your device"
+  // links land on the shop instead of a 404.
+  async redirects() {
+    return [
+      { source: "/sell", destination: "/shop", permanent: true },
+      { source: "/ar/sell", destination: "/ar/shop", permanent: true },
+    ];
   },
   // The staff gate (src/proxy.ts) marks admin page requests from visitors who
   // haven't been through the secret entry address; serve them the storefront's

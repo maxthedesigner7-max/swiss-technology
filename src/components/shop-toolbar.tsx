@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SearchIcon } from "@/components/icons";
 import { useCopy } from "@/i18n/provider";
@@ -8,61 +9,58 @@ const SORTS = [
   { value: "newest", label: "newest" },
   { value: "price-asc", label: "priceLow" },
   { value: "price-desc", label: "priceHigh" },
+  { value: "discount", label: "biggestDiscount" },
   { value: "popular", label: "mostViewed" },
 ] as const;
 
-export function ShopToolbar({ resultCount }: { resultCount: number }) {
+/** Search box and sort menu above the results; `children` is the phone-only Filters button. */
+export function ShopToolbar({ children }: { children?: ReactNode }) {
   const copy = useCopy();
   const base = copy.base;
   const router = useRouter();
   const params = useSearchParams();
   const sort = params.get("sort") ?? "newest";
   const q = params.get("q") ?? "";
-  const [countBefore, countAfter = ""] = (
-    resultCount === 1 ? copy.shop.countOne : copy.shop.countMany
-  ).split("{n}");
 
   function update(key: string, value: string) {
     const next = new URLSearchParams(params.toString());
-    if (value) next.set(key, value);
+    if (value && !(key === "sort" && value === "newest")) next.set(key, value);
     else next.delete(key);
-    router.push(`${base}/shop?${next.toString()}`);
+    const qs = next.toString();
+    router.push(qs ? `${base}/shop?${qs}` : `${base}/shop`, { scroll: false });
   }
 
   return (
-    <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <form
         action={`${base}/shop`}
-        className="relative w-full sm:max-w-sm"
+        className="relative w-full sm:flex-1"
         onSubmit={(event) => {
           event.preventDefault();
           const value = String(new FormData(event.currentTarget).get("q") ?? "").trim();
           update("q", value);
         }}
       >
-        <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+        <SearchIcon className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
         <input
+          key={q}
           type="search"
           name="q"
           defaultValue={q}
           placeholder={copy.shop.searchPlaceholder}
-          className="field pl-9"
+          className="field ps-9"
           aria-label={copy.shop.search}
         />
       </form>
 
-      <div className="flex items-center justify-between gap-3 sm:justify-end">
-        <span className="text-xs text-muted">
-          {countBefore}
-          <strong className="font-semibold text-ink">{resultCount}</strong>
-          {countAfter}
-        </span>
-        <label className="flex items-center gap-2 text-xs text-muted">
-          <span className="hidden sm:inline">{copy.shop.sort}</span>
+      <div className="flex items-center gap-2">
+        {children}
+        <label className="flex flex-1 items-center gap-2 text-xs text-muted sm:flex-none">
+          <span className="hidden whitespace-nowrap sm:inline">{copy.shop.sort}</span>
           <select
             value={sort}
             onChange={(event) => update("sort", event.target.value)}
-            className="field w-auto py-2 text-xs"
+            className="field w-full py-2.5 text-xs font-semibold text-ink sm:w-auto"
             aria-label={copy.shop.sort}
           >
             {SORTS.map((option) => (

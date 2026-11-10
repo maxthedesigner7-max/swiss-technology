@@ -236,7 +236,7 @@ model StoreSetting {
   email               String   @default("office.swisstechnology@gmail.com")
   phone               String   @default("+971 56 789 4691")
   whatsapp            String   @default("971567894691")
-  street              String   @default("8C85+CJM")
+  street              String   @default("Shop No. A4, Smart Orbit Electronic Market, Industrial Area 2")
   city                String   @default("Sharjah")
   country             String   @default("United Arab Emirates")
   trn                 String   @default("")

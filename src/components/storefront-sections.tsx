@@ -14,10 +14,11 @@ import {
   WhatsAppIcon,
 } from "@/components/icons";
 import { ProductCard } from "@/components/product-card";
+import { GlowBackdrop, SectionHeading, stagger } from "@/components/premium";
 import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
 import { formatAED } from "@/lib/format";
 import type { ProductView } from "@/lib/queries";
-import { CONDITION_STYLES, SITE, whatsappLink } from "@/lib/site";
+import { CONDITION_STYLES, MAPS_DIRECTIONS_URL, MAPS_PLACE_URL, mapsEmbedUrl, SITE, whatsappLink } from "@/lib/site";
 import { batteryPercent, type BandSummary, type BrandCount, type GradeSummary } from "@/lib/storefront";
 
 /*
@@ -58,33 +59,37 @@ function GradeScale({ condition }: { condition: string }) {
   );
 }
 
-function SectionHeader({
+/** A home section title with its eyebrow, and a "View all" link when there's somewhere to go. */
+export function SectionHeader({
+  eyebrow,
   title,
   subtitle,
   href,
   linkLabel,
 }: {
+  eyebrow?: string;
   title: string;
   subtitle: string;
   href?: string;
   linkLabel?: string;
 }) {
   return (
-    <div className="flex items-end justify-between gap-4">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h2>
-        <p className="mt-1.5 text-sm text-muted">{subtitle}</p>
-      </div>
-      {href && linkLabel && (
-        <Link
-          href={href}
-          className="group hidden shrink-0 items-center gap-1 text-sm font-semibold text-brand hover:underline sm:flex"
-        >
-          {linkLabel}
-          <ChevronRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
-        </Link>
-      )}
-    </div>
+    <SectionHeading
+      eyebrow={eyebrow}
+      title={title}
+      subtitle={subtitle}
+      action={
+        href && linkLabel ? (
+          <Link
+            href={href}
+            className="group hidden items-center gap-1 rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-semibold text-brand transition hover:border-brand/30 hover:shadow-sm sm:inline-flex"
+          >
+            {linkLabel}
+            <ChevronRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+          </Link>
+        ) : undefined
+      }
+    />
   );
 }
 
@@ -172,13 +177,13 @@ export function BrandStrip({
   const copy = copyFor(locale);
 
   return (
-    <section className={`container-page ${className}`} data-reveal>
-      <SectionHeader title={copy.home.brandsTitle} subtitle={copy.home.brandsSubtitle} />
-      <div className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+    <section className={`container-page ${className}`}>
+      <SectionHeader eyebrow={copy.home.eyebrows.brands} title={copy.home.brandsTitle} subtitle={copy.home.brandsSubtitle} />
+      <div data-reveal className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {brands.map((brand) => (
           <Link
             key={brand.name}
-            href={`${copy.base}/shop?q=${encodeURIComponent(brand.name)}`}
+            href={`${copy.base}/shop?brand=${encodeURIComponent(brand.name)}`}
             className="group flex shrink-0 items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-sm"
           >
             {brand.name}
@@ -199,6 +204,7 @@ export function DealsSection({ locale, products }: { locale: Locale; products: P
   return (
     <section className="container-page py-14 sm:py-16">
       <SectionHeader
+        eyebrow={copy.home.eyebrows.deals}
         title={copy.home.dealsTitle}
         subtitle={copy.home.dealsSubtitle}
         href={`${copy.base}/shop`}
@@ -219,9 +225,9 @@ export function BudgetSection({ locale, bands }: { locale: Locale; bands: BandSu
   return (
     <section className="bg-surface py-14 sm:py-16">
       <div className="container-page">
-        <SectionHeader title={copy.home.budgetTitle} subtitle={copy.home.budgetSubtitle} />
+        <SectionHeader eyebrow={copy.home.eyebrows.budget} title={copy.home.budgetTitle} subtitle={copy.home.budgetSubtitle} />
         <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {bands.map((band) => {
+          {bands.map((band, index) => {
             const body = (
               <>
                 {/* Decorative glow that grows on hover. */}
@@ -250,12 +256,13 @@ export function BudgetSection({ locale, bands }: { locale: Locale; bands: BandSu
                 key={band.key}
                 href={`${copy.base}/shop?price=${band.key}`}
                 data-reveal
+                style={stagger(index)}
                 className={`${className} transition duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_18px_40px_-26px_rgba(0,0,0,0.45)]`}
               >
                 {body}
               </Link>
             ) : (
-              <div key={band.key} data-reveal className={`${className} opacity-60`}>
+              <div key={band.key} data-reveal style={stagger(index)} className={`${className} opacity-60`}>
                 {body}
               </div>
             );
@@ -271,16 +278,17 @@ export function GradesSection({ locale, grades }: { locale: Locale; grades: Grad
 
   return (
     <section className="container-page py-14 sm:py-16">
-      <SectionHeader title={copy.home.gradesTitle} subtitle={copy.home.gradesSubtitle} />
+      <SectionHeader eyebrow={copy.home.eyebrows.grades} title={copy.home.gradesTitle} subtitle={copy.home.gradesSubtitle} />
       <div className="mt-7 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-        {grades.map((grade) => {
+        {grades.map((grade, index) => {
           const label = copy.conditions[grade.condition] ?? grade.condition;
           return (
             <Link
               key={grade.condition}
               href={`${copy.base}/shop?condition=${encodeURIComponent(grade.condition)}`}
               data-reveal
-              className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-26px_rgba(0,0,0,0.45)]"
+              style={stagger(index)}
+              className="group flex flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(17,18,20,0.04)] transition duration-300 hover:-translate-y-1 hover:border-brand/20 hover:shadow-[0_22px_48px_-28px_rgba(0,0,0,0.45)]"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className={`badge ${CONDITION_STYLES[grade.condition] ?? ""}`}>{label}</span>
@@ -316,16 +324,25 @@ export function StepsSection({ locale, deliveryEnabled }: { locale: Locale; deli
   return (
     <section className="bg-surface py-14 sm:py-16">
       <div className="container-page">
-        <SectionHeader title={copy.home.stepsTitle} subtitle={copy.home.stepsSubtitle} />
+        <SectionHeader eyebrow={copy.home.eyebrows.steps} title={copy.home.stepsTitle} subtitle={copy.home.stepsSubtitle} />
         <ol className="relative mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Connecting rule behind the step icons on wide screens. */}
-          <span className="pointer-events-none absolute inset-x-[12.5%] top-[2.6rem] hidden h-px bg-gradient-to-r from-transparent via-brand/30 to-transparent lg:block" />
+          {/* Connecting rule behind the step icons on wide screens; draws itself in on scroll. */}
+          <span
+            data-reveal-grow
+            className="pointer-events-none absolute inset-x-[12.5%] top-[2.6rem] hidden h-0.5 rounded-full bg-gradient-to-r from-brand/10 via-brand/50 to-brand/10 lg:block"
+            aria-hidden="true"
+          />
           {steps.map((step, index) => {
             const Icon = index === 2 && !deliveryEnabled ? StoreIcon : (STEP_ICONS[index] ?? ShieldCheckIcon);
             return (
-              <li key={step.title} data-reveal className="relative rounded-2xl border border-line bg-white p-5">
+              <li
+                key={step.title}
+                data-reveal
+                style={stagger(index)}
+                className="group relative rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(17,18,20,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_48px_-28px_rgba(0,0,0,0.4)]"
+              >
                 <div className="flex items-center gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand text-white shadow-[0_10px_24px_-10px_rgba(241,14,14,0.7)]">
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-[#ff3b2f] to-brand-dark text-white shadow-[0_10px_24px_-10px_rgba(241,14,14,0.7)] transition duration-300 group-hover:scale-110 group-hover:rotate-[-4deg]">
                     <Icon className="h-5 w-5" />
                   </span>
                   <span className="text-xs font-bold tracking-wider text-faint">0{index + 1}</span>
@@ -343,67 +360,84 @@ export function StepsSection({ locale, deliveryEnabled }: { locale: Locale; deli
 
 export function VisitSection({ locale }: { locale: Locale }) {
   const copy = copyFor(locale);
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    // The street is a Google Plus Code; "<code> <city>" is the form Maps resolves to the exact spot.
-    `${SITE.street} ${SITE.city}`,
-  )}`;
 
   return (
     <section className="container-page pb-14 sm:pb-16">
       <div
         data-reveal
-        className="grid gap-6 overflow-hidden rounded-3xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-[1.15fr_1fr] lg:items-center"
+        className="relative grid overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_24px_60px_-40px_rgba(17,18,20,0.45)] lg:grid-cols-[1fr_1.1fr]"
       >
-        <div>
-          <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand ring-1 ring-line">
-            <StoreIcon className="h-3.5 w-3.5" />
-            {SITE.city}
-          </p>
-          <h2 className="mt-4 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{copy.home.visitTitle}</h2>
-          <p className="mt-1.5 text-sm text-muted">{copy.home.visitSubtitle}</p>
-          <p className="mt-5 flex items-start gap-2.5 text-sm text-ink-soft">
-            <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-            <span dir="ltr">
-              {SITE.street}, {SITE.city}
-            </span>
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="btn btn-dark">
-              <MapPinIcon className="h-4 w-4" />
-              {copy.home.directions}
+        <div className="relative p-6 sm:p-8">
+          <GlowBackdrop />
+          <div className="relative">
+            <p className="eyebrow">{copy.home.eyebrows.visit}</p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{copy.home.visitTitle}</h2>
+            <p className="mt-1.5 text-sm text-muted">{copy.home.visitSubtitle}</p>
+            <a
+              href={MAPS_PLACE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group mt-5 flex items-start gap-3 rounded-2xl bg-white/80 p-3 ring-1 ring-line backdrop-blur transition hover:ring-brand/30"
+            >
+              <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand text-white">
+                <span className="absolute inset-0 rounded-xl bg-brand opacity-40 motion-safe:animate-ping [animation-duration:2.4s]" aria-hidden="true" />
+                <MapPinIcon className="relative h-5 w-5" />
+              </span>
+              <span className="text-sm">
+                <span className="block font-semibold text-ink transition group-hover:text-brand" dir="ltr">
+                  {SITE.street}
+                </span>
+                <span className="block text-muted" dir="ltr">
+                  {SITE.city}, {SITE.country}
+                </span>
+              </span>
             </a>
-            <a href={`tel:${SITE.phoneHref}`} className="btn btn-outline">
-              <PhoneIcon className="h-4 w-4" />
-              {copy.home.call}
-              <span dir="ltr">{SITE.phone}</span>
-            </a>
+            <dl className="mt-4 divide-y divide-line rounded-2xl bg-white/80 px-4 text-sm ring-1 ring-line backdrop-blur">
+              {SITE.hours.map((slot, index) => (
+                <div key={slot.days} className="flex items-center justify-between gap-4 py-2.5">
+                  <dt className="flex items-center gap-2 text-muted">
+                    {index === 0 && <ClockIcon className="h-4 w-4 text-brand" />}
+                    {index !== 0 && <span className="w-4" aria-hidden="true" />}
+                    {copy.home.hoursDays[index] ?? slot.days}
+                  </dt>
+                  <dd className="font-semibold text-ink" dir="ltr">
+                    {slot.time}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href={MAPS_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="btn btn-dark">
+                <MapPinIcon className="h-4 w-4" />
+                {copy.home.directions}
+              </a>
+              <a
+                href={whatsappLink("Hi Swiss Technology, I'd like to visit the store.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-whatsapp"
+              >
+                <WhatsAppIcon className="h-[18px] w-[18px]" />
+                {copy.product.chatOnWhatsapp}
+              </a>
+              <a href={`tel:${SITE.phoneHref}`} className="btn btn-outline">
+                <PhoneIcon className="h-4 w-4" />
+                <span dir="ltr">{SITE.phone}</span>
+              </a>
+            </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-line bg-white p-5">
-          <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-            <ClockIcon className="h-4 w-4 text-brand" />
-            {copy.home.openingHours}
-          </p>
-          <dl className="mt-3 divide-y divide-line text-sm">
-            {SITE.hours.map((slot, index) => (
-              <div key={slot.days} className="flex items-center justify-between gap-4 py-2.5">
-                <dt className="text-muted">{copy.home.hoursDays[index] ?? slot.days}</dt>
-                <dd className="font-semibold text-ink" dir="ltr">
-                  {slot.time}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <a
-            href={whatsappLink("Hi Swiss Technology, I'd like to visit the store.")}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-whatsapp mt-4 w-full"
-          >
-            <WhatsAppIcon className="h-[18px] w-[18px]" />
-            {copy.product.chatOnWhatsapp}
-          </a>
+        <div className="relative min-h-[300px] border-t border-line bg-white sm:min-h-[380px] lg:border-s lg:border-t-0">
+          <iframe
+            src={mapsEmbedUrl(locale)}
+            title={`${SITE.name} — ${SITE.street}, ${SITE.city}`}
+            className="absolute inset-0 h-full w-full"
+            style={{ border: 0 }}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
         </div>
       </div>
     </section>

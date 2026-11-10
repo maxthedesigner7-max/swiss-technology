@@ -36,13 +36,13 @@ export function SiteHeader({ inStock }: { inStock: number }) {
   const NAV = [
     { href: `${base}/`, label: copy.nav.home },
     { href: `${base}/shop`, label: copy.nav.shop },
-    { href: `${base}/sell`, label: copy.nav.sell },
     { href: `${base}/about`, label: copy.nav.about },
     { href: `${base}/contact`, label: copy.nav.contact },
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+    <header className="sticky top-0 z-50 border-b border-line bg-white/95 shadow-[0_10px_30px_-24px_rgba(17,18,20,0.35)] backdrop-blur-md supports-[backdrop-filter]:bg-white/80">
+      <div className="h-0.5 bg-gradient-to-r from-brand via-orange-500 to-brand" aria-hidden="true" />
       <div className="container-page">
         <div className="flex h-[72px] items-center justify-between gap-3">
           <Link href={`${base}/`} className="flex shrink-0 items-center gap-3" aria-label={copy.header.homeLabel}>
@@ -66,7 +66,7 @@ export function SiteHeader({ inStock }: { inStock: number }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative rounded-md px-3 py-2 text-sm font-medium transition hover:text-brand ${
+                className={`relative rounded-full px-3.5 py-2 text-sm font-medium transition hover:bg-surface hover:text-brand ${
                   isActive(item.href)
                     ? "text-brand after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brand"
                     : "text-ink-soft"
@@ -144,7 +144,7 @@ export function SiteHeader({ inStock }: { inStock: number }) {
       </div>
 
       {/* Trust strip */}
-      <div className="border-t border-line bg-white">
+      <div className="border-t border-line bg-gradient-to-r from-white via-surface to-white">
         <div className="container-page flex items-center gap-5 overflow-x-auto py-2 text-[11px] font-medium text-muted no-scrollbar sm:gap-7 sm:text-xs">
           <span className="flex shrink-0 items-center gap-1.5">
             <StarIcon className="h-3.5 w-3.5 text-brand" />
@@ -169,7 +169,7 @@ export function SiteHeader({ inStock }: { inStock: number }) {
       {/* Mobile drawer */}
       {open && (
         <div className="lg:hidden">
-          <div className="fixed inset-0 top-[105px] z-40 bg-black/30" onClick={() => setOpenFor(null)} aria-hidden="true" />
+          <div className="fixed inset-0 top-[107px] z-40 bg-black/30 backdrop-blur-[2px]" onClick={() => setOpenFor(null)} aria-hidden="true" />
           <div className="relative z-50 border-b border-line bg-white shadow-xl">
             <nav className="container-page flex flex-col py-3">
               {NAV.map((item) => (

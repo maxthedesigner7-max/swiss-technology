@@ -2,18 +2,57 @@
 
 import Image from "@/components/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
-import { CATEGORIES, SITE, whatsappLink } from "@/lib/site";
+import { GlowBackdrop } from "@/components/premium";
+import { CATEGORIES, MAPS_DIRECTIONS_URL, MAPS_PLACE_URL, SITE, whatsappLink } from "@/lib/site";
 import { useCopy } from "@/i18n/provider";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
   const copy = useCopy();
   const base = copy.base;
+  const pathname = usePathname();
+  // The home page ends with its own call to action, so it skips this one.
+  const showCta = pathname !== "/" && pathname !== "/ar";
 
   return (
-    <footer className="mt-20 border-t border-line bg-surface">
-      <div className="container-page py-14">
+    <footer className="mt-20">
+      {/* Call to action: talk to us, or come and see the store. */}
+      {showCta && (
+      <div className="container-page relative z-10 -mb-16">
+        <div data-reveal className="hero-glow relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-2xl shadow-brand-ink/30 sm:px-10 sm:py-11">
+          <GlowBackdrop dark />
+          <div className="shine" aria-hidden="true" />
+          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="eyebrow text-white/60">{copy.footer.ctaEyebrow}</p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{copy.footer.ctaTitle}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-white/70 sm:text-base">{copy.footer.ctaBody}</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={whatsappLink("Hi Swiss Technology, I'd like help choosing a device.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-whatsapp"
+              >
+                <WhatsAppIcon className="h-[18px] w-[18px]" />
+                {copy.footer.chatWhatsapp}
+              </a>
+              <a href={MAPS_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost-light">
+                <MapPinIcon className="h-4 w-4" />
+                {copy.footer.ctaDirections}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      )}
+
+      <div className={`relative overflow-hidden border-t border-line bg-surface ${showCta ? "pt-16" : ""}`}>
+        <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+      <div className="container-page relative py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
           <div>
             <Image
@@ -27,18 +66,9 @@ export function SiteFooter() {
               {copy.footer.certified}
             </p>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">{copy.footer.description}</p>
-            <a
-              href={whatsappLink("Hi Swiss Technology, I'd like to ask about a device.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-whatsapp mt-5"
-            >
-              <WhatsAppIcon className="h-[18px] w-[18px]" />
-              {copy.footer.chatWhatsapp}
-            </a>
             <Link
               href={copy.locale === "ar" ? "/" : "/ar"}
-              className="mt-3 block w-fit text-xs font-semibold text-ink-soft transition hover:text-brand"
+              className="mt-5 inline-flex w-fit items-center rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-brand hover:text-brand"
               hrefLang={copy.locale === "ar" ? "en" : "ar"}
             >
               {copy.otherLanguageName}
@@ -46,7 +76,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-ink">{copy.footer.shop}</h3>
+            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-ink rtl:tracking-normal"><span className="h-3 w-0.5 rounded-full bg-brand" aria-hidden="true" />{copy.footer.shop}</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
               {CATEGORIES.slice(0, 4).map((c) => (
                 <li key={c.key}>
@@ -64,16 +94,11 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-ink">{copy.footer.company}</h3>
+            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-ink rtl:tracking-normal"><span className="h-3 w-0.5 rounded-full bg-brand" aria-hidden="true" />{copy.footer.company}</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
               <li>
                 <Link href={`${base}/about`} className="transition hover:text-brand">
                   {copy.footer.aboutUs}
-                </Link>
-              </li>
-              <li>
-                <Link href={`${base}/sell`} className="transition hover:text-brand">
-                  {copy.footer.sellYourDevice}
                 </Link>
               </li>
               <li>
@@ -90,7 +115,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-ink">{copy.footer.getInTouch}</h3>
+            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-ink rtl:tracking-normal"><span className="h-3 w-0.5 rounded-full bg-brand" aria-hidden="true" />{copy.footer.getInTouch}</h3>
             <ul className="mt-4 space-y-3 text-sm text-muted">
               <li>
                 <a
@@ -119,13 +144,20 @@ export function SiteFooter() {
                   {SITE.email}
                 </a>
               </li>
-              <li className="flex items-start gap-2.5">
-                <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>
-                  {SITE.street}
-                  <br />
-                  {SITE.city}, {SITE.country}
-                </span>
+              <li>
+                <a
+                  href={MAPS_PLACE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-2.5 transition hover:text-brand"
+                >
+                  <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    {SITE.street}
+                    <br />
+                    {SITE.city}, {SITE.country}
+                  </span>
+                </a>
               </li>
               <li className="flex items-start gap-2.5">
                 <ClockIcon className="mt-0.5 h-4 w-4 shrink-0" />
@@ -155,6 +187,7 @@ export function SiteFooter() {
             </Link>
           </div>
         </div>
+      </div>
       </div>
     </footer>
   );

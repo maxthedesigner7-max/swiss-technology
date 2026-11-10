@@ -1,23 +1,24 @@
 import type { Metadata } from "next";
-import { MailIcon, WhatsAppIcon } from "@/components/icons";
+import { PageHero, stagger } from "@/components/premium";
+import { MailIcon, ShieldCheckIcon, WhatsAppIcon } from "@/components/icons";
 import { SITE, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "سياسة الخصوصية",
-  description: "ما الذي تجمعه Swiss Technology عند الطلب أو الحجز أو البيع أو التواصل معنا — وكيف نستخدمه.",
+  description: "ما الذي تجمعه Swiss Technology عند الطلب أو الحجز أو التواصل معنا — وكيف نستخدمه.",
 };
 
 // Change this date whenever the policy text changes.
-const LAST_UPDATED = "28 أكتوبر 2026";
+const LAST_UPDATED = "10 نوفمبر 2026";
 
 const SECTIONS = [
   {
     title: "المعلومات التي نجمعها",
-    body: "بيانات التواصل: اسمك ورقم هاتفك وبريدك الإلكتروني، وعنوانك فقط إذا قمنا بالتوصيل إليك. الطلبات والحجوزات: الأجهزة والأسعار وحالة الدفع والاستلام والفاتورة الضريبية لكل عملية شراء. الأرقام التسلسلية / IMEI للأجهزة التي نبيعها لك أو نشتريها منك، لنتمكن من تطبيق الضمان والتأكد من أن الجهاز غير مُبلّغ عنه كمفقود أو مسروق. الرسائل التي ترسلها عبر نماذج التواصل أو الحجز أو الاستبدال أو عبر واتساب، وملاحظات موظفينا حول طلبك. وبيانات تقنية: عنوان IP الخاص بك يُحفظ لفترة قصيرة لمنع إساءة استخدام النماذج، إضافة إلى سجلات الخادم المعتادة. كما نحصي عدد مشاهدات صفحات المنتجات دون ربطها بهويتك.",
+    body: "بيانات التواصل: اسمك ورقم هاتفك وبريدك الإلكتروني، وعنوانك فقط إذا قمنا بالتوصيل إليك. الطلبات والحجوزات: الأجهزة والأسعار وحالة الدفع والاستلام والفاتورة الضريبية لكل عملية شراء. الأرقام التسلسلية / IMEI للأجهزة التي نبيعها لك، لنتمكن من تطبيق الضمان والتأكد من أن الجهاز غير مُبلّغ عنه كمفقود أو مسروق. الرسائل التي ترسلها عبر نماذج التواصل أو الحجز أو عبر واتساب، وملاحظات موظفينا حول طلبك. وبيانات تقنية: عنوان IP الخاص بك يُحفظ لفترة قصيرة لمنع إساءة استخدام النماذج، إضافة إلى سجلات الخادم المعتادة. كما نحصي عدد مشاهدات صفحات المنتجات دون ربطها بهويتك.",
   },
   {
     title: "كيف نستخدم معلوماتك",
-    body: "لتأكيد طلبك أو حجزك وتجهيزه وإبلاغك عندما يصبح جاهزًا؛ لإصدار الفواتير الضريبية والاحتفاظ بسجلات البيع والشراء التي يفرضها القانون؛ لمعالجة طلبات الضمان والإرجاع والاسترداد؛ لتقييم الأجهزة التي تبيعها لنا أو تستبدلها وشرائها؛ وللرد على أسئلتك والحفاظ على أمان الموقع وسجلاتنا. لا نرسل رسائل تسويقية إلا إذا طلبت ذلك.",
+    body: "لتأكيد طلبك أو حجزك وتجهيزه وإبلاغك عندما يصبح جاهزًا؛ لإصدار الفواتير الضريبية والاحتفاظ بسجلات المبيعات التي يفرضها القانون؛ لمعالجة طلبات الضمان والإرجاع والاسترداد؛ وللرد على أسئلتك والحفاظ على أمان الموقع وسجلاتنا. لا نرسل رسائل تسويقية إلا إذا طلبت ذلك.",
   },
   {
     title: "ملفات تعريف الارتباط ومتصفحك",
@@ -29,7 +30,7 @@ const SECTIONS = [
   },
   {
     title: "مدة الاحتفاظ بالبيانات",
-    body: "نحتفظ بالطلبات والفواتير وسجلات شراء الأجهزة لمدة خمس سنوات على الأقل وفقًا لمتطلبات ضريبة القيمة المضافة في الإمارات. أما الاستفسارات التي لم تنتهِ بعملية بيع فنحذفها عندما لا نعود بحاجة إليها لمساعدتك.",
+    body: "نحتفظ بالطلبات والفواتير وسجلات المبيعات الأخرى لمدة خمس سنوات على الأقل وفقًا لمتطلبات ضريبة القيمة المضافة في الإمارات. أما الاستفسارات التي لم تنتهِ بعملية بيع فنحذفها عندما لا نعود بحاجة إليها لمساعدتك.",
   },
   {
     title: "حقوقك",
@@ -44,23 +45,20 @@ const SECTIONS = [
 export default function ArabicPrivacyPage() {
   return (
     <>
-      <section className="border-b border-line bg-surface">
-        <div className="container-page py-12 sm:py-16">
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">سياسة الخصوصية</h1>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
-            توضح هذه السياسة المعلومات التي تجمعها Swiss Technology عندما تطلب جهازًا أو تحجزه أو تبيعه
-            لنا أو تتواصل معنا، وسبب الاحتفاظ بها ومدته. نجمع الحد الأدنى اللازم فقط — ولا نبيع بياناتك
-            أبدًا.
-          </p>
-          <p className="mt-2 text-xs text-faint">آخر تحديث: {LAST_UPDATED}</p>
-        </div>
-      </section>
+      <PageHero
+        compact
+        eyebrow={`آخر تحديث: ${LAST_UPDATED}`}
+        icon={ShieldCheckIcon}
+        title="سياسة"
+        accent="الخصوصية"
+        subtitle="توضح هذه السياسة المعلومات التي تجمعها Swiss Technology عندما تطلب جهازًا أو تحجزه أو تتواصل معنا، وسبب الاحتفاظ بها ومدته. نجمع الحد الأدنى اللازم فقط — ولا نبيع بياناتك أبدًا."
+      />
 
       <section className="container-page py-12">
-        <div className="mx-auto max-w-3xl space-y-8">
-          {SECTIONS.map((section) => (
-            <div key={section.title}>
-              <h2 className="text-lg font-semibold text-ink">{section.title}</h2>
+        <div className="mx-auto max-w-3xl space-y-4">
+          {SECTIONS.map((section, index) => (
+            <div key={section.title} data-reveal style={stagger(index % 3)} className="card p-6">
+              <h2 className="flex items-center gap-2.5 text-lg font-semibold text-ink"><span className="h-4 w-1 rounded-full bg-gradient-to-b from-brand to-orange-500" aria-hidden="true" />{section.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">{section.body}</p>
             </div>
           ))}

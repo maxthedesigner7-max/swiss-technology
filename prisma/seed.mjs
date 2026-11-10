@@ -137,7 +137,7 @@ async function main() {
       email: 'office.swisstechnology@gmail.com',
       phone: '+971 56 789 4691',
       whatsapp: '971567894691',
-      street: '8C85+CJM',
+      street: 'Shop No. A4, Smart Orbit Electronic Market, Industrial Area 2',
       city: 'Sharjah',
       country: 'United Arab Emirates',
       trn: '',

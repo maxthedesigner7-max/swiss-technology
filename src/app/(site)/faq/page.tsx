@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { WhatsAppIcon } from "@/components/icons";
+import { MessageIcon, WhatsAppIcon } from "@/components/icons";
+import { GlowBackdrop, PageHero } from "@/components/premium";
 import { getStoreSettings } from "@/lib/settings";
-import { SITE, whatsappLink } from "@/lib/site";
+import { MAPS_PLACE_URL, SITE, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Frequently asked questions",
-  description: "Answers about condition grades, warranty, returns, delivery, payment and trade-ins.",
+  description: "Answers about condition grades, warranty, returns, delivery and payment.",
 };
 
 const FAQS: { section: string; items: { q: string; a: string }[] }[] = [
@@ -27,7 +28,7 @@ const FAQS: { section: string; items: { q: string; a: string }[] }[] = [
       },
       {
         q: "Do devices come with a warranty?",
-        a: "Every certified device includes a 7-day warranty covering functional faults that were not described in the listing.",
+        a: "Every certified device includes a hardware and software warranty of up to 6 months, covering faults that were not described in the listing. How long the cover lasts depends on the device — we confirm yours before you buy.",
       },
     ],
   },
@@ -45,23 +46,6 @@ const FAQS: { section: string; items: { q: string; a: string }[] }[] = [
       {
         q: "Do you deliver?",
         a: "Pickup from our Sharjah store is free. Delivery is available across the UAE — message us for the fee and timing for your area.",
-      },
-    ],
-  },
-  {
-    section: "Selling & trade-in",
-    items: [
-      {
-        q: "Will you buy my old device?",
-        a: "Yes, working or not. Send us the model, storage and condition through the Sell Your Device page and we'll come back with a quote.",
-      },
-      {
-        q: "How and when do I get paid?",
-        a: "Payment is same-day once we've checked the device in store. Bank transfer is available for larger amounts.",
-      },
-      {
-        q: "Can I trade in against something else?",
-        a: "Absolutely. Tell us what you have and what you're after, and we'll work out the difference.",
       },
     ],
   },
@@ -84,27 +68,31 @@ export default async function FaqPage() {
 
   return (
     <>
-      <section className="border-b border-line bg-surface">
-        <div className="container-page py-12 sm:py-16">
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Frequently asked questions</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-            Everything you need to know about grades, warranty, payment and trade-ins. Still unsure? Ask us
-            on WhatsApp.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Help centre"
+        icon={MessageIcon}
+        title="Frequently asked"
+        accent="questions"
+        subtitle="Everything you need to know about grades, warranty, payment and collection. Still unsure? Ask us on WhatsApp."
+      />
 
       <div className="container-page grid gap-10 py-12 lg:grid-cols-[1fr_300px] lg:gap-16">
         <div className="space-y-10">
           {faqs.map((group) => (
-            <section key={group.section}>
-              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-brand">{group.section}</h2>
-              <div className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+            <section key={group.section} data-reveal>
+              <h2 className="eyebrow flex items-center gap-2">
+                <span className="h-3.5 w-1 rounded-full bg-gradient-to-b from-brand to-orange-500" aria-hidden="true" />
+                {group.section}
+              </h2>
+              <div className="card mt-4 divide-y divide-line overflow-hidden">
                 {group.items.map((item) => (
-                  <details key={item.q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink">
+                  <details
+                    key={item.q}
+                    className="group px-5 py-4 transition-colors hover:bg-surface/60 open:bg-surface/50 [&_summary::-webkit-details-marker]:hidden"
+                  >
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink transition group-open:text-brand">
                       {item.q}
-                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line text-muted transition group-open:rotate-45">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line bg-white text-muted transition duration-300 group-open:rotate-45 group-open:border-brand group-open:bg-brand group-open:text-white">
                         +
                       </span>
                     </summary>
@@ -117,9 +105,12 @@ export default async function FaqPage() {
         </div>
 
         <aside className="lg:sticky lg:top-32 lg:self-start">
-          <div className="card p-6">
-            <h2 className="text-base font-semibold text-ink">Still have a question?</h2>
-            <p className="mt-1.5 text-sm text-muted">
+          <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-[0_24px_60px_-36px_rgba(17,18,20,0.8)]">
+            <GlowBackdrop dark />
+            <div className="shine" aria-hidden="true" />
+            <div className="relative">
+            <h2 className="text-lg font-semibold">Still have a question?</h2>
+            <p className="mt-1.5 text-sm text-white/70">
               Real replies from a real person, usually within 15 minutes during store hours.
             </p>
             <a
@@ -131,14 +122,20 @@ export default async function FaqPage() {
               <WhatsAppIcon className="h-[18px] w-[18px]" />
               Chat on WhatsApp
             </a>
-            <Link href="/contact" className="btn btn-outline mt-2 w-full">
+            <Link href="/contact" className="btn btn-ghost-light mt-2 w-full">
               Send an inquiry
             </Link>
-            <p className="mt-4 text-xs text-faint">
+            <a
+              href={MAPS_PLACE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 block text-xs text-white/50 transition hover:text-white"
+            >
               {SITE.street}
               <br />
               {SITE.city}, {SITE.country}
-            </p>
+            </a>
+            </div>
           </div>
         </aside>
       </div>

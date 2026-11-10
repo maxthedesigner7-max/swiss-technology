@@ -2,8 +2,6 @@ import Image from "@/components/image";
 import Link from "next/link";
 import {
   ArrowRightIcon,
-  CheckIcon,
-  ChevronRightIcon,
   MapPinIcon,
   MessageIcon,
   ShieldCheckIcon,
@@ -20,9 +18,11 @@ import {
   GradesSection,
   HeroMobileProduct,
   HeroStats,
+  SectionHeader,
   StepsSection,
   VisitSection,
 } from "@/components/storefront-sections";
+import { GlowBackdrop, IconTile, stagger } from "@/components/premium";
 import { formatAED } from "@/lib/format";
 import { getAllActiveProducts } from "@/lib/queries";
 import { CATEGORIES, whatsappLink } from "@/lib/site";
@@ -43,12 +43,6 @@ const TESTIMONIALS = [
       "Easy WhatsApp back-and-forth, picked up the laptop same day. Exactly as described, no surprises.",
     name: "James T.",
     detail: "Bought MacBook Pro",
-  },
-  {
-    quote:
-      "Traded in my old iPad and got a fair price on the spot. Way less hassle than selling it myself.",
-    name: "Sara K.",
-    detail: "Bought iPad Air",
   },
   {
     quote:
@@ -95,6 +89,7 @@ export default async function HomePage() {
       {/* ============ HERO ============ */}
       <section className="hero-glow relative overflow-hidden text-white">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(241,14,14,0.25),transparent_55%)]" />
+        <GlowBackdrop dark />
         <div className="container-page relative">
           <div className="grid gap-12 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-20">
             <div>
@@ -105,7 +100,7 @@ export default async function HomePage() {
 
               <h1 className="animate-rise mt-5 max-w-2xl text-4xl font-bold leading-[1.06] tracking-tight [--delay:80ms] sm:text-5xl lg:text-[3.9rem]">
                 Quality pre-owned tech,{" "}
-                <span className="underline decoration-brand decoration-[5px] underline-offset-[10px]">
+                <span className="bg-gradient-to-r from-[#ff5a4e] to-orange-400 bg-clip-text text-transparent">
                   honestly graded.
                 </span>
               </h1>
@@ -198,11 +193,14 @@ export default async function HomePage() {
       {/* ============ FEATURES ============ */}
       <section className="border-b border-line bg-white">
         <div className="container-page grid gap-4 py-12 sm:grid-cols-3">
-          {FEATURES.map((f) => (
-            <div key={f.title} data-reveal className="rounded-2xl border border-line bg-white p-6 transition hover:border-brand/25 hover:shadow-sm">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand/8 text-brand">
-                <f.icon className="h-5 w-5" />
-              </span>
+          {FEATURES.map((f, index) => (
+            <div
+              key={f.title}
+              data-reveal
+              style={stagger(index)}
+              className="group rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(17,18,20,0.04)] transition duration-300 hover:-translate-y-1 hover:border-brand/20 hover:shadow-[0_22px_48px_-28px_rgba(0,0,0,0.4)]"
+            >
+              <IconTile icon={f.icon} />
               <h2 className="mt-4 text-base font-semibold text-ink">{f.title}</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.body}</p>
             </div>
@@ -212,22 +210,21 @@ export default async function HomePage() {
 
       {/* ============ CATEGORIES ============ */}
       <section className="container-page py-14 sm:py-16">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Shop by Category</h2>
-            <p className="mt-1.5 text-sm text-muted">Find exactly what you need, graded and ready to go.</p>
-          </div>
-          <Link href="/shop" className="hidden shrink-0 items-center gap-1 text-sm font-semibold text-brand hover:underline sm:flex">
-            View all <ChevronRightIcon className="h-4 w-4" />
-          </Link>
-        </div>
+        <SectionHeader
+          eyebrow="Browse"
+          title="Shop by Category"
+          subtitle="Find exactly what you need, graded and ready to go."
+          href="/shop"
+          linkLabel="View all"
+        />
 
         <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {categoryTiles.map((c) => (
+          {categoryTiles.map((c, index) => (
             <Link
               key={c.key}
               href={`/shop?category=${c.key}`}
               data-reveal
+              style={stagger(index % 3)}
               className="group relative overflow-hidden rounded-2xl border border-line bg-surface transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.5)]"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-surface">
@@ -260,15 +257,13 @@ export default async function HomePage() {
       {/* ============ LATEST LISTINGS ============ */}
       <section className="bg-surface py-14 sm:py-16">
         <div className="container-page">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Latest Listings</h2>
-              <p className="mt-1.5 text-sm text-muted">Fresh stock, checked and photographed before it goes live.</p>
-            </div>
-            <Link href="/shop" className="hidden shrink-0 items-center gap-1 text-sm font-semibold text-brand hover:underline sm:flex">
-              View all <ChevronRightIcon className="h-4 w-4" />
-            </Link>
-          </div>
+          <SectionHeader
+            eyebrow="Just in"
+            title="Latest Listings"
+            subtitle="Fresh stock, checked and photographed before it goes live."
+            href="/shop"
+            linkLabel="View all"
+          />
 
           <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {latest.map((p, i) => (
@@ -291,21 +286,16 @@ export default async function HomePage() {
 
       {/* ============ TESTIMONIALS ============ */}
       <section className="container-page py-14 sm:py-16">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">What Customers Say</h2>
-            <p className="mt-1.5 text-sm text-muted">Real buyers, real pickups, no surprises.</p>
-          </div>
-          <div className="hidden items-center gap-1 text-brand sm:flex">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <StarIcon key={i} className="h-4 w-4" />
-            ))}
-          </div>
-        </div>
+        <SectionHeader eyebrow="Reviews" title="What Customers Say" subtitle="Real buyers, real pickups, no surprises." />
 
-        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {TESTIMONIALS.map((t) => (
-            <figure key={t.name} data-reveal className="flex h-full flex-col rounded-2xl border border-line bg-white p-5">
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {TESTIMONIALS.map((t, index) => (
+            <figure
+              key={t.name}
+              data-reveal
+              style={stagger(index)}
+              className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(17,18,20,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_48px_-28px_rgba(0,0,0,0.4)]"
+            >
               <div className="flex gap-0.5 text-brand">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <StarIcon key={i} className="h-3.5 w-3.5" />
@@ -330,34 +320,17 @@ export default async function HomePage() {
 
       {/* ============ CTA ============ */}
       <section className="container-page pb-4">
-        <div data-reveal className="grid overflow-hidden rounded-3xl bg-ink text-white lg:grid-cols-2">
-          <div className="border-b border-white/10 p-8 sm:p-10 lg:border-b-0 lg:border-r">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Have an old device?</h2>
-            <p className="mt-2 text-lg text-white/80">Turn it into cash — working or not.</p>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-white/55">
-              We buy iPhones, Android phones, iPads and laptops. Get a fair quote in minutes.
-            </p>
-            <ul className="mt-5 space-y-2 text-sm text-white/70">
-              {["Free valuation", "Same-day payment", "We handle the data wipe"].map((item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <CheckIcon className="h-4 w-4 text-wa" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <Link href="/sell" className="btn bg-white text-ink mt-6 hover:bg-white/90">
-              Get a Quote <ArrowRightIcon className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="p-8 sm:p-10">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Looking for something specific?</h2>
-            <p className="mt-2 text-lg text-white/80">Tell us what you need.</p>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-white/55">
-              Send us the model and budget on WhatsApp — we&apos;ll let you know as soon as it&apos;s in stock.
-            </p>
-            <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.04] p-4 text-sm text-white/60">
-              <p className="flex items-center gap-2">
+        <div data-reveal className="relative overflow-hidden rounded-3xl bg-ink text-white">
+          <GlowBackdrop dark />
+          <div className="shine" aria-hidden="true" />
+          <div className="relative flex flex-col gap-6 p-8 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Looking for something specific?</h2>
+              <p className="mt-2 text-lg text-white/80">Tell us what you need.</p>
+              <p className="mt-3 text-sm leading-relaxed text-white/55">
+                Send us the model and budget on WhatsApp — we&apos;ll let you know as soon as it&apos;s in stock.
+              </p>
+              <p className="mt-4 flex items-center gap-2 text-sm text-white/60">
                 <MessageIcon className="h-4 w-4 text-wa" />
                 Typical reply time: under 15 minutes during store hours.
               </p>
@@ -366,7 +339,7 @@ export default async function HomePage() {
               href={whatsappLink("Hi Swiss Technology, I'm looking for a specific device. Can you help?")}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-whatsapp mt-6"
+              className="btn btn-whatsapp shrink-0"
             >
               <WhatsAppIcon className="h-[18px] w-[18px]" />
               Chat on WhatsApp

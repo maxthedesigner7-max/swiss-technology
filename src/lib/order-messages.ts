@@ -1,4 +1,4 @@
-import { SITE } from "@/lib/site";
+import { MAPS_DIRECTIONS_URL, SITE } from "@/lib/site";
 
 /**
  * Ready-to-send customer messages for an order, in English and Arabic.
@@ -104,9 +104,20 @@ function deliveryPhrase(fulfillment: string, locale: OrderMessageLocale): string
   return pickup ? "collection" : "delivery";
 }
 
-function addressLine(data: OrderMessageData): string {
-  const parts = [data.address, data.emirate].filter(Boolean);
-  return parts.length ? parts.join(", ") : `${SITE.street}, ${SITE.city}`;
+/**
+ * Where to find the order: the store and a directions link for a pickup, the
+ * customer's own address for a delivery. (Pickup orders carry the store's city
+ * as their emirate, so they can't be told apart by the address fields alone.)
+ */
+function addressLines(data: OrderMessageData, locale: OrderMessageLocale): string[] {
+  if (data.fulfillment === "pickup") {
+    const store = `${SITE.street}, ${SITE.city}`;
+    return locale === "ar"
+      ? [`عنوان المتجر: ${store}`, `الاتجاهات: ${MAPS_DIRECTIONS_URL}`]
+      : [`Store address: ${store}`, `Directions: ${MAPS_DIRECTIONS_URL}`];
+  }
+  const address = [data.address, data.emirate].filter(Boolean).join(", ");
+  return [locale === "ar" ? `عنوان التوصيل: ${address}` : `Delivery address: ${address}`];
 }
 
 function statusPhrase(data: OrderMessageData, locale: OrderMessageLocale): string {
@@ -147,7 +158,7 @@ export function buildOrderMessage(
           subject: `جهازك جاهز — ${data.reference}`,
           body: [
             `مرحبًا ${name}، الجهاز في الطلب ${data.reference} جاهز لك.`,
-            `العنوان: ${addressLine(data)}`,
+            ...addressLines(data, "ar"),
             "",
             "نراك قريبًا! 🍎",
           ].join("\n"),
@@ -193,7 +204,7 @@ export function buildOrderMessage(
         subject: `Your device is ready — ${data.reference}`,
         body: [
           `Hi ${name}, the device on order ${data.reference} is ready for you.`,
-          `Store address: ${addressLine(data)}`,
+          ...addressLines(data, "en"),
           "",
           "See you soon! 🍎",
         ].join("\n"),

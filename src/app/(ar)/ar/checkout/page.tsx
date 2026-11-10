@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ShieldCheckIcon } from "@/components/icons";
+import { PageHero } from "@/components/premium";
 import { CheckoutForm } from "@/components/checkout-form";
 import { getStoreSettings } from "@/lib/settings";
 
@@ -15,14 +17,14 @@ export default async function ArabicCheckoutPage() {
 
   return (
     <>
-      <section className="border-b border-line bg-surface">
-        <div className="container-page py-10">
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">إتمام الطلب</h1>
-          <p className="mt-2 text-sm text-muted">
-            أخبرنا أين نرسل أجهزتك وكيف تفضّل الدفع. نؤكد كل طلب عبر الهاتف أو واتساب قبل الشحن.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        compact
+        eyebrow="نؤكد كل طلب هاتفيًا"
+        icon={ShieldCheckIcon}
+        title="إتمام"
+        accent="الطلب"
+        subtitle={<>أخبرنا أين نرسل أجهزتك وكيف تفضّل الدفع. نؤكد كل طلب عبر الهاتف أو واتساب قبل الشحن.</>}
+      />
 
       <CheckoutForm settings={settings} />
     </>

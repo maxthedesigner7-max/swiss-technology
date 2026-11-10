@@ -8,8 +8,18 @@ import { categoryLabel, CONDITION_STYLES } from "@/lib/site";
 import { WishlistButton } from "@/components/wishlist-button";
 import { AddToCartButton } from "@/components/add-to-cart";
 import { useCopy } from "@/i18n/provider";
+import { stagger } from "@/components/premium";
 
-export function ProductCard({ product, priority = false }: { product: ProductView; priority?: boolean }) {
+/** `index` is the card's position in its grid, used to stagger the scroll reveal across a row. */
+export function ProductCard({
+  product,
+  priority = false,
+  index = 0,
+}: {
+  product: ProductView;
+  priority?: boolean;
+  index?: number;
+}) {
   const copy = useCopy();
   const base = copy.base;
   const color = copy.locale === "ar" ? (product.colorAr || product.color) : product.color;
@@ -22,7 +32,8 @@ export function ProductCard({ product, priority = false }: { product: ProductVie
   return (
     <article
       data-reveal
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition duration-300 hover:-translate-y-0.5 hover:border-line hover:shadow-[0_22px_60px_-32px_rgba(0,0,0,0.45)]"
+      style={stagger(index % 4)}
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(17,18,20,0.04)] transition duration-300 hover:-translate-y-1 hover:border-brand/20 hover:shadow-[0_26px_60px_-30px_rgba(17,18,20,0.45)]"
     >
       <Link
         href={`${base}/products/${product.slug}`}
@@ -37,7 +48,7 @@ export function ProductCard({ product, priority = false }: { product: ProductVie
             fill
             priority={priority}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            className="object-cover transition-transform duration-700 group-hover:scale-[1.06]"
           />
         ) : (
           <div className="grid h-full w-full place-items-center text-xs text-faint">{copy.product.noImage}</div>
@@ -47,8 +58,13 @@ export function ProductCard({ product, priority = false }: { product: ProductVie
           {(copy.conditions as Record<string, string>)[product.condition] ?? product.condition}
         </span>
 
+        <span
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100"
+          aria-hidden="true"
+        />
+
         {discount > 0 && (
-          <span className="absolute bottom-2 left-2 rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-bold text-white sm:bottom-3 sm:left-3">
+          <span className="absolute bottom-2 left-2 rounded-md bg-gradient-to-r from-brand to-orange-500 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-md shadow-brand/30 sm:bottom-3 sm:left-3">
             −{discount}%
           </span>
         )}

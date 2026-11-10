@@ -1,6 +1,6 @@
 /**
  * Maximum lengths for what customers type into the public forms (enquiries,
- * trade-ins, reservations, checkout). The server actions enforce them and the
+ * reservations, checkout). The server actions enforce them and the
  * inputs use them as `maxLength`, so the two always agree.
  */
 export const FIELD_LIMITS = {
@@ -9,8 +9,6 @@ export const FIELD_LIMITS = {
   phone: 30,
   subject: 150,
   message: 4000,
-  device: 150,
-  condition: 60,
   emirate: 60,
   address: 300,
   notes: 1000,

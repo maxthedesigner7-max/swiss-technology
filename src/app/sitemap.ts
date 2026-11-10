@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 const BASE = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 // Public storefront pages. Cart, checkout and wishlist are per-visitor and stay out.
-const PAGES = ["", "/shop", "/sell", "/about", "/faq", "/contact", "/privacy", "/terms"];
+const PAGES = ["", "/shop", "/about", "/faq", "/contact", "/privacy", "/terms"];
 
 /** One entry per English page, with its Arabic twin as the alternate. */
 function entry(path: string, priority: number, lastModified?: Date): MetadataRoute.Sitemap[number] {

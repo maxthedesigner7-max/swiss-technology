@@ -61,53 +61,6 @@ export async function sendInquiry(_prev: FormState, formData: FormData): Promise
   return { ok: true, message: "Thanks — your message is in. We usually reply within a few hours." };
 }
 
-export async function submitTradeIn(_prev: FormState, formData: FormData): Promise<FormState> {
-  const limited = await formLimit("trade-in");
-  if (limited) return { ok: false, message: limited };
-
-  const name = str(formData, "name");
-  const email = str(formData, "email");
-  const phone = str(formData, "phone");
-  const device = str(formData, "device");
-  const condition = str(formData, "condition");
-  const notes = str(formData, "notes");
-
-  if (!name) return { ok: false, message: "Please tell us your name." };
-  if (!EMAIL_RE.test(email)) return { ok: false, message: "Please enter a valid email address." };
-  if (!device) return { ok: false, message: "Please tell us which device you want to sell." };
-  const tooLong = tooLongMessage([
-    ["name", name, FIELD_LIMITS.name],
-    ["email", email, FIELD_LIMITS.email],
-    ["phone number", phone, FIELD_LIMITS.phone],
-    ["device", device, FIELD_LIMITS.device],
-    ["condition", condition, FIELD_LIMITS.condition],
-    ["notes", notes, FIELD_LIMITS.notes],
-  ]);
-  if (tooLong) return { ok: false, message: tooLong };
-
-  await prisma.message.create({
-    data: {
-      name,
-      email,
-      phone: phone || null,
-      subject: `Trade-in request: ${device}`,
-      body: [
-        `Device: ${device}`,
-        condition ? `Condition: ${condition}` : null,
-        notes ? `Notes: ${notes}` : null,
-      ]
-        .filter(Boolean)
-        .join("\n"),
-    },
-  });
-
-  revalidatePath("/admin/messages");
-  return {
-    ok: true,
-    message: "Request received. We'll come back to you with a quote shortly.",
-  };
-}
-
 export async function reserveProduct(_prev: FormState, formData: FormData): Promise<FormState> {
   const limited = await formLimit("reservation");
   if (limited) return { ok: false, message: limited };

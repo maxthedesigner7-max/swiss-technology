@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ArrowRightIcon, SearchIcon } from "@/components/icons";
+import { delay, GlowBackdrop } from "@/components/premium";
 import { getInStockUnits } from "@/lib/queries";
 import { whatsappLink } from "@/lib/site";
 
@@ -11,21 +12,24 @@ export default async function NotFound() {
   const inStock = await getInStockUnits();
 
   return (
-    <>
+    <div className="storefront flex min-h-full flex-1 flex-col">
       <SiteHeader inStock={inStock} />
-      <main className="flex-1">
-        <div className="container-page py-20 sm:py-28">
+      <main className="relative flex-1 overflow-hidden bg-surface">
+        <GlowBackdrop />
+        <div className="container-page relative py-20 sm:py-28">
           <div className="mx-auto max-w-xl text-center">
-            <p className="text-sm font-bold uppercase tracking-[0.25em] text-brand">404</p>
-            <h1 className="mt-4 text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+            <p className="animate-float text-gradient-brand text-7xl font-black tracking-tight sm:text-8xl" dir="ltr">
+              404
+            </p>
+            <h1 className="animate-rise mt-4 text-4xl font-bold tracking-tight text-ink sm:text-5xl" style={delay(100)}>
               This page has moved on
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-muted">
+            <p className="animate-rise mt-4 text-base leading-relaxed text-muted" style={delay(200)}>
               The page you were looking for isn&apos;t here. It may have sold, been renamed, or the link
               might be mistyped.
             </p>
 
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="animate-rise mt-8 flex flex-col justify-center gap-3 sm:flex-row" style={delay(300)}>
               <Link href="/shop" className="btn btn-primary">
                 <SearchIcon className="h-4 w-4" />
                 Browse the shop
@@ -52,6 +56,6 @@ export default async function NotFound() {
         </div>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

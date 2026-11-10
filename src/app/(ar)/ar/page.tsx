@@ -3,15 +3,14 @@ import Link from "next/link";
 import {
   ArrowRightIcon,
   CheckIcon,
-  ChevronRightIcon,
   MapPinIcon,
   MessageIcon,
   ShieldCheckIcon,
-  SparkleIcon,
   StarIcon,
   TagIcon,
   WhatsAppIcon,
 } from "@/components/icons";
+import { GlowBackdrop, IconTile, stagger } from "@/components/premium";
 import { ProductCard } from "@/components/product-card";
 import {
   BrandStrip,
@@ -20,6 +19,7 @@ import {
   GradesSection,
   HeroMobileProduct,
   HeroStats,
+  SectionHeader,
   StepsSection,
   VisitSection,
 } from "@/components/storefront-sections";
@@ -69,6 +69,7 @@ export default async function ArabicHomePage() {
       {/* ============ HERO ============ */}
       <section className="hero-glow relative overflow-hidden text-white">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(241,14,14,0.25),transparent_55%)]" />
+        <GlowBackdrop dark />
         <div className="container-page relative">
           <div className="grid gap-12 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-20">
             <div>
@@ -79,7 +80,7 @@ export default async function ArabicHomePage() {
 
               <h1 className="animate-rise mt-5 max-w-2xl text-4xl font-bold leading-[1.06] tracking-tight [--delay:80ms] sm:text-5xl lg:text-[3.9rem]">
                 تقنية مستعملة بجودة عالية،{" "}
-                <span className="underline decoration-brand decoration-[5px] underline-offset-[10px]">
+                <span className="bg-gradient-to-l from-[#ff5a4e] to-orange-400 bg-clip-text text-transparent">
                   بتقييم صادق.
                 </span>
               </h1>
@@ -167,13 +168,16 @@ export default async function ArabicHomePage() {
       </section>
 
       {/* ============ FEATURES ============ */}
-      <section className="container-page py-14">
-        <div className="grid gap-8 sm:grid-cols-3">
-          {FEATURES.map((feature) => (
-            <div key={feature.title} data-reveal>
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand/8 text-brand">
-                <feature.icon className="h-5 w-5" />
-              </span>
+      <section className="border-b border-line bg-white">
+        <div className="container-page grid gap-4 py-12 sm:grid-cols-3">
+          {FEATURES.map((feature, index) => (
+            <div
+              key={feature.title}
+              data-reveal
+              style={stagger(index)}
+              className="group rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(17,18,20,0.04)] transition duration-300 hover:-translate-y-1 hover:border-brand/20 hover:shadow-[0_22px_48px_-28px_rgba(0,0,0,0.4)]"
+            >
+              <IconTile icon={feature.icon} />
               <h3 className="mt-4 text-base font-semibold text-ink">{feature.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{feature.body}</p>
             </div>
@@ -184,19 +188,21 @@ export default async function ArabicHomePage() {
       {/* ============ CATEGORIES ============ */}
       <section className="bg-surface py-14">
         <div className="container-page">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="text-2xl font-bold tracking-tight text-ink">تسوق حسب الفئة</h2>
-            <Link href="/ar/shop" className="text-sm font-semibold text-brand hover:underline">
-              عرض الكل
-            </Link>
-          </div>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {categoryTiles.map((tile) => (
+          <SectionHeader
+            eyebrow={ar.home.eyebrows.categories}
+            title="تسوق حسب الفئة"
+            subtitle="اعثر على ما تحتاجه بالضبط، مُقيّمًا وجاهزًا."
+            href="/ar/shop"
+            linkLabel="عرض الكل"
+          />
+          <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {categoryTiles.map((tile, index) => (
               <Link
                 key={tile.key}
                 href={`/ar/shop?category=${tile.key}`}
                 data-reveal
-                className="group relative overflow-hidden rounded-2xl border border-line bg-white transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.5)]"
+                style={stagger(index % 3)}
+                className="group relative overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(17,18,20,0.04)] transition duration-300 hover:-translate-y-1 hover:border-brand/20 hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.5)]"
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-surface">
                   {tile.image && (
@@ -235,13 +241,14 @@ export default async function ArabicHomePage() {
 
       {/* ============ LATEST ============ */}
       <section className="container-page py-14">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-bold tracking-tight text-ink">أحدث المنتجات</h2>
-          <Link href="/ar/shop" className="text-sm font-semibold text-brand hover:underline">
-            عرض الكل
-          </Link>
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        <SectionHeader
+          eyebrow={ar.home.eyebrows.latest}
+          title="أحدث المنتجات"
+          subtitle="مخزون جديد، مفحوص ومصوّر قبل عرضه."
+          href="/ar/shop"
+          linkLabel="عرض الكل"
+        />
+        <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {latest.map((product, index) => (
             <ProductCard key={product.id} product={product} priority={index < 3} />
           ))}
@@ -256,8 +263,8 @@ export default async function ArabicHomePage() {
       {/* ============ TESTIMONIALS ============ */}
       <section className="bg-surface py-14">
         <div className="container-page">
-          <h2 className="text-2xl font-bold tracking-tight text-ink">آراء عملائنا</h2>
-          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <SectionHeader eyebrow={ar.home.eyebrows.reviews} title="آراء عملائنا" subtitle="مشترون حقيقيون، استلام حقيقي، بدون مفاجآت." />
+          <div className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {[
               {
                 quote:
@@ -271,26 +278,31 @@ export default async function ArabicHomePage() {
                 detail: "اشترى MacBook Pro",
               },
               {
-                quote: "بعت آيباد القديم وحصلت على سعر عادل فورًا. أسهل بكثير من البيع بنفسي.",
-                name: "Sara K.",
-                detail: "اشترى iPad Air",
-              },
-              {
                 quote: "اللمسة التيتانيوم بدت كأنها جديدة وصحة البطارية مطابقة تمامًا لما هو مذكور.",
                 name: "Omar H.",
                 detail: "اشترى iPhone 15 Pro Max",
               },
-            ].map((item) => (
-              <figure key={item.name} data-reveal className="card p-5">
+            ].map((item, index) => (
+              <figure
+                key={item.name}
+                data-reveal
+                style={stagger(index)}
+                className="card p-5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_48px_-28px_rgba(0,0,0,0.4)]"
+              >
                 <div className="flex gap-0.5 text-brand">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <StarIcon key={i} className="h-3.5 w-3.5" />
                   ))}
                 </div>
                 <blockquote className="mt-3 text-sm leading-relaxed text-ink-soft">“{item.quote}”</blockquote>
-                <figcaption className="mt-4">
-                  <p className="text-sm font-semibold text-ink">{item.name}</p>
-                  <p className="text-xs text-muted">{item.detail}</p>
+                <figcaption className="mt-4 flex items-center gap-2.5 border-t border-line pt-4">
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-brand/10 text-xs font-bold text-brand">
+                    {item.name.charAt(0)}
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold text-ink">{item.name}</span>
+                    <span className="block text-[11px] text-faint">{item.detail}</span>
+                  </span>
                 </figcaption>
               </figure>
             ))}
@@ -298,46 +310,29 @@ export default async function ArabicHomePage() {
         </div>
       </section>
 
-      {/* ============ TRADE-IN ============ */}
+      {/* ============ LOOKING FOR A DEVICE ============ */}
       <section className="container-page py-14">
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div data-reveal className="card overflow-hidden">
-            <div className="p-7">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand/8 text-brand">
-                <SparkleIcon className="h-5 w-5" />
-              </span>
-              <h2 className="mt-4 text-2xl font-bold tracking-tight text-ink">هل لديك جهاز قديم؟</h2>
-              <p className="mt-2 text-sm text-muted">حوّله إلى نقود — يعمل أو لا يعمل.</p>
-              <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-                نشتري آيفون وهواتف أندرويد وآيباد وأجهزة لابتوب. احصل على عرض سعر عادل خلال دقائق.
-              </p>
-              <Link href="/ar/sell" className="btn btn-primary mt-5">
-                احصل على عرض سعر
-                <ChevronRightIcon className="h-4 w-4 -scale-x-100" />
-              </Link>
-            </div>
-          </div>
-
-          <div data-reveal className="card overflow-hidden">
-            <div className="p-7">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+        <div data-reveal className="relative overflow-hidden rounded-3xl bg-ink text-white">
+          <GlowBackdrop dark />
+          <div className="shine" aria-hidden="true" />
+          <div className="relative flex flex-col gap-6 p-8 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-wa">
                 <MessageIcon className="h-5 w-5" />
               </span>
-              <h2 className="mt-4 text-2xl font-bold tracking-tight text-ink">تبحث عن جهاز معين؟</h2>
-              <p className="mt-2 text-sm text-muted">أخبرنا بالموديل والميزانية عبر واتساب.</p>
-              <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-                وسنعلمك فور توفره.
-              </p>
-              <a
-                href={whatsappLink("مرحبًا، أبحث عن جهاز معين.")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-whatsapp mt-5"
-              >
-                <WhatsAppIcon className="h-[18px] w-[18px]" />
-                تواصل عبر واتساب
-              </a>
+              <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">تبحث عن جهاز معين؟</h2>
+              <p className="mt-2 text-lg text-white/80">أخبرنا بالموديل والميزانية عبر واتساب.</p>
+              <p className="mt-3 text-sm leading-relaxed text-white/55">وسنعلمك فور توفره.</p>
             </div>
+            <a
+              href={whatsappLink("مرحبًا، أبحث عن جهاز معين.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-whatsapp shrink-0"
+            >
+              <WhatsAppIcon className="h-[18px] w-[18px]" />
+              تواصل عبر واتساب
+            </a>
           </div>
         </div>
       </section>
@@ -351,11 +346,9 @@ export default async function ArabicHomePage() {
             { icon: ShieldCheckIcon, title: "معتمد", body: "كل جهاز يمر بفحص متعدد النقاط." },
             { icon: CheckIcon, title: "تقييم صادق", body: "الوصف يطابق حالة الجهاز الفعلية." },
             { icon: MessageIcon, title: "دعم حقيقي", body: "تحدث مع شخص حقيقي عبر واتساب." },
-          ].map((item) => (
-            <div key={item.title} className="flex items-start gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-brand ring-1 ring-line">
-                <item.icon className="h-4 w-4" />
-              </span>
+          ].map((item, index) => (
+            <div key={item.title} data-reveal style={stagger(index)} className="group flex items-start gap-3">
+              <IconTile icon={item.icon} size="sm" />
               <div>
                 <p className="text-sm font-semibold text-ink">{item.title}</p>
                 <p className="mt-0.5 text-xs text-muted">{item.body}</p>

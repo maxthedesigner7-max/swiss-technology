@@ -8,6 +8,7 @@ import {
   CartIcon,
   CheckIcon,
   CreditCardIcon,
+  MapPinIcon,
   ShieldCheckIcon,
   StoreIcon,
   TruckIcon,
@@ -26,6 +27,7 @@ import {
   type StoreSettings,
 } from "@/lib/store-config";
 import {
+  MAPS_DIRECTIONS_URL,
   paymentLabel,
   SITE,
   whatsappLink,
@@ -183,9 +185,20 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
                 {success.fulfillment === "pickup" ? copy.checkout.pickup : copy.checkout.deliveryAddress}
               </p>
               {success.fulfillment === "pickup" ? (
-                <p className="mt-1 text-muted">
-                  {settings.street}, {settings.city}
-                </p>
+                <>
+                  <p className="mt-1 text-muted">
+                    {settings.street}, {settings.city}
+                  </p>
+                  <a
+                    href={MAPS_DIRECTIONS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                  >
+                    <MapPinIcon className="h-3.5 w-3.5" />
+                    {copy.home.directions}
+                  </a>
+                </>
               ) : (
                 <p className="mt-1 text-muted">
                   {success.address}
@@ -244,8 +257,8 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
   if (lines.length === 0) {
     return (
       <div className="container-page py-16">
-        <div className="grid place-items-center rounded-2xl border border-dashed border-line bg-surface/60 px-6 py-20 text-center">
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-white text-faint ring-1 ring-line">
+        <div className="grid place-items-center rounded-3xl border border-dashed border-line bg-gradient-to-b from-surface to-white px-6 py-20 text-center">
+          <span className="animate-float grid h-14 w-14 place-items-center rounded-2xl bg-white text-brand shadow-lg shadow-ink/10 ring-1 ring-line">
             <CartIcon className="h-5 w-5" />
           </span>
           <h2 className="mt-4 text-base font-semibold text-ink">{copy.checkout.nothingToCheckout}</h2>
@@ -436,6 +449,15 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
                   <p className="mt-1">
                     {SITE.hours.map((slot) => `${slot.days}: ${slot.time}`).join(" · ")}
                   </p>
+                  <a
+                    href={MAPS_DIRECTIONS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                  >
+                    <MapPinIcon className="h-3.5 w-3.5" />
+                    {copy.home.directions}
+                  </a>
                 </div>
                 <div>
                   <label className="label" htmlFor="checkout-notes-pickup">
@@ -489,7 +511,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
           </section>
         </div>
 
-        <aside className="card sticky top-24 overflow-hidden">
+        <aside className="card sticky top-32 overflow-hidden">
           <div className="border-b border-line bg-surface/60 px-5 py-3">
             <h2 className="text-sm font-semibold text-ink">{copy.checkout.orderSummary}</h2>
           </div>

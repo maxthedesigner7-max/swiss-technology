@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { HeartIcon } from "@/components/icons";
+import { PageHero } from "@/components/premium";
 import { WishlistView } from "@/components/wishlist-view";
 
 export const metadata: Metadata = {
@@ -10,14 +12,14 @@ export const metadata: Metadata = {
 export default function ArabicWishlistPage() {
   return (
     <>
-      <section className="border-b border-line bg-surface">
-        <div className="container-page py-10">
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">قائمة الأمنيات</h1>
-          <p className="mt-2 text-sm text-muted">
-            محفوظة على هذا الجهاز فقط — لا حاجة إلى حساب. راسلنا عبر واتساب للتحقق من التوفر.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        compact
+        eyebrow="محفوظة لوقت لاحق"
+        icon={HeartIcon}
+        title="قائمة"
+        accent="الأمنيات"
+        subtitle={<>محفوظة على هذا الجهاز فقط — لا حاجة إلى حساب. راسلنا عبر واتساب للتحقق من التوفر.</>}
+      />
 
       <WishlistView />
     </>

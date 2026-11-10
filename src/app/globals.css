@@ -156,6 +156,107 @@
       radial-gradient(120% 90% at 22% 10%, #8e0b0b 0%, #4a0606 34%, #220404 62%, #0b0101 100%);
   }
 
+  /* ---------------------------------------------------------------
+   * Storefront finish: deeper buttons, soft-shadowed cards, gentle
+   * lifts. Scoped to .storefront (set by the shop layouts) so the admin
+   * panel keeps its plain, dense look.
+   * --------------------------------------------------------------- */
+  .storefront .card {
+    box-shadow: 0 1px 2px rgb(17 18 20 / 0.04), 0 14px 34px -22px rgb(17 18 20 / 0.18);
+  }
+
+  .storefront .btn {
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease,
+      box-shadow 200ms ease, transform 200ms ease, opacity 150ms ease;
+  }
+  .storefront .btn:not(:disabled):hover { transform: translateY(-1px); }
+  .storefront .btn:not(:disabled):active { transform: translateY(0.5px); }
+  .storefront .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .storefront .btn-primary {
+    background: linear-gradient(135deg, #ff3b2f 0%, var(--color-brand) 45%, var(--color-brand-dark) 100%);
+    box-shadow: 0 10px 24px -12px rgb(241 14 14 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.2);
+  }
+  .storefront .btn-primary:not(:disabled):hover {
+    background: linear-gradient(135deg, #ff3b2f 0%, var(--color-brand) 35%, var(--color-brand-dark) 100%);
+    box-shadow: 0 16px 32px -14px rgb(241 14 14 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.2);
+  }
+
+  .storefront .btn-dark {
+    background: linear-gradient(180deg, #2a2c31 0%, var(--color-ink) 100%);
+    box-shadow: 0 10px 24px -14px rgb(17 18 20 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  }
+
+  .storefront .btn-whatsapp {
+    box-shadow: 0 10px 24px -14px rgb(37 211 102 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  }
+
+  .storefront .btn-outline:not(:disabled):hover {
+    border-color: rgb(241 14 14 / 0.35);
+    background: #fff;
+    box-shadow: 0 10px 22px -16px rgb(17 18 20 / 0.35);
+  }
+
+  .storefront .field {
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .storefront .field:hover:not(:focus) { border-color: #d4d4d8; }
+  .storefront .field:focus { box-shadow: 0 0 0 4px rgb(241 14 14 / 0.1); }
+
+  /* Brand gradient on a word or phrase. */
+  .text-gradient-brand {
+    background: linear-gradient(90deg, var(--color-brand) 0%, #f97316 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Small all-caps label above a heading. Arabic letters must stay joined,
+     so the spacing and capitals are dropped in right-to-left pages. */
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-brand);
+  }
+  [dir="rtl"] .eyebrow { letter-spacing: 0; }
+
+  /* Faint square grid that fades out towards the edges (About hero). */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(17 18 20 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(17 18 20 / 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+  }
+  /* The same grid in white, for dark sections. */
+  .bg-grid-light {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse 75% 70% at 50% 30%, #000 25%, transparent 75%);
+  }
+
+  /* A light streak that sweeps across a dark card. Parked off the card when
+     motion is reduced, so nothing is left sitting on top of the content. */
+  .shine {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 35%;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.09), transparent);
+    transform: translateX(-150%) skewX(-20deg);
+  }
+
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }
@@ -191,6 +292,21 @@
   from { transform: scaleX(0); }
 }
 
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(28px, -22px, 0) scale(1.08); }
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes shine-sweep {
+  0% { transform: translateX(-150%) skewX(-20deg); }
+  55%, 100% { transform: translateX(380%) skewX(-20deg); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* Page-load entrance. Stagger siblings with a delay, e.g. class="[--delay:120ms]". */
   .animate-rise {
@@ -200,6 +316,23 @@
 
   .animate-float {
     animation: float-y 6s ease-in-out infinite;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  /* Slow wandering background glow. */
+  .animate-drift {
+    animation: drift 16s ease-in-out infinite;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  /* Bottom sheets (the shop's filter panel on phones) slide up into view. */
+  .animate-sheet {
+    animation: sheet-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .shine {
+    animation: shine-sweep 7s ease-in-out infinite;
+    animation-delay: var(--delay, 1.5s);
   }
 
   /* Meter bars fill from the reading start (left, or right in Arabic). */
@@ -212,12 +345,24 @@
   }
 
   /* Scroll reveal: fades an element up as it enters the viewport, driven by
-     scroll position rather than a script. */
+     scroll position rather than a script. Cards entering together can be
+     staggered with an index, e.g. style={{ "--i": 2 }}. */
   @supports (animation-timeline: view()) {
     [data-reveal] {
       animation: rise-in linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 40%;
+      animation-range: entry calc(var(--i, 0) * 8%) entry calc(40% + var(--i, 0) * 8%);
+    }
+
+    /* A line that draws itself across as it scrolls into view. */
+    [data-reveal-grow] {
+      animation: grow-x linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 45%;
+      transform-origin: left center;
+    }
+    [dir="rtl"] [data-reveal-grow] {
+      transform-origin: right center;
     }
   }
 }
