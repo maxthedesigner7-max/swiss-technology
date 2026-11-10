@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logActivity } from "@/lib/activity";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { linkCustomer, phoneKey } from "@/lib/customers";
 import { prisma } from "@/lib/db";
 
@@ -15,7 +15,7 @@ function str(formData: FormData, key: string): string {
 
 /** Creates (or links to an existing) customer from the admin list page. */
 export async function createCustomer(formData: FormData): Promise<void> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("customers");
 
   const name = str(formData, "name");
   const email = str(formData, "email").toLowerCase();
@@ -58,7 +58,7 @@ export async function createCustomer(formData: FormData): Promise<void> {
 }
 
 export async function updateCustomer(formData: FormData): Promise<void> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("customers");
 
   const id = str(formData, "id");
   if (!id) return;
@@ -106,7 +106,7 @@ export async function updateCustomer(formData: FormData): Promise<void> {
 }
 
 export async function deleteCustomer(formData: FormData): Promise<void> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("customers");
   const id = str(formData, "id");
   if (!id) return;
 

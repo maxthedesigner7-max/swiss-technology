@@ -6,6 +6,7 @@ import { createCustomer } from "@/lib/actions/customers";
 import { whatsappNumber } from "@/lib/customers";
 import { containsText, prisma } from "@/lib/db";
 import { formatAED, formatDate } from "@/lib/format";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,7 @@ const SORTS: Record<string, { label: string }> = {
 type SearchParams = { q?: string; sort?: string; page?: string };
 
 export default async function AdminCustomersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  await requirePermission("customers");
   const { q, sort, page: rawPage } = await searchParams;
   const page = pageFrom(rawPage);
   const activeSort = sort && SORTS[sort] ? sort : "recent";

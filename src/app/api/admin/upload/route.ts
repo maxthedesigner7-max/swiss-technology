@@ -15,6 +15,25 @@ const ALLOWED_TYPES: Record<string, string> = {
   "image/gif": "gif",
 };
 
+/** Checks the file's first bytes, so a renamed non-image can't be stored as one. */
+function looksLike(extension: string, bytes: Buffer): boolean {
+  const ascii = (start: number, end: number) => bytes.subarray(start, end).toString("latin1");
+  switch (extension) {
+    case "jpg":
+      return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    case "png":
+      return bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    case "gif":
+      return ascii(0, 6) === "GIF87a" || ascii(0, 6) === "GIF89a";
+    case "webp":
+      return ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
+    case "avif":
+      return ascii(4, 8) === "ftyp" && /^avi[fs]$/.test(ascii(8, 12));
+    default:
+      return false;
+  }
+}
+
 export async function POST(request: Request) {
   const session = await getActiveSession();
   if (!session) {
@@ -55,7 +74,11 @@ export async function POST(request: Request) {
   await mkdir(directory, { recursive: true });
 
   const fileName = `${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}.${extension}`;
-  await writeFile(path.join(directory, fileName), Buffer.from(await file.arrayBuffer()));
+  const bytes = Buffer.from(await file.arrayBuffer());
+  if (!looksLike(extension, bytes)) {
+    return NextResponse.json({ error: `"${file.name}" isn't a valid ${extension.toUpperCase()} image.` }, { status: 415 });
+  }
+  await writeFile(path.join(directory, fileName), bytes);
 
   return NextResponse.json({
     url: `${uploadUrlPrefix()}/products/${fileName}`,

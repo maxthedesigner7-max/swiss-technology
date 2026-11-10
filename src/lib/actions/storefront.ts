@@ -17,6 +17,10 @@ function str(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
 }
 
+function validPhone(phone: string): boolean {
+  return phone.replace(/\D/g, "").length >= 7;
+}
+
 async function formLimit(key: string): Promise<string | null> {
   const ip = await requestIp();
   const limit = await rateLimit(`form:${key}:${ip}`, FORM_LIMIT, FORM_WINDOW_MS);
@@ -37,7 +41,14 @@ export async function sendInquiry(_prev: FormState, formData: FormData): Promise
   const productId = str(formData, "productId");
 
   if (!name) return { ok: false, message: "Please tell us your name." };
-  if (!EMAIL_RE.test(email)) return { ok: false, message: "Please enter a valid email address." };
+  // We reply on WhatsApp or by email, so one of the two is enough.
+  if (!email && !phone) {
+    return { ok: false, message: "Please give us your mobile number or email so we can reply." };
+  }
+  if (phone && !validPhone(phone)) return { ok: false, message: "Please enter a valid mobile number." };
+  if (email && !EMAIL_RE.test(email)) {
+    return { ok: false, message: "Please enter a valid email address, or leave it blank." };
+  }
   if (body.length < 10) return { ok: false, message: "Please add a little more detail to your message." };
   const tooLong = tooLongMessage([
     ["name", name, FIELD_LIMITS.name],
@@ -72,9 +83,13 @@ export async function reserveProduct(_prev: FormState, formData: FormData): Prom
   const emirate = str(formData, "emirate");
   const notes = str(formData, "notes");
 
+  // As at checkout, the mobile number is how we confirm; email is optional.
   if (!customer) return { ok: false, message: "Please tell us your name." };
-  if (!EMAIL_RE.test(email)) return { ok: false, message: "Please enter a valid email address." };
-  if (!phone) return { ok: false, message: "We need a phone number to hold the device." };
+  if (!phone) return { ok: false, message: "We need a mobile number to hold the device." };
+  if (!validPhone(phone)) return { ok: false, message: "Please enter a valid mobile number." };
+  if (email && !EMAIL_RE.test(email)) {
+    return { ok: false, message: "Please enter a valid email address, or leave it blank." };
+  }
   const tooLong = tooLongMessage([
     ["name", customer, FIELD_LIMITS.name],
     ["email", email, FIELD_LIMITS.email],
@@ -85,7 +100,7 @@ export async function reserveProduct(_prev: FormState, formData: FormData): Prom
   if (tooLong) return { ok: false, message: tooLong };
 
   const product = await prisma.product.findUnique({ where: { slug } });
-  if (!product) return { ok: false, message: "That device is no longer listed." };
+  if (!product || product.status !== "active") return { ok: false, message: "That device is no longer listed." };
   if (product.stock < 1) return { ok: false, message: "Sorry, this device is out of stock." };
 
   const customerId = await linkCustomer(prisma, {

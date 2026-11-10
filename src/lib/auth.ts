@@ -48,6 +48,9 @@ export function verifyPassword(password: string, stored: string): boolean {
   return timingSafeEqual(derived, expected);
 }
 
+// A hash of a random throwaway password, checked when the email is unknown.
+const DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
+
 function sign(payload: string): string {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
@@ -189,8 +192,10 @@ export async function requirePermission(module: AdminModule): Promise<SessionUse
 
 export async function authenticate(email: string, password: string): Promise<SessionUser | null> {
   const user = await prisma.adminUser.findUnique({ where: { email: email.trim().toLowerCase() } });
-  if (!user || !user.active) return null;
-  if (!verifyPassword(password, user.passwordHash)) return null;
+  // Always pay for one password hash, so the response time doesn't reveal
+  // whether the email belongs to a staff account.
+  const passwordOk = verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
+  if (!user || !user.active || !passwordOk) return null;
 
   await prisma.adminUser.update({
     where: { id: user.id },

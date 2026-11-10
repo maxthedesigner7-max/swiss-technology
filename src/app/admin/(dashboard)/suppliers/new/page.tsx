@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SupplierForm } from "@/components/admin/supplier-form";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "New supplier — Admin" };
 
-export default function NewSupplierPage() {
+export default async function NewSupplierPage() {
+  await requirePermission("purchasing");
   return (
     <>
       <div className="border-b border-line bg-white">

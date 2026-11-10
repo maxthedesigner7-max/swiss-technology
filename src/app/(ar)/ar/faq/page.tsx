@@ -3,10 +3,12 @@ import { MessageIcon, WhatsAppIcon } from "@/components/icons";
 import { GlowBackdrop, PageHero } from "@/components/premium";
 import { getStoreSettings } from "@/lib/settings";
 import { whatsappLink } from "@/lib/site";
+import { alternatesFor } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "الأسئلة الشائعة",
   description: "كل ما تحتاج معرفته عن شراء الأجهزة من متجرنا: الحالة والضمان والدفع والاستلام.",
+  alternates: alternatesFor("/faq", "ar"),
 };
 
 const FAQS = [

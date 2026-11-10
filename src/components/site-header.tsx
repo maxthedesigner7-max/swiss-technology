@@ -51,6 +51,8 @@ export function SiteHeader({ inStock }: { inStock: number }) {
               alt="Swiss Technology"
               width={725}
               height={220}
+              // Shown about 120px wide; without this the browser picks a 1920px-wide copy.
+              sizes="120px"
               priority
               className="h-8 w-auto sm:h-9"
             />

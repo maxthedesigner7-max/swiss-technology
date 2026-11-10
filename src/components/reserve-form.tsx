@@ -44,22 +44,22 @@ export function ReserveForm({ slug, productName }: { slug: string; productName: 
           <label className="label" htmlFor="res-name">
             {copy.forms.name}
           </label>
-          <input id="res-name" maxLength={FIELD_LIMITS.name} name="customer" className="field" required />
+          <input id="res-name" maxLength={FIELD_LIMITS.name} name="customer" autoComplete="name" className="field" required />
         </div>
         <div>
           <label className="label" htmlFor="res-phone">
             {copy.forms.phone}
           </label>
-          <input id="res-phone" maxLength={FIELD_LIMITS.phone} name="phone" className="field" placeholder="+971 …" required />
+          <input id="res-phone" maxLength={FIELD_LIMITS.phone} name="phone" type="tel" autoComplete="tel" inputMode="tel" className="field" placeholder="+971 …" dir="ltr" required />
         </div>
       </div>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="res-email">
-            {copy.forms.email}
+            {copy.forms.email} <span className="font-normal text-faint">{copy.forms.optional}</span>
           </label>
-          <input id="res-email" maxLength={FIELD_LIMITS.email} name="email" type="email" className="field" required />
+          <input id="res-email" maxLength={FIELD_LIMITS.email} name="email" type="email" className="field" dir="ltr" />
         </div>
         <div>
           <label className="label" htmlFor="res-emirate">

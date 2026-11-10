@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logActivity } from "@/lib/activity";
-import { requireAdmin, requireRole } from "@/lib/auth";
+import { requirePermission, requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { discountAmountForSnapshot } from "@/lib/discounts";
 import { logStockMovement } from "@/lib/inventory";
@@ -50,7 +50,7 @@ class OutOfStockError extends Error {
  * ---------------------------------------------------------------- */
 
 export async function updateOrderStatus(formData: FormData): Promise<void> {
-  const actor = await requireAdmin();
+  const actor = await requirePermission("orders");
   const id = str(formData, "id");
   const status = str(formData, "status");
   if (!id || !ORDER_STATUSES.includes(status as (typeof ORDER_STATUSES)[number])) return;
@@ -65,7 +65,20 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
 
   const releaseDiscount = status === "cancelled" && Boolean(order.discountId) && !order.discountReleased;
 
-  await prisma.$transaction(async (tx) => {
+  const changed = await prisma.$transaction(async (tx) => {
+    // Claim the change first, against the status we read. If someone else
+    // (or a double-click) changed it meanwhile, nothing below runs, so the
+    // stock and coupon can't be released twice.
+    const claimed = await tx.order.updateMany({
+      where: { id, status: order.status, holdsStock: order.holdsStock },
+      data: {
+        status,
+        holdsStock: status === "cancelled" ? false : order.holdsStock,
+        discountReleased: releaseDiscount ? true : order.discountReleased,
+      },
+    });
+    if (claimed.count === 0) return false;
+
     // Cancelling an order releases the stock it was holding.
     if (status === "cancelled" && order.holdsStock) {
       for (const item of order.items) {
@@ -109,16 +122,9 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
         data: { usedCount: { decrement: 1 } },
       });
     }
-
-    await tx.order.update({
-      where: { id },
-      data: {
-        status,
-        holdsStock: status === "cancelled" ? false : order.holdsStock,
-        discountReleased: releaseDiscount ? true : order.discountReleased,
-      },
-    });
+    return true;
   });
+  if (!changed) return;
 
   await logActivity({
     actor,
@@ -138,7 +144,7 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
  * ---------------------------------------------------------------- */
 
 export async function updatePaymentStatus(formData: FormData): Promise<void> {
-  const actor = await requireAdmin();
+  const actor = await requirePermission("orders");
   const id = str(formData, "id");
   const paymentStatus = str(formData, "paymentStatus");
   if (!id || !PAYMENT_STATUSES.includes(paymentStatus as (typeof PAYMENT_STATUSES)[number])) return;
@@ -186,7 +192,7 @@ export async function updatePaymentStatus(formData: FormData): Promise<void> {
  * ---------------------------------------------------------------- */
 
 export async function updateFulfilment(formData: FormData): Promise<void> {
-  const actor = await requireAdmin();
+  const actor = await requirePermission("orders");
   const id = str(formData, "id");
   const fulfilmentStatus = str(formData, "fulfilmentStatus");
   if (!id || !FULFILMENT_STATUSES.includes(fulfilmentStatus as (typeof FULFILMENT_STATUSES)[number])) return;
@@ -227,7 +233,7 @@ export async function updateFulfilment(formData: FormData): Promise<void> {
  * ---------------------------------------------------------------- */
 
 export async function addOrderNote(formData: FormData): Promise<void> {
-  const actor = await requireAdmin();
+  const actor = await requirePermission("orders");
   const id = str(formData, "id");
   const note = str(formData, "note").slice(0, 500);
   if (!id || !note) return;
@@ -251,7 +257,7 @@ export async function addOrderNote(formData: FormData): Promise<void> {
 type IncomingItem = { orderItemId?: string; productId?: string; qty: number };
 
 export async function editOrder(_prev: OrderEditState, formData: FormData): Promise<OrderEditState> {
-  const actor = await requireAdmin();
+  const actor = await requirePermission("orders");
   const id = str(formData, "id");
   if (!id) return { error: "Missing order id." };
 
@@ -297,6 +303,17 @@ export async function editOrder(_prev: OrderEditState, formData: FormData): Prom
 
   try {
     await prisma.$transaction(async (tx) => {
+      // The stock changes below are worked out from the order as it was read
+      // above. If it has changed since (another edit, a cancellation, a
+      // double-click), stop rather than adjust stock twice.
+      const fresh = await tx.order.updateMany({
+        where: { id, updatedAt: order.updatedAt, status: { not: "cancelled" } },
+        data: { updatedAt: new Date() },
+      });
+      if (fresh.count === 0) {
+        throw new Error("This order was just changed by someone else. Reload the page and try again.");
+      }
+
       const desiredIds = new Set(incoming.filter((row) => row.orderItemId).map((row) => row.orderItemId!));
 
       // Lines the admin removed.
@@ -507,7 +524,7 @@ export async function editOrder(_prev: OrderEditState, formData: FormData): Prom
  * ---------------------------------------------------------------- */
 
 export async function createReturn(formData: FormData): Promise<void> {
-  const actor = await requireAdmin();
+  const actor = await requirePermission("orders");
   const orderId = str(formData, "orderId");
   if (!orderId) return;
 
@@ -579,7 +596,7 @@ export async function createReturn(formData: FormData): Promise<void> {
 }
 
 export async function updateReturnStatus(formData: FormData): Promise<void> {
-  const actor = await requireAdmin();
+  const actor = await requirePermission("orders");
   const returnId = str(formData, "returnId");
   const status = str(formData, "status");
   if (!returnId || !RETURN_STATUSES.includes(status as (typeof RETURN_STATUSES)[number])) return;

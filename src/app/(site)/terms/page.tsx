@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { ShieldCheckIcon } from "@/components/icons";
 import { PageHero } from "@/components/premium";
 import { SITE } from "@/lib/site";
+import { alternatesFor } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Terms of service",
   description: "The terms for buying and reserving devices with Swiss Technology.",
+  alternates: alternatesFor("/terms", "en"),
 };
 
 // Change this date whenever the terms change.

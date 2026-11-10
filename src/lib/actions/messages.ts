@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
 function str(formData: FormData, key: string): string {
@@ -9,7 +9,7 @@ function str(formData: FormData, key: string): string {
 }
 
 export async function toggleMessageRead(formData: FormData): Promise<void> {
-  await requireAdmin();
+  await requirePermission("messages");
   const id = str(formData, "id");
   if (!id) return;
 
@@ -22,7 +22,7 @@ export async function toggleMessageRead(formData: FormData): Promise<void> {
 }
 
 export async function deleteMessage(formData: FormData): Promise<void> {
-  await requireAdmin();
+  await requirePermission("messages");
   const id = str(formData, "id");
   if (!id) return;
 

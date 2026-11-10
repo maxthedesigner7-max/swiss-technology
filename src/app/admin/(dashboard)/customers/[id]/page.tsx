@@ -8,6 +8,7 @@ import { whatsappNumber } from "@/lib/customers";
 import { prisma } from "@/lib/db";
 import { formatAED, formatDate, formatDateTime } from "@/lib/format";
 import { ORDER_STATUS_STYLES, PAYMENT_STATUS_STYLES, paymentStatusLabel } from "@/lib/site";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ export default async function AdminCustomerPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
+  await requirePermission("customers");
   const { id } = await params;
   const { saved, error } = await searchParams;
 

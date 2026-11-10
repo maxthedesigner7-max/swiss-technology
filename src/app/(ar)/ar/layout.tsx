@@ -13,10 +13,6 @@ export const metadata: Metadata = {
   },
   description:
     "اشترِ أجهزة آيفون وآيباد ولابتوب مستعملة ومفحوصة الجودة في الإمارات. يتم فحص كل جهاز وتقييمه قبل عرضه.",
-  alternates: {
-    canonical: "/ar",
-    languages: { en: "/", "ar-AE": "/ar" },
-  },
 };
 
 export default async function ArabicLayout({ children }: { children: React.ReactNode }) {

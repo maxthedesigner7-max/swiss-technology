@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { parseJsonArray } from "@/lib/format";
 
@@ -55,6 +56,38 @@ type RawProduct = {
   reviewCount: number;
 };
 
+/**
+ * The only product columns the storefront may read. Whatever a query returns
+ * can end up in the page source or the public API, so internal fields (cost
+ * price, stock dates, unit tracking) are never selected.
+ */
+export const PUBLIC_PRODUCT_SELECT = {
+  id: true,
+  slug: true,
+  name: true,
+  brand: true,
+  category: true,
+  condition: true,
+  price: true,
+  oldPrice: true,
+  storage: true,
+  color: true,
+  battery: true,
+  description: true,
+  features: true,
+  descriptionAr: true,
+  featuresAr: true,
+  colorAr: true,
+  batteryAr: true,
+  images: true,
+  stock: true,
+  status: true,
+  featured: true,
+  views: true,
+  rating: true,
+  reviewCount: true,
+} as const;
+
 function toView(p: RawProduct): ProductView {
   return {
     ...p,
@@ -64,8 +97,13 @@ function toView(p: RawProduct): ProductView {
   };
 }
 
+export function toProductView(p: RawProduct): ProductView {
+  return toView(p);
+}
+
 export async function getAllActiveProducts() {
   const products = await prisma.product.findMany({
+    select: PUBLIC_PRODUCT_SELECT,
     where: { status: "active" },
     orderBy: { createdAt: "desc" },
   });
@@ -82,6 +120,7 @@ export async function getInStockUnits(): Promise<number> {
 
 export async function getFeaturedProducts(limit = 3) {
   const featured = await prisma.product.findMany({
+    select: PUBLIC_PRODUCT_SELECT,
     where: { status: "active", featured: true },
     orderBy: { createdAt: "desc" },
     take: limit,
@@ -89,6 +128,7 @@ export async function getFeaturedProducts(limit = 3) {
   if (featured.length >= limit) return featured.map(toView);
 
   const filler = await prisma.product.findMany({
+    select: PUBLIC_PRODUCT_SELECT,
     where: { status: "active", id: { notIn: featured.map((p) => p.id) } },
     orderBy: { createdAt: "desc" },
     take: limit - featured.length,
@@ -98,6 +138,7 @@ export async function getFeaturedProducts(limit = 3) {
 
 export async function getNewArrivals(limit = 8) {
   const products = await prisma.product.findMany({
+    select: PUBLIC_PRODUCT_SELECT,
     where: { status: "active" },
     orderBy: { createdAt: "desc" },
     take: limit,
@@ -105,13 +146,17 @@ export async function getNewArrivals(limit = 8) {
   return products.map(toView);
 }
 
-export async function getProductBySlug(slug: string) {
-  const product = await prisma.product.findUnique({ where: { slug } });
-  return product ? toView(product) : null;
-}
+/** Cached per request: the page and its metadata share one lookup. */
+export const getProductBySlug = cache(async (slug: string) => {
+  const product = await prisma.product.findUnique({ where: { slug }, select: PUBLIC_PRODUCT_SELECT });
+  // Drafts aren't published yet; sold listings stay reachable (shown as sold out).
+  if (!product || product.status === "draft") return null;
+  return toView(product);
+});
 
 export async function getRelatedProducts(category: string, excludeId: string, limit = 4) {
   const products = await prisma.product.findMany({
+    select: PUBLIC_PRODUCT_SELECT,
     where: { status: "active", category, id: { not: excludeId } },
     orderBy: { createdAt: "desc" },
     take: limit,

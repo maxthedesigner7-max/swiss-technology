@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_GATE_COOKIE, ADMIN_HIDDEN_HEADER } from "@/lib/admin-gate";
+import { LOCALE_HEADER } from "@/lib/locale-header";
 
 /**
  * Hides the back office from everyone but staff, in front of the app's own
@@ -57,9 +58,21 @@ function hideAdmin(request: NextRequest) {
   return NextResponse.next({ request: { headers } });
 }
 
+/**
+ * Tells the root layout which language the page is in, so <html lang> is
+ * right for the Arabic storefront. Always overwritten, never taken from the
+ * client.
+ */
+function withLocale(request: NextRequest, headers = new Headers(request.headers)) {
+  const { pathname } = request.nextUrl;
+  const arabic = pathname === "/ar" || pathname.startsWith("/ar/");
+  headers.set(LOCALE_HEADER, arabic ? "ar" : "en");
+  return NextResponse.next({ request: { headers } });
+}
+
 export function proxy(request: NextRequest) {
   const gate = gateConfig();
-  if (!gate) return NextResponse.next();
+  if (!gate) return withLocale(request);
 
   const { pathname } = request.nextUrl;
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/api/admin/");
@@ -78,11 +91,11 @@ export function proxy(request: NextRequest) {
     return response;
   }
 
-  if (!isAdmin) return NextResponse.next();
+  if (!isAdmin) return withLocale(request);
   if (!hasGateCookie(request, gateToken(gate))) return hideAdmin(request);
   const headers = new Headers(request.headers);
   headers.delete(ADMIN_HIDDEN_HEADER);
-  return NextResponse.next({ request: { headers } });
+  return withLocale(request, headers);
 }
 
 export const config = {

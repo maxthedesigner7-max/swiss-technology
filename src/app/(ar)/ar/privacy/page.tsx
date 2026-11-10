@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { PageHero, stagger } from "@/components/premium";
 import { MailIcon, ShieldCheckIcon, WhatsAppIcon } from "@/components/icons";
 import { SITE, whatsappLink } from "@/lib/site";
+import { alternatesFor } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "سياسة الخصوصية",
   description: "ما الذي تجمعه Swiss Technology عند الطلب أو الحجز أو التواصل معنا — وكيف نستخدمه.",
+  alternates: alternatesFor("/privacy", "ar"),
 };
 
 // Change this date whenever the policy text changes.

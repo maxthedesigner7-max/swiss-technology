@@ -23,6 +23,7 @@ import {
   purchaseOrderStatusStyle,
   remainingUnits,
 } from "@/lib/purchasing";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,7 @@ export default async function SupplierDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ ok?: string }>;
 }) {
+  await requirePermission("purchasing");
   const { id } = await params;
   const { ok } = await searchParams;
 

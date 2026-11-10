@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logActivity } from "@/lib/activity";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { parseJsonArray, slugify } from "@/lib/format";
 import { logStockMovement } from "@/lib/inventory";
@@ -60,7 +60,7 @@ function normalizeImages(value: string): string[] {
 }
 
 export async function saveProduct(_prev: ProductFormState, formData: FormData): Promise<ProductFormState> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("products");
 
   const id = str(formData, "id");
   const name = str(formData, "name");
@@ -224,7 +224,7 @@ export async function saveProductUnit(
   _prev: ProductUnitState,
   formData: FormData,
 ): Promise<ProductUnitState> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("products");
 
   const productId = str(formData, "productId");
   const unitId = str(formData, "unitId");
@@ -339,7 +339,7 @@ export async function saveProductUnit(
 }
 
 export async function deleteProductUnit(formData: FormData): Promise<{ error?: string }> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("products");
   const unitId = str(formData, "unitId");
   if (!unitId) return {};
 
@@ -386,7 +386,7 @@ export async function deleteProductUnit(formData: FormData): Promise<{ error?: s
 }
 
 export async function deleteProduct(formData: FormData): Promise<void> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("products");
   const id = str(formData, "id");
   if (!id) return;
 
@@ -427,7 +427,7 @@ export async function deleteProduct(formData: FormData): Promise<void> {
 }
 
 export async function setProductStatus(formData: FormData): Promise<void> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("products");
   const id = str(formData, "id");
   const status = str(formData, "status");
   if (!id || !["active", "draft", "sold"].includes(status)) return;
@@ -449,7 +449,7 @@ export async function setProductStatus(formData: FormData): Promise<void> {
 }
 
 export async function duplicateProduct(formData: FormData): Promise<void> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("products");
   const id = str(formData, "id");
   const product = await prisma.product.findUnique({ where: { id } });
   if (!product) return;
@@ -493,7 +493,7 @@ function productReturnPath(formData: FormData, count: number): string {
 }
 
 export async function bulkUpdateProducts(formData: FormData): Promise<void> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("products");
   const ids = [...new Set(formData.getAll("ids").map(String).filter(Boolean))].slice(0, 200);
   const action = str(formData, "bulkAction");
   if (ids.length === 0) return;
@@ -782,7 +782,7 @@ export async function importProducts(
   _prev: ProductImportState,
   formData: FormData,
 ): Promise<ProductImportState> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("products");
   const mode = str(formData, "mode");
 
   if (mode === "commit") {

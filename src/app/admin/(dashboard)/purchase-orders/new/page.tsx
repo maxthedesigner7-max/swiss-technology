@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PurchaseOrderForm } from "@/components/admin/purchase-order-form";
 import { prisma } from "@/lib/db";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export default async function NewPurchaseOrderPage({
 }: {
   searchParams: Promise<{ supplierId?: string }>;
 }) {
+  await requirePermission("purchasing");
   const { supplierId } = await searchParams;
   const suppliers = await prisma.supplier.findMany({
     where: { active: true },

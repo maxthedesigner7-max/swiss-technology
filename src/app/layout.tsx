@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { LOCALE_HEADER } from "@/lib/locale-header";
 import { SITE } from "@/lib/site";
 
 const geistSans = Geist({
@@ -32,10 +34,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Set by src/proxy.ts; the Arabic storefront's own wrapper also sets dir="rtl".
+  const lang = (await headers()).get(LOCALE_HEADER) === "ar" ? "ar" : "en";
   return (
     <html
-      lang="en"
+      lang={lang}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       data-scroll-behavior="smooth"
     >

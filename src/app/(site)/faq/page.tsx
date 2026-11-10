@@ -4,10 +4,12 @@ import { MessageIcon, WhatsAppIcon } from "@/components/icons";
 import { GlowBackdrop, PageHero } from "@/components/premium";
 import { getStoreSettings } from "@/lib/settings";
 import { MAPS_PLACE_URL, SITE, whatsappLink } from "@/lib/site";
+import { alternatesFor } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Frequently asked questions",
   description: "Answers about condition grades, warranty, returns, delivery and payment.",
+  alternates: alternatesFor("/faq", "en"),
 };
 
 const FAQS: { section: string; items: { q: string; a: string }[] }[] = [

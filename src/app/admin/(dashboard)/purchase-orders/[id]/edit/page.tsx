@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PurchaseOrderForm } from "@/components/admin/purchase-order-form";
 import { prisma } from "@/lib/db";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Edit purchase order — Admin" };
 
 export default async function EditPurchaseOrderPage({ params }: { params: Promise<{ id: string }> }) {
+  await requirePermission("purchasing");
   const { id } = await params;
   const [order, suppliers] = await Promise.all([
     prisma.purchaseOrder.findUnique({

@@ -33,21 +33,41 @@ export function InquiryForm({
               <label className="label" htmlFor="inq-name">
                 {copy.forms.name}
               </label>
-              <input id="inq-name" maxLength={FIELD_LIMITS.name} name="name" className="field" placeholder="Your name" required />
+              <input id="inq-name" maxLength={FIELD_LIMITS.name} name="name" autoComplete="name" className="field" placeholder={copy.forms.namePlaceholder} required />
             </div>
             <div>
-              <label className="label" htmlFor="inq-email">
-                {copy.forms.email}
+              <label className="label" htmlFor="inq-phone">
+                {copy.forms.phone}
               </label>
-              <input id="inq-email" maxLength={FIELD_LIMITS.email} name="email" type="email" className="field" placeholder="you@example.com" required />
+              <input
+                id="inq-phone"
+                maxLength={FIELD_LIMITS.phone}
+                name="phone"
+                type="tel"
+                autoComplete="tel"
+                inputMode="tel"
+                className="field"
+                placeholder="+971 …"
+                dir="ltr"
+              />
             </div>
           </div>
 
           <div className="mt-3">
-            <label className="label" htmlFor="inq-phone">
-              {copy.forms.phone} <span className="font-normal text-faint">{copy.forms.optional}</span>
+            <label className="label" htmlFor="inq-email">
+              {copy.forms.email}
             </label>
-            <input id="inq-phone" maxLength={FIELD_LIMITS.phone} name="phone" className="field" placeholder="+971 …" />
+            <input
+              id="inq-email"
+              maxLength={FIELD_LIMITS.email}
+              name="email"
+              type="email"
+              autoComplete="email"
+              className="field"
+              placeholder="you@example.com"
+              dir="ltr"
+            />
+            <p className="mt-1 text-xs text-faint">{copy.forms.contactEither}</p>
           </div>
 
           <div className="mt-3">

@@ -5,6 +5,7 @@ import { MailIcon, PhoneIcon, SearchIcon, TrashIcon } from "@/components/icons";
 import { deleteMessage, toggleMessageRead } from "@/lib/actions/messages";
 import { containsText, prisma } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "Messages — Admin" };
 type SearchParams = { q?: string; filter?: string };
 
 export default async function AdminMessagesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  await requirePermission("messages");
   const { q, filter } = await searchParams;
   const unreadOnly = filter === "unread";
 
@@ -147,10 +149,12 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
                     <p className="whitespace-pre-line text-sm leading-relaxed text-ink-soft">{message.body}</p>
 
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-3 text-xs">
-                      <a href={`mailto:${message.email}`} className="flex items-center gap-1.5 text-muted hover:text-brand">
-                        <MailIcon className="h-3.5 w-3.5" />
-                        {message.email}
-                      </a>
+                      {message.email && (
+                        <a href={`mailto:${message.email}`} className="flex items-center gap-1.5 text-muted hover:text-brand">
+                          <MailIcon className="h-3.5 w-3.5" />
+                          {message.email}
+                        </a>
+                      )}
                       {message.phone && (
                         <a href={`tel:${message.phone}`} className="flex items-center gap-1.5 text-muted hover:text-brand">
                           <PhoneIcon className="h-3.5 w-3.5" />

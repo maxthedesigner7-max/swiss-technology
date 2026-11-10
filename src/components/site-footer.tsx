@@ -60,6 +60,8 @@ export function SiteFooter() {
               alt="Swiss Technology"
               width={725}
               height={220}
+              // Shown about 120px wide; without this the browser picks a 1920px-wide copy.
+              sizes="120px"
               className="h-9 w-auto"
             />
             <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-faint">

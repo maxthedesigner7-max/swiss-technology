@@ -25,6 +25,7 @@ import {
 } from "@/lib/inventory";
 import { CATEGORIES, categoryLabel } from "@/lib/site";
 import { displaySerial } from "@/lib/unit-meta";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +72,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 };
 
 export default async function AdminInventoryPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  await requirePermission("inventory");
   const { q, category, age, sort, all, movement, ok, error, product: productParam } = await searchParams;
 
   const includeSoldOut = all === "1";

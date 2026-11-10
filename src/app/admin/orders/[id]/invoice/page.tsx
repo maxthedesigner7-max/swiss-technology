@@ -7,12 +7,14 @@ import { getStoreSettings } from "@/lib/settings";
 import { vatBreakdownAtRate, vatRatePercent } from "@/lib/store-config";
 import { fulfillmentLabel, paymentLabel, paymentStatusLabel } from "@/lib/site";
 import { displaySerial } from "@/lib/unit-meta";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Tax invoice — Admin" };
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
+  await requirePermission("orders");
   const { id } = await params;
 
   const [order, settings] = await Promise.all([

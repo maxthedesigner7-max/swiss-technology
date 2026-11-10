@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ProductForm } from "@/components/admin/product-form";
+import { requirePermission } from "@/lib/auth";
 
-export default function NewProductPage() {
+export default async function NewProductPage() {
+  await requirePermission("products");
   return (
     <>
       <div className="border-b border-line bg-white">

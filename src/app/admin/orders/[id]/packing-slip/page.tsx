@@ -5,12 +5,14 @@ import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { FULFILMENT_STATUS_LABELS, fulfillmentLabel, SITE } from "@/lib/site";
 import { displaySerial } from "@/lib/unit-meta";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Packing slip — Admin" };
 
 export default async function PackingSlipPage({ params }: { params: Promise<{ id: string }> }) {
+  await requirePermission("orders");
   const { id } = await params;
 
   const order = await prisma.order.findUnique({

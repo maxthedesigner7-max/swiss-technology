@@ -1,24 +1,27 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { parseJsonArray } from "@/lib/format";
+import { PUBLIC_PRODUCT_SELECT, toProductView } from "@/lib/queries";
 
+/** Live price and stock for the cart, wishlist and checkout: public fields only. */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const slugs = (searchParams.get("slugs") ?? "")
     .split(",")
     .map((slug) => slug.trim())
-    .filter(Boolean)
+    .filter((slug) => slug && slug.length <= 200)
     .slice(0, 60);
 
   if (slugs.length === 0) return NextResponse.json({ products: [] });
 
-  const products = await prisma.product.findMany({ where: { slug: { in: slugs } } });
-
-  return NextResponse.json({
-    products: products.map((product) => ({
-      ...product,
-      features: parseJsonArray(product.features),
-      images: parseJsonArray(product.images),
-    })),
+  const products = await prisma.product.findMany({
+    // Sold listings still come back so a saved or carted device shows as sold out;
+    // drafts never do. Checkout itself only accepts active listings.
+    where: { slug: { in: slugs }, status: { not: "draft" } },
+    select: PUBLIC_PRODUCT_SELECT,
   });
+
+  return NextResponse.json(
+    { products: products.map(toProductView) },
+    { headers: { "cache-control": "private, no-store" } },
+  );
 }

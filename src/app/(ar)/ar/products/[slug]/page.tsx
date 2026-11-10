@@ -20,12 +20,13 @@ import { StickyBuyBar } from "@/components/sticky-buy-bar";
 import { BatteryMeter, ConditionNote } from "@/components/storefront-sections";
 import { WishlistButton } from "@/components/wishlist-button";
 import { AddToCartButton, BuyNowButton } from "@/components/add-to-cart";
-import { prisma } from "@/lib/db";
+import { countProductView } from "@/lib/product-views";
 import { formatAED } from "@/lib/format";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { getProductBySlug, getRelatedProducts } from "@/lib/queries";
 import { CONDITION_STYLES, productWhatsAppMessage, SITE, whatsappLink } from "@/lib/site";
 import { getStoreSettings } from "@/lib/settings";
+import { alternatesFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +53,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const product = await getProductBySlug(slug);
   if (!product) return { title: "الجهاز غير موجود" };
   return {
+    alternates: alternatesFor(`/products/${product.slug}`, "ar"),
     title: `${product.name} — ${CONDITION_LABELS[product.condition] ?? product.condition}`,
     description: product.description || `${product.name} متوفر في ${SITE.name}.`,
   };
@@ -62,7 +64,7 @@ export default async function ArabicProductPage({ params }: PageProps) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  await prisma.product.update({ where: { slug }, data: { views: { increment: 1 } } }).catch(() => {});
+  await countProductView(slug);
 
   const [related, settings] = await Promise.all([
     getRelatedProducts(product.category, product.id, 4),

@@ -8,12 +8,14 @@ import { formatAED, formatDate, formatDateTime, parseJsonArray } from "@/lib/for
 import { ageBucketFor, daysOnHand } from "@/lib/ageing";
 import { STOCK_MOVEMENT_LABELS, STOCK_MOVEMENT_STYLES } from "@/lib/inventory";
 import { displaySerial } from "@/lib/unit-meta";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Edit product — Admin" };
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
+  await requirePermission("products");
   const { id } = await params;
   const [product, movements, units] = await Promise.all([
     prisma.product.findUnique({ where: { id } }),

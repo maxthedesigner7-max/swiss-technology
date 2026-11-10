@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SupplierForm } from "@/components/admin/supplier-form";
 import { prisma } from "@/lib/db";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Edit supplier — Admin" };
 
 export default async function EditSupplierPage({ params }: { params: Promise<{ id: string }> }) {
+  await requirePermission("purchasing");
   const { id } = await params;
   const supplier = await prisma.supplier.findUnique({ where: { id } });
   if (!supplier) notFound();

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logActivity } from "@/lib/activity";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { applyIntake, logStockMovement } from "@/lib/inventory";
 import { receiveUnits, STOCKED_UNIT_STATUSES } from "@/lib/units";
@@ -30,7 +30,7 @@ function revalidateStock(slug?: string) {
 
 /** Receives new units: increments stock, blends the cost and dates the batch. */
 export async function receiveStock(formData: FormData): Promise<void> {
-  const actor = await requireAdmin();
+  const actor = await requirePermission("inventory");
 
   const productId = str(formData, "productId");
   const qty = int(formData, "qty");
@@ -89,7 +89,7 @@ export async function receiveStock(formData: FormData): Promise<void> {
 
 /** Corrects stock (damage, count fix, trade-in). Requires a written reason. */
 export async function adjustStock(formData: FormData): Promise<void> {
-  const actor = await requireAdmin();
+  const actor = await requirePermission("inventory");
 
   const productId = str(formData, "productId");
   const delta = int(formData, "delta");

@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { PageHero, stagger } from "@/components/premium";
 import { MailIcon, ShieldCheckIcon, WhatsAppIcon } from "@/components/icons";
 import { SITE, whatsappLink } from "@/lib/site";
+import { alternatesFor } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "الشروط والأحكام",
   description: "شروط شراء الأجهزة وحجزها مع Swiss Technology.",
+  alternates: alternatesFor("/terms", "ar"),
 };
 
 // Change this date whenever the terms change.

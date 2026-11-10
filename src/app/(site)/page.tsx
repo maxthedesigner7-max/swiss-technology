@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "@/components/image";
 import Link from "next/link";
 import {
@@ -28,8 +29,13 @@ import { getAllActiveProducts } from "@/lib/queries";
 import { CATEGORIES, whatsappLink } from "@/lib/site";
 import { homeHighlights } from "@/lib/storefront";
 import { getStoreSettings } from "@/lib/settings";
+import { alternatesFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  alternates: alternatesFor("/", "en"),
+};
 
 const TESTIMONIALS = [
   {

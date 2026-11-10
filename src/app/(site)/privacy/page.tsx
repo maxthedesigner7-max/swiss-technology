@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { ShieldCheckIcon } from "@/components/icons";
 import { PageHero } from "@/components/premium";
 import { SITE } from "@/lib/site";
+import { alternatesFor } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
   description: "What Swiss Technology collects when you order, reserve or contact us — and what we do with it.",
+  alternates: alternatesFor("/privacy", "en"),
 };
 
 // Change this date whenever the policy text changes.
