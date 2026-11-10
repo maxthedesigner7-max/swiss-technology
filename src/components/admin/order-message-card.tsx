@@ -97,7 +97,7 @@ export function OrderMessageCard({ order }: { order: OrderMessageData }) {
         className="field resize-y text-sm leading-relaxed"
       />
 
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      <div className={`mt-3 grid gap-2 ${order.email ? "grid-cols-3" : "grid-cols-2"}`}>
         <button type="button" onClick={copy} className="btn btn-outline text-xs">
           {copied ? <CheckIcon className="h-3.5 w-3.5" /> : <CopyIcon className="h-3.5 w-3.5" />}
           {copied ? "Copied" : "Copy"}
@@ -111,13 +111,15 @@ export function OrderMessageCard({ order }: { order: OrderMessageData }) {
           <WhatsAppIcon className="h-3.5 w-3.5" />
           WhatsApp
         </a>
-        <a href={mailto} className="btn btn-outline text-xs">
-          <MailIcon className="h-3.5 w-3.5" />
-          Email
-        </a>
+        {order.email && (
+          <a href={mailto} className="btn btn-outline text-xs">
+            <MailIcon className="h-3.5 w-3.5" />
+            Email
+          </a>
+        )}
       </div>
       <p className="mt-2 text-[11px] text-faint">
-        {order.phone} · {order.email}
+        {[order.phone, order.email].filter(Boolean).join(" · ")}
       </p>
     </section>
   );

@@ -266,10 +266,12 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                   <div>
                     <p className="text-sm font-semibold text-ink">{order.customer}</p>
                     <div className="mt-1.5 space-y-1 text-xs text-muted">
-                      <a href={`mailto:${order.email}`} className="flex items-center gap-1.5 hover:text-brand">
-                        <MailIcon className="h-3.5 w-3.5" />
-                        {order.email}
-                      </a>
+                      {order.email && (
+                        <a href={`mailto:${order.email}`} className="flex items-center gap-1.5 hover:text-brand">
+                          <MailIcon className="h-3.5 w-3.5" />
+                          {order.email}
+                        </a>
+                      )}
                       <a href={`tel:${order.phone}`} className="flex items-center gap-1.5 hover:text-brand">
                         <PhoneIcon className="h-3.5 w-3.5" />
                         {order.phone}

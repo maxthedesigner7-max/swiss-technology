@@ -2,7 +2,7 @@
 
 import Image from "@/components/image";
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, useTransition } from "react";
 import {
   ArrowRightIcon,
   CartIcon,
@@ -22,7 +22,7 @@ import { formatAED } from "@/lib/format";
 import {
   deliveryFeeForStore,
   enabledFulfillmentOptions,
-  enabledPaymentOptions,
+  paymentOptionsFor,
   type StoreSettings,
 } from "@/lib/store-config";
 import {
@@ -83,9 +83,16 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
   const { lines, ready, clear } = useCart();
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, null);
   const fulfillmentOptions = enabledFulfillmentOptions(settings);
-  const [fulfillment, setFulfillment] = useState<string>(fulfillmentOptions[0].value);
-  const paymentOptions = enabledPaymentOptions(settings);
-  const [paymentMethod, setPaymentMethod] = useState<string>(paymentOptions[0]?.value ?? "");
+  // Pickup is the default; door delivery is something the customer opts into.
+  const [fulfillment, setFulfillment] = useState<string>(
+    fulfillmentOptions.find((option) => option.value === "pickup")?.value ?? fulfillmentOptions[0].value,
+  );
+  // Cash on delivery only shows for delivery, pay-in-store only for pickup.
+  const paymentOptions = paymentOptionsFor(settings, fulfillment);
+  const [paymentChoice, setPaymentChoice] = useState<string>("");
+  const paymentMethod = paymentOptions.some((option) => option.value === paymentChoice)
+    ? paymentChoice
+    : (paymentOptions[0]?.value ?? "");
   const [discountCode, setDiscountCode] = useState(
     state && !state.ok ? (state.values?.discountCode ?? "") : "",
   );
@@ -168,8 +175,8 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-faint">{copy.checkout.contact}</p>
               <p className="mt-1 font-medium text-ink">{success.customer}</p>
-              <p className="text-muted">{success.email}</p>
               <p className="text-muted">{success.phone}</p>
+              {success.email && <p className="text-muted">{success.email}</p>}
             </div>
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-faint">
@@ -275,7 +282,18 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
 
   return (
     <div className="container-page py-10">
-      <form action={action} className="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-start">
+      {/* Submitted by hand rather than via `action`, so React doesn't reset the
+          form after an error: a reset would flip the delivery/payment radios
+          back to their first-render choice while the screen still shows the
+          customer's pick, and the retry would go out as the wrong order. */}
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          const formData = new FormData(event.currentTarget);
+          startTransition(() => action(formData));
+        }}
+        className="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-start"
+      >
         <input type="hidden" name="items" value={JSON.stringify(lines)} />
 
         <div className="space-y-4">
@@ -297,8 +315,25 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
                 />
               </div>
               <div>
+                <label className="label" htmlFor="checkout-phone">
+                  {copy.checkout.phone}
+                </label>
+                <input
+                  id="checkout-phone"
+                  maxLength={FIELD_LIMITS.phone}
+                  name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  className="field"
+                  autoComplete="tel"
+                  placeholder={copy.checkout.phonePlaceholder}
+                  defaultValue={values?.phone}
+                  required
+                />
+              </div>
+              <div>
                 <label className="label" htmlFor="checkout-email">
-                  {copy.checkout.email}
+                  {copy.checkout.email} <span className="font-normal text-faint">{copy.checkout.optional}</span>
                 </label>
                 <input
                   id="checkout-email"
@@ -309,23 +344,6 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
                   autoComplete="email"
                   placeholder={copy.checkout.emailPlaceholder}
                   defaultValue={values?.email}
-                  required
-                />
-              </div>
-              <div>
-                <label className="label" htmlFor="checkout-phone">
-                  {copy.checkout.phone}
-                </label>
-                <input
-                  id="checkout-phone"
-                  maxLength={FIELD_LIMITS.phone}
-                  name="phone"
-                  type="tel"
-                  className="field"
-                  autoComplete="tel"
-                  placeholder={copy.checkout.phonePlaceholder}
-                  defaultValue={values?.phone}
-                  required
                 />
               </div>
             </div>
@@ -421,7 +439,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
                 </div>
                 <div>
                   <label className="label" htmlFor="checkout-notes-pickup">
-                    Notes <span className="font-normal text-faint">(optional)</span>
+                    {copy.checkout.notes} <span className="font-normal text-faint">{copy.checkout.optional}</span>
                   </label>
                   <input
                     id="checkout-notes-pickup"
@@ -445,7 +463,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
                   name="paymentMethod"
                   value={option.value}
                   checked={paymentMethod === option.value}
-                  onChange={() => setPaymentMethod(option.value)}
+                  onChange={() => setPaymentChoice(option.value)}
                   title={
                     (copy.paymentMethods as Record<string, string>)[option.value] ?? option.label
                   }

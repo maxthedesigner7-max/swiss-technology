@@ -436,10 +436,12 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             <h2 className="text-sm font-semibold text-ink">Customer</h2>
             <p className="mt-2 text-sm font-semibold text-ink">{order.customer}</p>
             <div className="mt-2 space-y-2 text-sm">
-              <a href={`mailto:${order.email}`} className="flex items-center gap-2 text-muted hover:text-brand">
-                <MailIcon className="h-4 w-4" />
-                {order.email}
-              </a>
+              {order.email && (
+                <a href={`mailto:${order.email}`} className="flex items-center gap-2 text-muted hover:text-brand">
+                  <MailIcon className="h-4 w-4" />
+                  {order.email}
+                </a>
+              )}
               <a href={`tel:${order.phone}`} className="flex items-center gap-2 text-muted hover:text-brand">
                 <PhoneIcon className="h-4 w-4" />
                 {order.phone}

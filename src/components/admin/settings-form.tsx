@@ -125,10 +125,11 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
                 className="mt-0.5 h-4 w-4 accent-[#f10e0e]"
               />
               <span>
-                <span className="block text-sm font-semibold text-ink">Home delivery</span>
+                <span className="block text-sm font-semibold text-ink">Door delivery</span>
                 <span className="mt-0.5 block text-xs text-muted">
-                  Off: checkout offers in-store pickup only, and cash on delivery is hidden. The fees below apply
-                  only while delivery is on.
+                  On: customers can pick door delivery at checkout (pickup stays the default), enter their
+                  address and pay cash on delivery. Off: in-store pickup only, and cash on delivery is hidden.
+                  The fees below apply only while delivery is on.
                 </span>
               </span>
             </label>

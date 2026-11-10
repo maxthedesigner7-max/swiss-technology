@@ -61,8 +61,12 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <p className="mt-2 text-sm font-semibold text-ink">{order.customer}</p>
           <p className="mt-1 text-xs leading-relaxed text-muted">
             {order.phone}
-            <br />
-            {order.email}
+            {order.email && (
+              <>
+                <br />
+                {order.email}
+              </>
+            )}
             {order.address && (
               <>
                 <br />

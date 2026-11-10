@@ -529,7 +529,7 @@ export default async function AdminReportsPage({
                           ) : (
                             <p className="font-semibold text-ink">{row.name}</p>
                           )}
-                          <p className="mt-0.5 max-w-[20rem] truncate text-[11px] text-faint">{row.email}</p>
+                          <p className="mt-0.5 max-w-[20rem] truncate text-[11px] text-faint">{row.email || row.phone}</p>
                         </td>
                         <td className="px-3 py-3 text-right text-ink-soft">{row.orders}</td>
                         <td className="px-3 py-3 text-right font-semibold text-ink">{formatAED(row.revenue)}</td>

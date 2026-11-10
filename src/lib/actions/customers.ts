@@ -25,7 +25,8 @@ export async function createCustomer(formData: FormData): Promise<void> {
   const notes = str(formData, "notes");
   const marketingConsent = formData.get("marketingConsent") === "on";
 
-  if (!name || !EMAIL_RE.test(email) || !phone) return;
+  // Phone is required; email is optional but must be valid when given.
+  if (!name || (email && !EMAIL_RE.test(email)) || !phone) return;
 
   const id = await linkCustomer(prisma, {
     name,
@@ -70,7 +71,7 @@ export async function updateCustomer(formData: FormData): Promise<void> {
   const notes = str(formData, "notes");
   const marketingConsent = formData.get("marketingConsent") === "on";
 
-  if (!name || !EMAIL_RE.test(email) || !phone) {
+  if (!name || (email && !EMAIL_RE.test(email)) || !phone) {
     redirect(`/admin/customers/${id}?error=1`);
   }
 

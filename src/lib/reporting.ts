@@ -1,3 +1,4 @@
+import { phoneKey } from "@/lib/customers";
 import { prisma } from "@/lib/db";
 import {
   AGE_BUCKETS,
@@ -576,7 +577,9 @@ export async function getReportSnapshot(window: ReportWindow) {
   const customerMap = new Map<string, CustomerAccumulator>();
 
   for (const order of bookedOrders) {
-    const key = order.customerId ?? `email:${order.email.trim().toLowerCase()}`;
+    // Orders without a linked profile group by email, or by phone when no email was given.
+    const email = order.email.trim().toLowerCase();
+    const key = order.customerId ?? (email ? `email:${email}` : `phone:${phoneKey(order.phone)}`);
     let row = customerMap.get(key);
     if (!row) {
       row = {

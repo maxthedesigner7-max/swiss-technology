@@ -122,9 +122,9 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
             </div>
             <div>
               <label className="label" htmlFor="new-email">
-                Email
+                Email <span className="font-normal text-faint">(optional)</span>
               </label>
-              <input id="new-email" name="email" type="email" className="field" placeholder="aisha@example.com" required />
+              <input id="new-email" name="email" type="email" className="field" placeholder="aisha@example.com" />
             </div>
             <div>
               <label className="label" htmlFor="new-emirate">
@@ -239,9 +239,13 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <a href={`mailto:${customer.email}`} className="block truncate text-muted transition hover:text-brand">
-                          {customer.email}
-                        </a>
+                        {customer.email ? (
+                          <a href={`mailto:${customer.email}`} className="block truncate text-muted transition hover:text-brand">
+                            {customer.email}
+                          </a>
+                        ) : (
+                          <p className="text-faint">No email</p>
+                        )}
                         <p className="mt-0.5 flex items-center gap-2 text-xs text-faint">
                           <a href={`tel:${customer.phone}`} className="transition hover:text-brand">
                             {customer.phone}

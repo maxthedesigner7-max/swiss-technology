@@ -14,7 +14,7 @@ import { attachDevicesToLine } from "@/lib/units";
 import {
   deliveryFeeForStore,
   enabledFulfillmentOptions,
-  enabledPaymentOptions,
+  paymentOptionsFor,
 } from "@/lib/store-config";
 import {
   paymentLabel,
@@ -126,28 +126,36 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   }
 
   const settings = await getStoreSettings();
-  const enabledPayments = enabledPaymentOptions(settings);
 
   // Only what the store offers: with delivery off, every order is a pickup.
   const fulfillmentOptions = enabledFulfillmentOptions(settings);
   const fulfillment = fulfillmentOptions.some((option) => option.value === values.fulfillment)
     ? values.fulfillment
     : fulfillmentOptions[0].value;
-  const selectedPayment = enabledPayments.find((option) => option.value === values.paymentMethod);
-  const paymentMethod = selectedPayment?.value ?? enabledPayments[0]?.value ?? "";
+  // Cash on delivery only with delivery, pay-in-store only with pickup.
+  const payments = paymentOptionsFor(settings, fulfillment);
+  const selectedPayment = payments.find((option) => option.value === values.paymentMethod);
+  const paymentMethod = selectedPayment?.value ?? payments[0]?.value ?? "";
 
   if (!paymentMethod) {
     return {
       ok: false,
-      message: "Checkout is temporarily unavailable because no payment method is enabled. Please contact us.",
+      message:
+        fulfillment === "delivery"
+          ? "No payment method is available for delivery right now. Please choose store pickup or contact us."
+          : "Checkout is temporarily unavailable because no payment method is enabled. Please contact us.",
       values,
     };
   }
 
+  // The mobile number is how we confirm every order; email is optional.
   if (values.name.length < 2) return { ok: false, message: "Please enter your full name.", values };
-  if (!EMAIL_RE.test(values.email)) return { ok: false, message: "Please enter a valid email address.", values };
+  if (!values.phone) return { ok: false, message: "Please enter your mobile number.", values };
   if (values.phone.replace(/\D/g, "").length < 7) {
-    return { ok: false, message: "Please enter a valid phone number.", values };
+    return { ok: false, message: "Please enter a valid mobile number.", values };
+  }
+  if (values.email && !EMAIL_RE.test(values.email)) {
+    return { ok: false, message: "Please enter a valid email address, or leave it blank.", values };
   }
   const tooLong = tooLongMessage([
     ["name", values.name, FIELD_LIMITS.name],

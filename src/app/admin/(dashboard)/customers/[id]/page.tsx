@@ -71,9 +71,11 @@ export default async function AdminCustomerPage({
                 )}
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted">
-                <a href={`mailto:${customer.email}`} className="font-medium transition hover:text-brand">
-                  {customer.email}
-                </a>
+                {customer.email && (
+                  <a href={`mailto:${customer.email}`} className="font-medium transition hover:text-brand">
+                    {customer.email}
+                  </a>
+                )}
                 <a href={`tel:${customer.phone}`} className="inline-flex items-center gap-1.5 transition hover:text-brand">
                   <PhoneIcon className="h-3.5 w-3.5" />
                   {customer.phone}
@@ -211,9 +213,9 @@ export default async function AdminCustomerPage({
                 </div>
                 <div>
                   <label className="label" htmlFor="c-email">
-                    Email
+                    Email <span className="font-normal text-faint">(optional)</span>
                   </label>
-                  <input id="c-email" name="email" type="email" className="field" defaultValue={customer.email} required />
+                  <input id="c-email" name="email" type="email" className="field" defaultValue={customer.email} />
                 </div>
                 <div>
                   <label className="label" htmlFor="c-phone">

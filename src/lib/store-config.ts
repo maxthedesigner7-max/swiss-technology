@@ -82,6 +82,18 @@ export function enabledPaymentOptions(settings: PaymentSettings) {
   });
 }
 
+/**
+ * The enabled payment methods that fit the chosen fulfilment: cash on delivery
+ * needs a courier, paying at the store needs a pickup. Bank transfer fits both.
+ */
+export function paymentOptionsFor(settings: PaymentSettings, fulfillment: string) {
+  return enabledPaymentOptions(settings).filter((option) => {
+    if (option.value === "cash-on-delivery") return fulfillment === "delivery";
+    if (option.value === "pay-in-store") return fulfillment === "pickup";
+    return true;
+  });
+}
+
 export function enabledPaymentValues(settings: PaymentSettings): string[] {
   return enabledPaymentOptions(settings).map((option) => option.value);
 }
