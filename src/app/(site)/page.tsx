@@ -26,7 +26,9 @@ import {
 import { GlowBackdrop, IconTile, stagger } from "@/components/premium";
 import { formatAED } from "@/lib/format";
 import { getAllActiveProducts } from "@/lib/queries";
-import { CATEGORIES, whatsappLink } from "@/lib/site";
+import { getCategories } from "@/lib/categories";
+import { categoryLabelIn } from "@/lib/category-list";
+import { whatsappLink } from "@/lib/site";
 import { homeHighlights } from "@/lib/storefront";
 import { getStoreSettings } from "@/lib/settings";
 import { alternatesFor } from "@/lib/seo";
@@ -76,19 +78,30 @@ const FEATURES = [
   },
 ];
 
+/** Tiles per row on wide screens: one row for up to six categories. */
+function tileColumns(count: number): string {
+  if (count <= 3) return "lg:grid-cols-3";
+  if (count === 4) return "lg:grid-cols-4";
+  if (count === 5) return "lg:grid-cols-5";
+  return "lg:grid-cols-6";
+}
+
 export default async function HomePage() {
-  const [products, settings] = await Promise.all([getAllActiveProducts(), getStoreSettings()]);
+  const [products, settings, categories] = await Promise.all([getAllActiveProducts(), getStoreSettings(), getCategories()]);
   const featured = products.filter((p) => p.featured).slice(0, 3);
   const latest = (featured.length ? featured : products.slice(0, 3)).slice(0, 3);
   const heroProduct = featured[0] ?? products[0];
   const marquee = products.slice(0, 10);
   const highlights = homeHighlights(products);
 
-  const categoryTiles = CATEGORIES.map((c) => {
-    const items = products.filter((p) => p.category === c.key);
-    // Newest listing that actually has a photo, so one image-less product doesn't blank the tile.
-    return { ...c, count: items.length, image: items.find((p) => p.images.length > 0)?.images[0] };
-  });
+  const categoryTiles = categories
+    .filter((c) => c.visible && c.showOnHome)
+    .map((c) => {
+      const items = products.filter((p) => p.category === c.key);
+      // The category's own photo, else the newest listing that has one, so one image-less product doesn't blank the tile.
+      const image = c.image || items.find((p) => p.images.length > 0)?.images[0];
+      return { key: c.key, label: categoryLabelIn(categories, c.key, "en"), count: items.length, image };
+    });
 
   return (
     <>
@@ -215,6 +228,7 @@ export default async function HomePage() {
       </section>
 
       {/* ============ CATEGORIES ============ */}
+      {categoryTiles.length > 0 && (
       <section className="container-page py-14 sm:py-16">
         <SectionHeader
           eyebrow="Browse"
@@ -224,7 +238,7 @@ export default async function HomePage() {
           linkLabel="View all"
         />
 
-        <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className={`mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 ${tileColumns(categoryTiles.length)}`}>
           {categoryTiles.map((c, index) => (
             <Link
               key={c.key}
@@ -257,6 +271,7 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+      )}
 
       <BrandStrip locale="en" brands={highlights.brands} />
 

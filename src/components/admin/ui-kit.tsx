@@ -137,7 +137,7 @@ export function DeltaBadge({ value }: { value: number | null }) {
 /* ------------------------------------------------------------------ */
 
 /** Fixed categorical order (validated palette), assigned by category so colours never shift. */
-export const CATEGORY_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"];
+export const CATEGORY_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#7a5af5", "#00a3b4", "#b25b00", "#c2185b"];
 
 export type ShareSegment = { key: string; label: string; value: number; display: string; color: string };
 

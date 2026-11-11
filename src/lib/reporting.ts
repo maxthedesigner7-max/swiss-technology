@@ -1,4 +1,5 @@
 import { phoneKey } from "@/lib/customers";
+import { categoryLabeler } from "@/lib/categories";
 import { prisma } from "@/lib/db";
 import {
   AGE_BUCKETS,
@@ -12,7 +13,6 @@ import {
   ORDER_REVENUE_STATUSES,
   PAYMENT_OPTIONS,
   RETURN_STATUSES,
-  categoryLabel,
   paymentLabel,
   returnStatusLabel,
   RETURN_STATUS_STYLES,
@@ -287,6 +287,7 @@ function buildTrendBuckets(
 }
 
 export async function getReportSnapshot(window: ReportWindow) {
+  const categoryLabel = await categoryLabeler();
   const rangeWhere = window.start ? { createdAt: { gte: window.start, lt: window.end } } : {};
   const previousWhere =
     window.previousStart && window.previousEnd

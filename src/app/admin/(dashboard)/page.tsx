@@ -30,10 +30,11 @@ import {
 } from "@/components/icons";
 import { updateOrderStatus } from "@/lib/actions/orders";
 import { requireAdmin } from "@/lib/auth";
+import { getCategories } from "@/lib/categories";
 import { prisma } from "@/lib/db";
 import { formatAED, formatDate, formatDateTime, parseJsonArray } from "@/lib/format";
 import { getStats } from "@/lib/queries";
-import { CATEGORIES, ORDER_OPEN_STATUSES, ORDER_REVENUE_STATUSES, paymentStatusLabel } from "@/lib/site";
+import { ORDER_OPEN_STATUSES, ORDER_REVENUE_STATUSES, paymentStatusLabel } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -336,7 +337,8 @@ export default async function AdminDashboardPage({
   /* Sales by category ---------------------------------------------- */
   // Booked item revenue per category (units for staff without Reports access),
   // in the fixed category order so each category keeps its colour.
-  const knownCategories = new Set<string>(CATEGORIES.map((category) => category.key));
+  const categories = await getCategories();
+  const knownCategories = new Set<string>(categories.map((category) => category.key));
   const categoryTotals = new Map<string, number>();
   for (const order of showMoney ? bookedOrders : rangeOrders) {
     for (const item of order.items) {
@@ -346,7 +348,11 @@ export default async function AdminDashboardPage({
     }
   }
   const categorySegments: ShareSegment[] = [
-    ...CATEGORIES.map((category, index) => ({ key: category.key, label: category.label, color: CATEGORY_COLORS[index] })),
+    ...categories.map((category, index) => ({
+      key: category.key,
+      label: category.name,
+      color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
+    })),
     { key: "other", label: "Other or removed", color: "#8a8d94" },
   ].map((segment) => {
     const value = categoryTotals.get(segment.key) ?? 0;

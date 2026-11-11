@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   BagIcon,
+  GridIcon,
   BoxesIcon,
   ClipboardIcon,
   CloseIcon,
@@ -62,6 +63,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: "Catalogue",
     items: [
       { href: "/admin/products", label: "Products", icon: BagIcon, module: "products" },
+      { href: "/admin/categories", label: "Categories", icon: GridIcon, module: "products" },
       { href: "/admin/inventory", label: "Inventory", icon: BoxesIcon, module: "inventory" },
       { href: "/admin/serials", label: "Serials", icon: ClipboardIcon, module: "serials" },
     ],

@@ -9,6 +9,7 @@ import { ageBucketFor, daysOnHand } from "@/lib/ageing";
 import { STOCK_MOVEMENT_LABELS, STOCK_MOVEMENT_STYLES } from "@/lib/inventory";
 import { displaySerial } from "@/lib/unit-meta";
 import { requirePermission } from "@/lib/auth";
+import { getCategories } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Edit product — Admin" };
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("products");
   const { id } = await params;
-  const [product, movements, units] = await Promise.all([
+  const [product, movements, units, categories] = await Promise.all([
     prisma.product.findUnique({ where: { id } }),
     prisma.stockMovement.findMany({ where: { productId: id }, orderBy: { createdAt: "desc" }, take: 12 }),
     prisma.productUnit.findMany({
@@ -25,6 +26,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       orderBy: { createdAt: "asc" },
       include: { orderItem: { select: { order: { select: { id: true, reference: true } } } } },
     }),
+    getCategories(),
   ]);
   if (!product) notFound();
 
@@ -59,6 +61,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       </div>
       <div className="px-4 py-6 sm:px-6 lg:px-8">
         <ProductForm
+          categories={categories}
           product={{
             id: product.id,
             slug: product.slug,

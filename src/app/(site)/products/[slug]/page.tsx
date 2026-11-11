@@ -25,7 +25,8 @@ import { countProductView } from "@/lib/product-views";
 import { formatAED } from "@/lib/format";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { getProductBySlug, getRelatedProducts } from "@/lib/queries";
-import { categoryLabel, CONDITION_STYLES, productWhatsAppMessage, SITE, whatsappLink } from "@/lib/site";
+import { categoryLabeler } from "@/lib/categories";
+import { CONDITION_STYLES, productWhatsAppMessage, SITE, whatsappLink } from "@/lib/site";
 import { getStoreSettings } from "@/lib/settings";
 import { alternatesFor } from "@/lib/seo";
 
@@ -51,9 +52,10 @@ export default async function ProductPage({ params }: PageProps) {
 
   await countProductView(slug);
 
-  const [related, settings] = await Promise.all([
+  const [related, settings, categoryLabel] = await Promise.all([
     getRelatedProducts(product.category, product.id, 4),
     getStoreSettings(),
+    categoryLabeler("en"),
   ]);
   const specs = [
     ["Brand", product.brand],

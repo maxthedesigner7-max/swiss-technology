@@ -55,33 +55,6 @@ export function mapsEmbedUrl(lang: "en" | "ar"): string {
   );
 }
 
-export type CategoryKey =
-  | "iphone"
-  | "android-phones"
-  | "ipad"
-  | "laptops"
-  | "smartwatches"
-  | "accessories";
-
-export const CATEGORIES: {
-  key: CategoryKey;
-  label: string;
-  blurb: string;
-}[] = [
-  { key: "iphone", label: "iPhone", blurb: "Pro, Plus, mini and SE models" },
-  { key: "android-phones", label: "Android Phones", blurb: "Samsung, Google and more" },
-  { key: "ipad", label: "iPad", blurb: "Air, Pro and standard iPads" },
-  { key: "laptops", label: "Laptops", blurb: "MacBooks and Windows laptops" },
-  { key: "smartwatches", label: "Smartwatches", blurb: "Apple Watch and Android wear" },
-  { key: "accessories", label: "Accessories", blurb: "Audio, chargers and add-ons" },
-];
-
-export const CATEGORY_KEYS = CATEGORIES.map((c) => c.key);
-
-export function categoryLabel(key: string): string {
-  return CATEGORIES.find((c) => c.key === key)?.label ?? key;
-}
-
 export const CONDITIONS = ["Like New", "Excellent", "Good", "Fair"] as const;
 
 /** Budget bands for the shop's price filter and the home page (prices are whole AED). */

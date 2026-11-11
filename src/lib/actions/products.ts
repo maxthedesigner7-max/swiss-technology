@@ -8,7 +8,8 @@ import { prisma } from "@/lib/db";
 import { parseJsonArray, slugify } from "@/lib/format";
 import { logStockMovement } from "@/lib/inventory";
 import { receiveUnits, STOCKED_UNIT_STATUSES, syncTrackedStock } from "@/lib/units";
-import { CATEGORY_KEYS, CONDITIONS } from "@/lib/site";
+import { getCategories, isCategoryKey } from "@/lib/categories";
+import { CONDITIONS } from "@/lib/site";
 
 export type ProductFormState = { error: string } | null;
 
@@ -77,7 +78,7 @@ export async function saveProduct(_prev: ProductFormState, formData: FormData): 
   const trackUnits = formData.get("trackUnits") === "on";
 
   if (!name) return { error: "Product name is required." };
-  if (!CATEGORY_KEYS.includes(category as (typeof CATEGORY_KEYS)[number])) {
+  if (!(await isCategoryKey(category))) {
     return { error: "Choose a valid category." };
   }
   if (price === null || price <= 0) return { error: "Enter a price greater than zero." };
@@ -512,7 +513,7 @@ export async function bulkUpdateProducts(formData: FormData): Promise<void> {
     summary = `${changed} product${changed === 1 ? "" : "s"} ${featured ? "featured" : "unfeatured"}`;
   } else if (action === "category") {
     const category = str(formData, "category");
-    if (!CATEGORY_KEYS.includes(category as (typeof CATEGORY_KEYS)[number])) return;
+    if (!(await isCategoryKey(category))) return;
     const result = await prisma.product.updateMany({ where: { id: { in: ids } }, data: { category } });
     changed = result.count;
     summary = `${changed} product${changed === 1 ? "" : "s"} moved to ${category}`;
@@ -686,7 +687,11 @@ function parseCsv(text: string): string[][] {
   return rows;
 }
 
-function validateImportRow(raw: Record<string, unknown>, line: number): { row?: NormalizedImportRow; error?: string } {
+function validateImportRow(
+  raw: Record<string, unknown>,
+  line: number,
+  categoryKeys: Set<string>,
+): { row?: NormalizedImportRow; error?: string } {
   const name = String(rawField(raw, "name") ?? "").trim();
   const brand = String(rawField(raw, "brand") ?? "").trim();
   const category = String(rawField(raw, "category") ?? "").trim();
@@ -696,8 +701,8 @@ function validateImportRow(raw: Record<string, unknown>, line: number): { row?: 
   if (!name) return { error: `Line ${line}: product name is required.` };
   if (!slug) return { error: `Line ${line}: could not build a slug.` };
   if (!brand) return { error: `Line ${line}: brand is required.` };
-  if (!CATEGORY_KEYS.includes(category as (typeof CATEGORY_KEYS)[number])) {
-    return { error: `Line ${line}: category "${category}" is not valid.` };
+  if (!categoryKeys.has(category)) {
+    return { error: `Line ${line}: category "${category}" is not valid. Use one of: ${[...categoryKeys].join(", ")}.` };
   }
   if (!CONDITIONS.includes(condition as (typeof CONDITIONS)[number])) {
     return { error: `Line ${line}: condition must be Like New, Excellent, Good or Fair.` };
@@ -784,6 +789,7 @@ export async function importProducts(
 ): Promise<ProductImportState> {
   const admin = await requirePermission("products");
   const mode = str(formData, "mode");
+  const categoryKeys = new Set((await getCategories()).map((category) => category.key));
 
   if (mode === "commit") {
     let rawRows: unknown;
@@ -805,7 +811,7 @@ export async function importProducts(
       if (!candidate || typeof candidate !== "object") {
         return { error: `Line ${index + 2}: invalid product data.` };
       }
-      const validated = validateImportRow(candidate as Record<string, unknown>, index + 2);
+      const validated = validateImportRow(candidate as Record<string, unknown>, index + 2, categoryKeys);
       if (!validated.row) return { error: validated.error ?? "The import contains invalid data." };
       rows.push(validated.row);
     }
@@ -929,7 +935,7 @@ export async function importProducts(
     for (const [header, index] of headerIndex) {
       raw[header] = values[index] ?? "";
     }
-    const validated = validateImportRow(raw, line + 1);
+    const validated = validateImportRow(raw, line + 1, categoryKeys);
     if (validated.row) rows.push(validated.row);
     else if (validated.error) errors.push(validated.error);
   }

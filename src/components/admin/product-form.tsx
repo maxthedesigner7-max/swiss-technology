@@ -8,7 +8,8 @@ import { FeatureList } from "@/components/admin/feature-list";
 import { ImageIcon, StarIcon } from "@/components/icons";
 import { saveProduct, type ProductFormState } from "@/lib/actions/products";
 import { formatAED, slugify } from "@/lib/format";
-import { CATEGORIES, categoryLabel, CONDITION_STYLES, CONDITIONS } from "@/lib/site";
+import { categoryLabelIn, type CategoryInfo } from "@/lib/category-list";
+import { CONDITION_STYLES, CONDITIONS } from "@/lib/site";
 
 export type ProductFormValues = {
   id?: string;
@@ -66,8 +67,9 @@ const STATUS_OPTIONS = [
   { value: "sold", label: "Sold — kept for history" },
 ];
 
-export function ProductForm({ product }: { product?: ProductFormValues }) {
-  const values = product ?? EMPTY;
+export function ProductForm({ product, categories }: { product?: ProductFormValues; categories: CategoryInfo[] }) {
+  const values = product ?? { ...EMPTY, category: categories.find((entry) => entry.visible)?.key ?? categories[0]?.key ?? "" };
+  const categoryLabel = (key: string) => categoryLabelIn(categories, key);
   const [state, action, pending] = useActionState<ProductFormState, FormData>(saveProduct, null);
 
   const [name, setName] = useState(values.name);
@@ -176,11 +178,15 @@ export function ProductForm({ product }: { product?: ProductFormValues }) {
                   value={category}
                   onChange={(event) => setCategory(event.target.value)}
                 >
-                  {CATEGORIES.map((entry) => (
+                  {categories.map((entry) => (
                     <option key={entry.key} value={entry.key}>
-                      {entry.label}
+                      {entry.name}
+                      {entry.visible ? "" : " (hidden)"}
                     </option>
                   ))}
+                  {category && !categories.some((entry) => entry.key === category) && (
+                    <option value={category}>{categoryLabel(category)} (removed)</option>
+                  )}
                 </select>
               </div>
               <div>

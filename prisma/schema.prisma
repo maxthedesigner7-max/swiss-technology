@@ -392,3 +392,19 @@ model RateLimitBucket {
 
   @@index([resetAt])
 }
+
+// Shop categories, managed in Admin → Categories. Product.category holds `key`.
+model Category {
+  id         String   @id @default(cuid())
+  key        String   @unique // URL slug, e.g. "laptops"; fixed once created
+  name       String
+  nameAr     String?
+  sortOrder  Int      @default(0)
+  visible    Boolean  @default(true) // shown in the shop filters and footer
+  showOnHome Boolean  @default(true) // shown as a tile on the home page
+  image      String? // optional tile photo; otherwise the newest product photo
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([sortOrder])
+}

@@ -1,11 +1,12 @@
 "use client";
 
+import { useCategories, useCategoryLabel } from "@/components/categories-provider";
 import Image from "@/components/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
 import { GlowBackdrop } from "@/components/premium";
-import { CATEGORIES, MAPS_DIRECTIONS_URL, MAPS_PLACE_URL, otherLanguagePath, SITE, whatsappLink } from "@/lib/site";
+import { MAPS_DIRECTIONS_URL, MAPS_PLACE_URL, otherLanguagePath, SITE, whatsappLink } from "@/lib/site";
 import { useCopy } from "@/i18n/provider";
 
 export function SiteFooter() {
@@ -13,6 +14,8 @@ export function SiteFooter() {
   const copy = useCopy();
   const base = copy.base;
   const pathname = usePathname();
+  const categories = useCategories();
+  const categoryLabel = useCategoryLabel();
   // The home page ends with its own call to action, so it skips this one.
   const showCta = pathname !== "/" && pathname !== "/ar";
 
@@ -80,10 +83,10 @@ export function SiteFooter() {
           <div>
             <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-ink rtl:tracking-normal"><span className="h-3 w-0.5 rounded-full bg-brand" aria-hidden="true" />{copy.footer.shop}</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
-              {CATEGORIES.slice(0, 4).map((c) => (
+              {categories.slice(0, 5).map((c) => (
                 <li key={c.key}>
                   <Link href={`${base}/shop?category=${c.key}`} className="transition hover:text-brand">
-                    {copy.categories[c.key as keyof typeof copy.categories] ?? c.label}
+                    {categoryLabel(c.key)}
                   </Link>
                 </li>
               ))}

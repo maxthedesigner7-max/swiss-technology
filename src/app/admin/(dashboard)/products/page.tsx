@@ -25,7 +25,8 @@ import { getActiveSession } from "@/lib/auth";
 import { getUserPreferences } from "@/lib/preferences";
 import { formatAED, parseJsonArray } from "@/lib/format";
 import { ageBucketFor, daysOnHand } from "@/lib/inventory";
-import { CATEGORIES, categoryLabel } from "@/lib/site";
+import { getCategories } from "@/lib/categories";
+import { categoryLabelIn } from "@/lib/category-list";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,8 @@ type SearchParams = { q?: string; status?: string; category?: string; sort?: str
 
 export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { q, status, category, sort, bulk } = await searchParams;
+  const categories = await getCategories();
+  const categoryLabel = (key: string) => categoryLabelIn(categories, key);
   const page = pageFrom((await searchParams).page);
   // `stock=out` (linked from the dashboard) narrows the list to items with nothing left.
   const stock = (await searchParams).stock === "out" ? "out" : undefined;
@@ -168,9 +171,9 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           </div>
           <select name="category" defaultValue={category ?? ""} className="field sm:w-48" aria-label="Filter by category">
             <option value="">All categories</option>
-            {CATEGORIES.map((entry) => (
+            {categories.map((entry) => (
               <option key={entry.key} value={entry.key}>
-                {entry.label}
+                {entry.name}
               </option>
             ))}
           </select>
@@ -252,10 +255,10 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
             <label className="label" htmlFor="bulk-category">
               Category
             </label>
-            <select id="bulk-category" name="category" className="field" defaultValue={CATEGORIES[0]?.key}>
-              {CATEGORIES.map((entry) => (
+            <select id="bulk-category" name="category" className="field" defaultValue={categories[0]?.key}>
+              {categories.map((entry) => (
                 <option key={entry.key} value={entry.key}>
-                  {entry.label}
+                  {entry.name}
                 </option>
               ))}
             </select>

@@ -17,7 +17,8 @@ import {
   sortProducts,
   type ShopSearchParams,
 } from "@/lib/shop-filters";
-import { CATEGORY_KEYS } from "@/lib/site";
+import { getVisibleCategories } from "@/lib/categories";
+import { categoryLabelIn } from "@/lib/category-list";
 
 /** The shop page, shared by the English and Arabic storefronts. */
 export async function ShopView({ locale, params }: { locale: Locale; params: ShopSearchParams }) {
@@ -26,14 +27,14 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
   const t = copy.shop;
   const filters = parseShopParams(params);
 
-  const all = await getAllActiveProducts();
-  const facets = buildFacets(all, filters, CATEGORY_KEYS);
+  const [all, categories] = await Promise.all([getAllActiveProducts(), getVisibleCategories()]);
+  const facets = buildFacets(all, filters, categories.map((category) => category.key));
   const products = sortProducts(filterProducts(all, filters), filters.sort);
 
   const active = activeFilterCount(filters);
   const chips = activeChips(copy, filters);
   const clearHref = shopHref(base, clearedFilters(filters));
-  const categoryLabel = (key: string) => (copy.categories as Record<string, string>)[key] ?? key;
+  const categoryLabel = (key: string) => categoryLabelIn(categories, key, locale);
   const heading = filters.category ? categoryLabel(filters.category) : t.allDevices;
   const [countBefore, countAfter = ""] = (products.length === 1 ? t.countOne : t.countMany).split("{n}");
   const allCount = facets.categories.reduce((sum, c) => sum + c.count, 0);

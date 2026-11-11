@@ -26,21 +26,13 @@ import { formatAED } from "@/lib/format";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { getProductBySlug, getRelatedProducts } from "@/lib/queries";
 import { cityName, CONDITION_STYLES, productWhatsAppMessage, SITE, whatsappLink } from "@/lib/site";
+import { categoryLabeler } from "@/lib/categories";
 import { getStoreSettings } from "@/lib/settings";
 import { alternatesFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 type PageProps = { params: Promise<{ slug: string }> };
-
-const CATEGORY_LABELS: Record<string, string> = {
-  iphone: "آيفون",
-  "android-phones": "هواتف أندرويد",
-  ipad: "آيباد",
-  laptops: "أجهزة لابتوب",
-  smartwatches: "ساعات ذكية",
-  accessories: "إكسسوارات",
-};
 
 const CONDITION_LABELS: Record<string, string> = {
   "Like New": "كالجديد",
@@ -67,11 +59,12 @@ export default async function ArabicProductPage({ params }: PageProps) {
 
   await countProductView(slug);
 
-  const [related, settings] = await Promise.all([
+  const [related, settings, categoryLabel] = await Promise.all([
     getRelatedProducts(product.category, product.id, 4),
     getStoreSettings(),
+    categoryLabeler("ar"),
   ]);
-  const category = CATEGORY_LABELS[product.category] ?? product.category;
+  const category = categoryLabel(product.category);
   const condition = CONDITION_LABELS[product.condition] ?? product.condition;
   // Arabic copy when the catalogue has it, English otherwise.
   const description = product.descriptionAr || product.description;

@@ -438,14 +438,6 @@ export const en = {
     Good: "Light wear that doesn't affect use.",
     Fair: "Visible wear, but fully functional.",
   },
-  categories: {
-    iphone: "iPhone",
-    "android-phones": "Android Phones",
-    ipad: "iPad",
-    laptops: "Laptops",
-    smartwatches: "Smartwatches",
-    accessories: "Accessories",
-  },
   conditions: {
     "Like New": "Like New",
     Excellent: "Excellent",
@@ -882,14 +874,6 @@ export const ar = {
     Excellent: "آثار استخدام طفيفة جدًا.",
     Good: "آثار استخدام خفيفة لا تؤثر على الأداء.",
     Fair: "آثار استخدام واضحة، لكنه يعمل بكامل وظائفه.",
-  },
-  categories: {
-    iphone: "آيفون",
-    "android-phones": "هواتف أندرويد",
-    ipad: "آيباد",
-    laptops: "أجهزة لابتوب",
-    smartwatches: "ساعات ذكية",
-    accessories: "إكسسوارات",
   },
   conditions: {
     "Like New": "كالجديد",

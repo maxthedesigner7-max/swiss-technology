@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { ProductForm } from "@/components/admin/product-form";
 import { requirePermission } from "@/lib/auth";
+import { getCategories } from "@/lib/categories";
 
 export default async function NewProductPage() {
   await requirePermission("products");
+  const categories = await getCategories();
   return (
     <>
       <div className="border-b border-line bg-white">
@@ -16,7 +18,7 @@ export default async function NewProductPage() {
         </div>
       </div>
       <div className="px-4 py-6 sm:px-6 lg:px-8">
-        <ProductForm />
+        <ProductForm categories={categories} />
       </div>
     </>
   );

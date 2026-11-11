@@ -4,7 +4,8 @@ import Image from "@/components/image";
 import Link from "next/link";
 import { formatAED } from "@/lib/format";
 import type { ProductView } from "@/lib/queries";
-import { categoryLabel, CONDITION_STYLES } from "@/lib/site";
+import { useCategoryLabel } from "@/components/categories-provider";
+import { CONDITION_STYLES } from "@/lib/site";
 import { WishlistButton } from "@/components/wishlist-button";
 import { AddToCartButton } from "@/components/add-to-cart";
 import { useCopy } from "@/i18n/provider";
@@ -21,6 +22,7 @@ export function ProductCard({
   index?: number;
 }) {
   const copy = useCopy();
+  const categoryLabel = useCategoryLabel();
   const base = copy.base;
   const color = copy.locale === "ar" ? (product.colorAr || product.color) : product.color;
   const image = product.images[0];
@@ -74,7 +76,7 @@ export function ProductCard({
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-faint">
-          {product.brand} · {copy.categories[product.category as keyof typeof copy.categories] ?? categoryLabel(product.category)}
+          {product.brand} · {categoryLabel(product.category)}
         </p>
         <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-ink">
           <Link href={`${base}/products/${product.slug}`} className="transition hover:text-brand">

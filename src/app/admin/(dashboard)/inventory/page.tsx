@@ -23,7 +23,8 @@ import {
   STOCK_MOVEMENT_STYLES,
   STOCK_MOVEMENT_TYPES,
 } from "@/lib/inventory";
-import { CATEGORIES, categoryLabel } from "@/lib/site";
+import { getCategories } from "@/lib/categories";
+import { categoryLabelIn } from "@/lib/category-list";
 import { displaySerial } from "@/lib/unit-meta";
 import { requirePermission } from "@/lib/auth";
 
@@ -73,6 +74,8 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 export default async function AdminInventoryPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requirePermission("inventory");
+  const categories = await getCategories();
+  const categoryLabel = (key: string) => categoryLabelIn(categories, key);
   const { q, category, age, sort, all, movement, ok, error, product: productParam } = await searchParams;
 
   const includeSoldOut = all === "1";
@@ -83,7 +86,7 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
 
   const where: Prisma.ProductWhereInput = {};
   if (!includeSoldOut) where.stock = { gt: 0 };
-  if (category && CATEGORIES.some((entry) => entry.key === category)) where.category = category;
+  if (category && categories.some((entry) => entry.key === category)) where.category = category;
   if (q) {
     where.OR = [{ name: containsText(q) }, { brand: containsText(q) }, { slug: containsText(q) }];
   }
@@ -486,9 +489,9 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
           </div>
           <select name="category" defaultValue={category ?? ""} className="field sm:w-44" aria-label="Filter by category">
             <option value="">All categories</option>
-            {CATEGORIES.map((entry) => (
+            {categories.map((entry) => (
               <option key={entry.key} value={entry.key}>
-                {entry.label}
+                {entry.name}
               </option>
             ))}
           </select>
