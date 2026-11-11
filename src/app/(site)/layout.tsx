@@ -1,6 +1,7 @@
 import { CategoriesProvider } from "@/components/categories-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { VisitTracker } from "@/components/visit-tracker";
 import { getVisibleCategories } from "@/lib/categories";
 import { getInStockUnits } from "@/lib/queries";
 
@@ -17,6 +18,7 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
         <SiteHeader inStock={inStock} />
         <main className="flex-1">{children}</main>
         <SiteFooter />
+        <VisitTracker />
       </div>
     </CategoriesProvider>
   );

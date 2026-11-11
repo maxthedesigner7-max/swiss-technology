@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CategoriesProvider } from "@/components/categories-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { VisitTracker } from "@/components/visit-tracker";
 import { CopyProvider } from "@/i18n/provider";
 import { getVisibleCategories } from "@/lib/categories";
 import { getInStockUnits } from "@/lib/queries";
@@ -28,6 +29,7 @@ export default async function ArabicLayout({ children }: { children: React.React
         <SiteHeader inStock={inStock} />
         <main className="flex-1">{children}</main>
         <SiteFooter />
+        <VisitTracker />
       </div>
       </CategoriesProvider>
     </CopyProvider>

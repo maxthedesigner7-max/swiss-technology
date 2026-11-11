@@ -408,3 +408,20 @@ model Category {
 
   @@index([sortOrder])
 }
+
+// Storefront page views for Admin → Visitors. No cookies: `visitor` is an
+// anonymous id that changes every day (hash of IP + browser + date).
+model PageView {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  visitor   String
+  path      String
+  product   String? // product slug on /products/<slug>
+  landing   Boolean  @default(false) // first page of a visit
+  source    String? // where a landing view came from (referrer site or utm_source)
+  device    String  @default("desktop") // mobile | tablet | desktop
+  locale    String  @default("en") // en | ar
+
+  @@index([createdAt])
+  @@index([visitor, createdAt])
+}
