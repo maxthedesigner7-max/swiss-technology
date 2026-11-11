@@ -83,10 +83,8 @@ export default async function ArabicHomePage() {
     <>
       {/* ============ HERO ============ */}
       <section className="hero-glow relative overflow-hidden text-white">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(241,14,14,0.25),transparent_55%)]" />
-        <GlowBackdrop dark />
+        <HomeHero locale="ar" products={products} />
         <div className="container-page relative">
-          <HomeHero locale="ar" products={products} highlights={highlights} settings={settings} categories={categories} />
 
           {marquee.length > 0 && (
             <div className="relative border-t border-white/10 py-3" dir="ltr">

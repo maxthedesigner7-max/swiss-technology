@@ -104,10 +104,8 @@ export default async function HomePage() {
     <>
       {/* ============ HERO ============ */}
       <section className="hero-glow relative overflow-hidden text-white">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(241,14,14,0.25),transparent_55%)]" />
-        <GlowBackdrop dark />
+        <HomeHero locale="en" products={products} />
         <div className="container-page relative">
-          <HomeHero locale="en" products={products} highlights={highlights} settings={settings} categories={categories} />
 
           {/* marquee */}
           {marquee.length > 0 && (
