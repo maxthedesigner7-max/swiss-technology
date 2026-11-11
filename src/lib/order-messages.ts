@@ -38,6 +38,8 @@ export type OrderMessageData = {
   emirate: string | null;
   status: string;
   paymentStatus: string;
+  /** The customer's private order page (receipt + status) in each language. */
+  receiptUrls?: Record<OrderMessageLocale, string>;
 };
 
 const AR_ORDER_STATUS: Record<string, string> = {
@@ -130,6 +132,12 @@ function statusPhrase(data: OrderMessageData, locale: OrderMessageLocale): strin
     : `Status: ${orderLabel} · Payment: ${paymentLabel}`;
 }
 
+function receiptLines(data: OrderMessageData, locale: OrderMessageLocale): string[] {
+  const url = data.receiptUrls?.[locale];
+  if (!url) return [];
+  return ["", locale === "ar" ? `تتبع طلبك ونزّل الإيصال: ${url}` : `Track your order and download your receipt: ${url}`];
+}
+
 export function buildOrderMessage(
   kind: OrderMessageKind,
   locale: OrderMessageLocale,
@@ -151,6 +159,7 @@ export function buildOrderMessage(
             `الإجمالي: ${total} درهم`,
             "",
             `سنؤكد معك تفاصيل ${deliveryPhrase(data.fulfillment, "ar")} قريبًا. لأي سؤال راسلنا على واتساب: ${SITE.phone}`,
+            ...receiptLines(data, "ar"),
           ].join("\n"),
         };
       case "ready":
@@ -179,6 +188,7 @@ export function buildOrderMessage(
             `مرحبًا ${name}، تحديث على طلبك ${data.reference}:`,
             statusPhrase(data, "ar"),
             `الإجمالي: ${total} درهم`,
+            ...receiptLines(data, "ar"),
             "",
             "شكرًا لصبرك 🙏",
           ].join("\n"),
@@ -197,6 +207,7 @@ export function buildOrderMessage(
           `Total: AED ${total}`,
           "",
           `We'll confirm the ${deliveryPhrase(data.fulfillment, "en")} details shortly. Any questions, WhatsApp us: ${SITE.phone}`,
+          ...receiptLines(data, "en"),
         ].join("\n"),
       };
     case "ready":
@@ -225,6 +236,7 @@ export function buildOrderMessage(
           `Hi ${name}, an update on your order ${data.reference}:`,
           statusPhrase(data, "en"),
           `Total: AED ${total}`,
+          ...receiptLines(data, "en"),
           "",
           "Thanks for your patience 🙏",
         ].join("\n"),

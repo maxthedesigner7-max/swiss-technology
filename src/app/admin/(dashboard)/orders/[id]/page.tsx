@@ -33,6 +33,7 @@ import {
   updateReturnStatus,
 } from "@/lib/actions/orders";
 import { prisma } from "@/lib/db";
+import { absoluteUrl, receiptPath } from "@/lib/receipt";
 import { formatAED, formatDateTime } from "@/lib/format";
 import { getStoreSettings } from "@/lib/settings";
 import { vatBreakdownAtRate, vatRatePercent } from "@/lib/store-config";
@@ -167,6 +168,16 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               <ReceiptIcon className="h-4 w-4" />
               Invoice
             </Link>
+            <a
+              href={receiptPath(order.reference)}
+              target="_blank"
+              rel="noopener"
+              className="btn btn-outline text-xs"
+              title="The customer's own order page: receipt and live status. Share this link with the customer."
+            >
+              <ReceiptIcon className="h-4 w-4" />
+              Customer view
+            </a>
             <Link
               href={`/admin/orders/${order.id}/packing-slip`}
               target="_blank"
@@ -476,6 +487,10 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               emirate: order.emirate,
               status: order.status,
               paymentStatus: order.paymentStatus,
+              receiptUrls: {
+                en: absoluteUrl(receiptPath(order.reference, "en")),
+                ar: absoluteUrl(receiptPath(order.reference, "ar")),
+              },
             }}
           />
 

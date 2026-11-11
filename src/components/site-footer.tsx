@@ -17,7 +17,7 @@ export function SiteFooter() {
   const showCta = pathname !== "/" && pathname !== "/ar";
 
   return (
-    <footer className="mt-20">
+    <footer className="mt-20 print:hidden">
       {/* Call to action: talk to us, or come and see the store. */}
       {showCta && (
       <div className="container-page relative z-10 -mb-16">
@@ -106,6 +106,11 @@ export function SiteFooter() {
               <li>
                 <Link href={`${base}/contact`} className="transition hover:text-brand">
                   {copy.footer.contact}
+                </Link>
+              </li>
+              <li>
+                <Link href={`${base}/track`} className="transition hover:text-brand">
+                  {copy.nav.track}
                 </Link>
               </li>
               <li>

@@ -9,7 +9,7 @@ import { prisma } from "@/lib/db";
 const COOKIE_NAME = "swt_session";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
-function secret(): string {
+export function signingSecret(): string {
   const value = process.env.SESSION_SECRET?.trim();
 
   if (!value) {
@@ -52,7 +52,7 @@ export function verifyPassword(password: string, stored: string): boolean {
 const DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
 
 function sign(payload: string): string {
-  return createHmac("sha256", secret()).update(payload).digest("base64url");
+  return createHmac("sha256", signingSecret()).update(payload).digest("base64url");
 }
 
 import { asAdminRole, parseGrants, permissionsFor, type AdminModule, type AdminRole } from "@/lib/roles";

@@ -41,7 +41,7 @@ export function SiteHeader({ inStock }: { inStock: number }) {
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white/95 shadow-[0_10px_30px_-24px_rgba(17,18,20,0.35)] backdrop-blur-md supports-[backdrop-filter]:bg-white/80">
+    <header className="sticky top-0 z-50 print:hidden border-b border-line bg-white/95 shadow-[0_10px_30px_-24px_rgba(17,18,20,0.35)] backdrop-blur-md supports-[backdrop-filter]:bg-white/80">
       <div className="h-0.5 bg-gradient-to-r from-brand via-orange-500 to-brand" aria-hidden="true" />
       <div className="container-page">
         <div className="flex h-[72px] items-center justify-between gap-3">

@@ -9,6 +9,7 @@ import {
   CheckIcon,
   CreditCardIcon,
   MapPinIcon,
+  ReceiptIcon,
   ShieldCheckIcon,
   StoreIcon,
   TruckIcon,
@@ -218,10 +219,26 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
             )}
           </div>
 
+          <div className="card mt-4 flex flex-col gap-3 border-brand/30 bg-brand/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-sm">
+              {success.emailed && success.email && (
+                <p className="font-medium text-ink">{copy.checkout.emailSent.replace("{email}", success.email)}</p>
+              )}
+              <p className="mt-0.5 text-xs leading-relaxed text-muted">{copy.checkout.keepLink}</p>
+            </div>
+            <Link href={success.receiptPath} className="btn btn-primary shrink-0">
+              <ReceiptIcon className="h-4 w-4" />
+              {copy.checkout.viewReceipt}
+            </Link>
+          </div>
+
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
             <a
               href={whatsappLink(
-                `Hi ${settings.storeName}, I just placed order ${success.reference}. Can you confirm it?`,
+                copy.checkout.whatsappMessage
+                  .replace("{store}", settings.storeName)
+                  .replace("{reference}", success.reference)
+                  .replace("{url}", success.receiptUrl),
               )}
               target="_blank"
               rel="noopener noreferrer"

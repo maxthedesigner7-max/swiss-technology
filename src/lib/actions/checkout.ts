@@ -1,11 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { logActivity } from "@/lib/activity";
 import { linkCustomer } from "@/lib/customers";
 import { prisma } from "@/lib/db";
 import { evaluateDiscount, normalizeDiscountCode } from "@/lib/discounts";
 import { logStockMovement } from "@/lib/inventory";
+import { mailConfigured, sendMail } from "@/lib/mailer";
+import { receiptEmail } from "@/lib/order-email";
+import { absoluteUrl, receiptPath } from "@/lib/receipt";
 import { FIELD_LIMITS, tooLongMessage } from "@/lib/form-limits";
 import { withFreshReference } from "@/lib/order-reference";
 import { getStoreSettings } from "@/lib/settings";
@@ -44,6 +48,11 @@ export type PlacedOrder = {
   discountAmount: number;
   total: number;
   items: PlacedOrderItem[];
+  /** The customer's private order page (receipt + status), relative and absolute. */
+  receiptPath: string;
+  receiptUrl: string;
+  /** True when a receipt email is on its way to `email`. */
+  emailed: boolean;
 };
 
 export type CheckoutValues = {
@@ -116,7 +125,8 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     discountCode: normalizeDiscountCode(str(formData, "discountCode")),
   };
 
-  const t = storefrontMessages(messageLocale(formData.get("locale")));
+  const locale = messageLocale(formData.get("locale"));
+  const t = storefrontMessages(locale);
 
   const ip = await requestIp();
   const limit = await rateLimit(`checkout:${ip}`, 10, 10 * 60 * 1000);
@@ -369,27 +379,37 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   revalidatePath("/admin/discounts");
   for (const line of lines) revalidatePath(`/products/${line.slug}`);
 
-  return {
-    ok: true,
-    order: {
-      reference: created.reference,
-      customer: created.customer,
-      email: created.email,
-      phone: created.phone,
-      emirate: created.emirate,
-      address: created.address,
-      notes: created.notes,
-      fulfillment,
-      paymentMethod,
-      subtotal,
-      deliveryFee,
-      discountCode: appliedDiscount.current?.code ?? null,
-      discountAmount,
-      total,
-      items: lines.map((line) => {
-        const product = bySlug.get(line.slug)!;
-        return { name: product.name, qty: line.qty, price: product.price };
-      }),
-    },
+  const placed: Omit<PlacedOrder, "receiptPath" | "receiptUrl" | "emailed"> = {
+    reference: created.reference,
+    customer: created.customer,
+    email: created.email,
+    phone: created.phone,
+    emirate: created.emirate,
+    address: created.address,
+    notes: created.notes,
+    fulfillment,
+    paymentMethod,
+    subtotal,
+    deliveryFee,
+    discountCode: appliedDiscount.current?.code ?? null,
+    discountAmount,
+    total,
+    items: lines.map((line) => {
+      const product = bySlug.get(line.slug)!;
+      return { name: product.name, qty: line.qty, price: product.price };
+    }),
   };
+  const path = receiptPath(created.reference, locale);
+  const receiptUrl = absoluteUrl(path);
+
+  // Email the receipt after the response, so a slow mail server never holds up checkout.
+  const emailed = Boolean(placed.email) && mailConfigured();
+  if (emailed) {
+    after(async () => {
+      const mail = receiptEmail(placed, receiptUrl, settings, locale);
+      await sendMail({ to: placed.email, ...mail });
+    });
+  }
+
+  return { ok: true, order: { ...placed, receiptPath: path, receiptUrl, emailed } };
 }
