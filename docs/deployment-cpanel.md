@@ -40,6 +40,14 @@ cloudlinux-selector restart --json --interpreter nodejs --app-root swisstech/app
 If the schema changed, apply the difference before restarting. Generate it on
 your machine with `npx prisma migrate diff --from-url <old> --to-schema-datamodel
 prisma/schema.prisma --script`, review it, and run it with `psql`.
+Reviewed scripts are kept in `deploy/cpanel/migrations/` (newest:
+`2026-11-11-categories-visitors.sql`, two new tables). The app tolerates a
+missing Category table (it falls back to the default categories), but run the
+script before or right after the swap so Admin → Categories and Visitors work.
+
+Email is optional: set the `SMTP_*` variables from `.env.production.example`
+in `~/swisstech/app/.env` and restart. Without them, receipts are still
+available by link and on the Track order page.
 
 `NEXT_PUBLIC_SITE_URL` is compiled into the build, so pass the address the
 bundle will serve (`https://swisstechnology.ae`).
