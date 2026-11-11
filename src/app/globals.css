@@ -335,6 +335,18 @@
     animation-delay: var(--delay, 1.5s);
   }
 
+  /* Hero slider: the active dot fills while the slide is showing. */
+  .hero-progress {
+    animation: grow-x var(--hero-interval, 6s) linear both;
+    transform-origin: left;
+  }
+  [dir="rtl"] .hero-progress {
+    transform-origin: right;
+  }
+  .hero-paused .hero-progress {
+    animation-play-state: paused;
+  }
+
   /* Meter bars fill from the reading start (left, or right in Arabic). */
   .animate-grow {
     animation: grow-x 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;

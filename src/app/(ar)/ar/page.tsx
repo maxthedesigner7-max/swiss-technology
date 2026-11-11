@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import Image from "@/components/image";
 import Link from "next/link";
 import {
-  ArrowRightIcon,
   CheckIcon,
-  MapPinIcon,
   MessageIcon,
   ShieldCheckIcon,
   StarIcon,
@@ -18,8 +16,6 @@ import {
   BudgetSection,
   DealsSection,
   GradesSection,
-  HeroMobileProduct,
-  HeroStats,
   SectionHeader,
   StepsSection,
   VisitSection,
@@ -29,6 +25,7 @@ import { formatAED } from "@/lib/format";
 import { getAllActiveProducts } from "@/lib/queries";
 import { getCategories } from "@/lib/categories";
 import { categoryLabelIn } from "@/lib/category-list";
+import { HomeHero } from "@/components/home-hero";
 import { whatsappLink } from "@/lib/site";
 import { homeHighlights } from "@/lib/storefront";
 import { getStoreSettings } from "@/lib/settings";
@@ -70,7 +67,6 @@ export default async function ArabicHomePage() {
   const [products, settings, categories] = await Promise.all([getAllActiveProducts(), getStoreSettings(), getCategories()]);
   const featured = products.filter((p) => p.featured).slice(0, 3);
   const latest = (featured.length ? featured : products.slice(0, 3)).slice(0, 3);
-  const heroProduct = featured[0] ?? products[0];
   const marquee = products.slice(0, 10);
   const highlights = homeHighlights(products);
 
@@ -90,85 +86,7 @@ export default async function ArabicHomePage() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(241,14,14,0.25),transparent_55%)]" />
         <GlowBackdrop dark />
         <div className="container-page relative">
-          <div className="grid grid-cols-1 gap-12 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-20">
-            <div>
-              <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium tracking-wide text-white/75">
-                <MapPinIcon className="h-3.5 w-3.5" />
-                الشارقة · الإمارات
-              </p>
-
-              <h1 className="animate-rise mt-5 max-w-2xl text-4xl font-bold leading-[1.06] tracking-tight [--delay:80ms] sm:text-5xl lg:text-[3.9rem]">
-                تقنية مستعملة بجودة عالية،{" "}
-                <span className="bg-gradient-to-l from-[#ff5a4e] to-orange-400 bg-clip-text text-transparent">
-                  بتقييم صادق.
-                </span>
-              </h1>
-
-              <p className="animate-rise mt-6 max-w-xl text-base leading-relaxed text-white/70 [--delay:160ms] sm:text-lg">
-                آيفون، آيباد، أجهزة لابتوب والمزيد — مفحوصة ومُقيّمة وبأسعار عادلة. تصفح الكتالوج
-                وراسلنا مباشرة عبر واتساب للشراء.
-              </p>
-
-              <div className="animate-rise mt-8 flex flex-wrap items-center gap-3 [--delay:240ms]">
-                <Link href="/ar/shop" className="group btn bg-white text-ink hover:bg-white/90">
-                  تصفح جميع الأجهزة
-                  <ArrowRightIcon className="h-4 w-4 -scale-x-100 transition-transform group-hover:-translate-x-0.5" />
-                </Link>
-                <a
-                  href={whatsappLink("مرحبًا، أحتاج مساعدة في اختيار جهاز.")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-whatsapp"
-                >
-                  <WhatsAppIcon className="h-[18px] w-[18px]" />
-                  تواصل عبر واتساب
-                </a>
-              </div>
-
-              <HeroStats
-                locale="ar"
-                inStock={highlights.inStock}
-                brands={highlights.brands.length}
-                fromPrice={highlights.fromPrice}
-              />
-              {heroProduct && <HeroMobileProduct locale="ar" product={heroProduct} />}
-            </div>
-
-            {heroProduct && (
-              <div className="animate-rise relative hidden [--delay:200ms] lg:block">
-                <div className="absolute -inset-6 rounded-[2rem] bg-white/5 blur-2xl" />
-                <Link
-                  href={`/ar/products/${heroProduct.slug}`}
-                  className="animate-float relative block overflow-hidden rounded-3xl border border-white/15 bg-white/[0.06] p-3 shadow-2xl backdrop-blur-sm"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-black/30">
-                    {heroProduct.images[0] && (
-                      <Image
-                        src={heroProduct.images[0]}
-                        alt={heroProduct.name}
-                        fill
-                        priority
-                        sizes="(max-width: 1024px) 0px, 480px"
-                        className="object-cover"
-                      />
-                    )}
-                    <span className="badge absolute start-3 top-3 bg-white text-ink">
-                      {ar.conditions[heroProduct.condition as keyof typeof ar.conditions] ?? heroProduct.condition}
-                    </span>
-                  </div>
-                  <div className="flex items-end justify-between gap-4 px-3 py-4">
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">
-                        جهاز مميّز
-                      </p>
-                      <p className="mt-1 text-base font-semibold text-white">{heroProduct.name}</p>
-                    </div>
-                    <p className="shrink-0 text-lg font-bold text-white">{formatAED(heroProduct.price)}</p>
-                  </div>
-                </Link>
-              </div>
-            )}
-          </div>
+          <HomeHero locale="ar" products={products} highlights={highlights} />
 
           {marquee.length > 0 && (
             <div className="relative border-t border-white/10 py-3" dir="ltr">

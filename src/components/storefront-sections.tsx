@@ -1,4 +1,3 @@
-import Image from "@/components/image";
 import Link from "next/link";
 import {
   BatteryIcon,
@@ -132,30 +131,6 @@ export function HeroStats({
         </div>
       ))}
     </dl>
-  );
-}
-
-/** Phones don't show the large featured card, so they get this compact version instead. */
-export function HeroMobileProduct({ locale, product }: { locale: Locale; product: ProductView }) {
-  const copy = copyFor(locale);
-  return (
-    <Link
-      href={`${copy.base}/products/${product.slug}`}
-      className="animate-rise mt-8 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] p-2.5 transition [--delay:400ms] active:scale-[0.99] lg:hidden"
-    >
-      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-black/30">
-        {product.images[0] && (
-          <Image src={product.images[0]} alt={product.name} fill sizes="64px" className="object-cover" />
-        )}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">{copy.home.featuredDevice}</p>
-        <p className="mt-0.5 truncate text-sm font-semibold text-white" dir="auto">
-          {product.name}
-        </p>
-      </div>
-      <p className="shrink-0 text-sm font-bold text-white">{formatAED(product.price)}</p>
-    </Link>
   );
 }
 
