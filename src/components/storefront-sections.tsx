@@ -93,48 +93,6 @@ export function SectionHeader({
 }
 
 /* ------------------------------------------------------------------ */
-/* Hero                                                                */
-/* ------------------------------------------------------------------ */
-
-/** Three live figures under the hero copy: units in stock, brands, lowest price. */
-export function HeroStats({
-  locale,
-  inStock,
-  brands,
-  fromPrice,
-}: {
-  locale: Locale;
-  inStock: number;
-  brands: number;
-  fromPrice: number | null;
-}) {
-  const copy = copyFor(locale).home;
-  const stats = [
-    { label: copy.statsInStock, value: inStock.toLocaleString("en-AE") },
-    { label: copy.statsBrands, value: brands.toLocaleString("en-AE") },
-    ...(fromPrice !== null ? [{ label: copy.statsFrom, value: fromPrice.toLocaleString("en-AE"), unit: "AED" }] : []),
-  ];
-
-  return (
-    <dl className="animate-rise mt-10 grid grid-cols-3 gap-2 [--delay:320ms] sm:gap-3">
-      {stats.map((stat) => (
-        // flex-col-reverse: the figure reads first while dt/dd keep their semantic order.
-        <div
-          key={stat.label}
-          className="flex flex-col-reverse rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 sm:px-4"
-        >
-          <dt className="mt-0.5 text-[11px] leading-tight text-white/55 sm:text-xs">{stat.label}</dt>
-          <dd className="whitespace-nowrap text-lg font-bold text-white sm:text-2xl" dir="ltr">
-            {"unit" in stat && <span className="me-1 text-[0.6em] font-semibold text-white/60">{stat.unit}</span>}
-            {stat.value}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Home sections                                                       */
 /* ------------------------------------------------------------------ */
 
