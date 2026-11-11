@@ -18,6 +18,7 @@ export function InquiryForm({
   return (
     <form action={action} className="card p-5 sm:p-6">
       {productId && <input type="hidden" name="productId" value={productId} />}
+      <input type="hidden" name="locale" value={copy.locale} />
 
       <h2 className="text-base font-semibold text-ink">{copy.forms.inquiryTitle}</h2>
       <p className="mt-1 text-sm text-muted">{copy.forms.inquiryHint}</p>
@@ -91,7 +92,7 @@ export function InquiryForm({
           </div>
 
           {state && !state.ok && (
-            <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.message}</p>
+            <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{state.message}</p>
           )}
 
           <button type="submit" className="btn btn-primary mt-4 w-full" disabled={pending}>

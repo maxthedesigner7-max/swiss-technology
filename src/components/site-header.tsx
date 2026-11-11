@@ -14,7 +14,7 @@ import {
   StarIcon,
   WhatsAppIcon,
 } from "@/components/icons";
-import { SITE, whatsappLink } from "@/lib/site";
+import { otherLanguagePath, SITE, whatsappLink } from "@/lib/site";
 import { useCart } from "@/lib/use-cart";
 import { useWishlist } from "@/lib/use-wishlist";
 import { useCopy } from "@/i18n/provider";
@@ -81,8 +81,8 @@ export function SiteHeader({ inStock }: { inStock: number }) {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
-              href={copy.locale === "ar" ? "/" : "/ar"}
-              className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-brand hover:text-brand"
+              href={otherLanguagePath(pathname, copy.locale)}
+              className="grid min-h-10 place-items-center rounded-lg border border-line px-3 text-xs font-semibold text-ink-soft transition hover:border-brand hover:text-brand"
               hrefLang={copy.locale === "ar" ? "en" : "ar"}
             >
               {copy.otherLanguageName}
@@ -152,14 +152,18 @@ export function SiteHeader({ inStock }: { inStock: number }) {
             <StarIcon className="h-3.5 w-3.5 text-brand" />
             <span className="font-semibold text-ink">4.9</span> {copy.header.averageRating}
           </span>
-          <span className="h-3 w-px shrink-0 bg-line" />
-          <span className="flex shrink-0 items-center gap-1.5">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            <span className="font-semibold text-ink">{inStock}</span> {copy.header.devicesInStock}
-          </span>
+          {inStock > 0 && (
+            <>
+              <span className="h-3 w-px shrink-0 bg-line" />
+              <span className="flex shrink-0 items-center gap-1.5">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                <span className="font-semibold text-ink">{inStock}</span> {copy.header.devicesInStock}
+              </span>
+            </>
+          )}
           <span className="h-3 w-px shrink-0 bg-line" />
           <span className="flex shrink-0 items-center gap-1.5">
             <ShieldCheckIcon className="h-3.5 w-3.5 text-brand" />

@@ -80,7 +80,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
                 key={category.key ?? "all"}
                 href={shopHref(base, { ...filters, category: category.key })}
                 scroll={false} prefetch={false}
-                className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2.5 text-xs sm:px-3.5 sm:py-1.5 font-semibold transition ${
                   on
                     ? "border-ink bg-ink text-white shadow-md shadow-ink/20"
                     : "border-line bg-white text-ink-soft hover:-translate-y-0.5 hover:border-brand/30 hover:text-brand"
@@ -137,7 +137,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
                   key={chip.key}
                   href={chip.href}
                   scroll={false} prefetch={false}
-                  className="group inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/5 px-3 py-1 text-xs font-semibold text-brand transition hover:border-brand hover:bg-brand hover:text-white"
+                  className="group inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/5 px-3 py-2 text-xs sm:py-1 font-semibold text-brand transition hover:border-brand hover:bg-brand hover:text-white"
                 >
                   <span dir="auto">{chip.label}</span>
                   <CloseIcon className="h-3 w-3 opacity-70 group-hover:opacity-100" />

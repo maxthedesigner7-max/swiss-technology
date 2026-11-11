@@ -41,6 +41,8 @@ async function nextReference(tx: Prisma.TransactionClient): Promise<string> {
   return `${prefix}${String(Number.isFinite(next) ? next : 1).padStart(3, "0")}`;
 }
 
+class AlreadyReceivedError extends Error {}
+
 function revalidatePurchasing(id?: string, supplierId?: string | null) {
   revalidatePath("/admin/purchase-orders");
   revalidatePath("/admin/suppliers");
@@ -311,44 +313,53 @@ export async function receivePurchaseOrder(formData: FormData): Promise<void> {
   );
   let unitsReceived = 0;
 
-  await prisma.$transaction(async (tx) => {
-    for (const { item, qty } of receipts) {
-      const product = balances.get(item.productId as string);
-      if (!product) throw new Error("Product missing during receipt");
+  try {
+    await prisma.$transaction(async (tx) => {
+      for (const { item, qty } of receipts) {
+        const product = balances.get(item.productId as string);
+        if (!product) throw new Error("Product missing during receipt");
 
-      const applied = await applyIntake(tx, {
-        product,
-        qty,
-        unitCost: item.unitCost,
-        reference: po.reference,
-        note: `Received against ${po.reference} · ${po.supplierName}`,
-        actor,
-        // Tracked devices are created here; the IMEI is typed in afterwards.
-        serials: product.trackUnits ? [] : undefined,
+        // Claim the line first: a second click (or a colleague) receiving the
+        // same units finds the count already moved and stops here.
+        const claimed = await tx.purchaseOrderItem.updateMany({
+          where: { id: item.id, qtyReceived: item.qtyReceived },
+          data: { qtyReceived: { increment: qty } },
+        });
+        if (claimed.count === 0) throw new AlreadyReceivedError();
+
+        const applied = await applyIntake(tx, {
+          product,
+          qty,
+          unitCost: item.unitCost,
+          reference: po.reference,
+          note: `Received against ${po.reference} · ${po.supplierName}`,
+          actor,
+          // Tracked devices are created here; the IMEI is typed in afterwards.
+          serials: product.trackUnits ? [] : undefined,
+        });
+
+        balances.set(product.id, {
+          ...product,
+          stock: applied.newStock,
+          costPrice: applied.blendedCost,
+          status: product.status === "sold" ? "active" : product.status,
+        });
+        unitsReceived += qty;
+      }
+
+      await tx.purchaseOrder.update({
+        where: { id },
+        data: {
+          status: allReceived ? "received" : "partially-received",
+          ...(allReceived ? { receivedAt: new Date() } : {}),
+        },
       });
-
-      balances.set(product.id, {
-        ...product,
-        stock: applied.newStock,
-        costPrice: applied.blendedCost,
-        status: product.status === "sold" ? "active" : product.status,
-      });
-      unitsReceived += qty;
-
-      await tx.purchaseOrderItem.update({
-        where: { id: item.id },
-        data: { qtyReceived: { increment: qty } },
-      });
-    }
-
-    await tx.purchaseOrder.update({
-      where: { id },
-      data: {
-        status: allReceived ? "received" : "partially-received",
-        ...(allReceived ? { receivedAt: new Date() } : {}),
-      },
     });
-  });
+  } catch (error) {
+    // Someone else booked these units in a moment ago; show the order as it is now.
+    if (error instanceof AlreadyReceivedError) redirect(`/admin/purchase-orders/${id}?error=status`);
+    throw error;
+  }
 
   await logActivity({
     actor,

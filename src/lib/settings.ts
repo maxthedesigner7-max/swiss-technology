@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { DEFAULT_STORE_SETTINGS, type StoreSettings } from "@/lib/store-config";
 
@@ -8,8 +9,9 @@ export const SETTINGS_ID = "store";
 /**
  * Reads the singleton store setting. If the row has not been created yet the
  * documented defaults are used, so a fresh database still renders and sells.
+ * Cached per request, so a page that asks several times reads it once.
  */
-export async function getStoreSettings(): Promise<StoreSettings> {
+export const getStoreSettings = cache(async (): Promise<StoreSettings> => {
   try {
     const row = await prisma.storeSetting.findUnique({ where: { id: SETTINGS_ID } });
     if (!row) return DEFAULT_STORE_SETTINGS;
@@ -36,4 +38,4 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     // Allows rendering before the first database push on a brand-new checkout.
     return DEFAULT_STORE_SETTINGS;
   }
-}
+});

@@ -1,3 +1,5 @@
+import { storefrontMessages, type StorefrontMessages } from "@/lib/storefront-messages";
+
 export const DISCOUNT_TYPES = ["percentage", "fixed", "free-delivery"] as const;
 export type DiscountType = (typeof DISCOUNT_TYPES)[number];
 
@@ -65,43 +67,48 @@ export function evaluateDiscount(
     fulfillment,
   }: { subtotal: number; deliveryFee: number; fulfillment: string },
   now = new Date(),
+  t: StorefrontMessages = storefrontMessages("en"),
 ): DiscountEvaluation {
-  if (!discount.active) return { ok: false, message: "This code is no longer active." };
+  if (!discount.active) return { ok: false, message: t.codeInactive };
   if (discount.startsAt && discount.startsAt > now) {
-    return { ok: false, message: "This code is not active yet." };
+    return { ok: false, message: t.codeNotYet };
   }
   if (discount.endsAt && discount.endsAt < now) {
-    return { ok: false, message: "This code has expired." };
+    return { ok: false, message: t.codeExpired };
   }
   if (discount.maxUses !== null && discount.usedCount >= discount.maxUses) {
-    return { ok: false, message: "This code has reached its usage limit." };
+    return { ok: false, message: t.codeLimit };
   }
   if (subtotal < discount.minSubtotal) {
     return {
       ok: false,
-      message: `This code needs a minimum spend of AED ${discount.minSubtotal.toLocaleString("en-AE")}.`,
+      message: t.codeMinSpend(discount.minSubtotal),
     };
   }
 
   if (discount.type === "free-delivery") {
     if (fulfillment === "pickup") {
-      return { ok: false, message: "Free-delivery codes cannot be used with store pickup." };
+      return { ok: false, message: t.codeNoPickup };
     }
     if (deliveryFee <= 0) {
-      return { ok: false, message: "Delivery is already free on this order." };
+      return { ok: false, message: t.codeAlreadyFree };
     }
-    return { ok: true, amount: deliveryFee, label: `${discount.code} — free delivery` };
+    return { ok: true, amount: deliveryFee, label: `${discount.code} — ${t.freeDelivery}` };
   }
 
   const amount = discountAmountForSnapshot(discount.type, discount.value, subtotal, deliveryFee);
   if (amount <= 0) {
-    return { ok: false, message: "This code does not reduce your current order." };
+    return { ok: false, message: t.codeNoEffect };
   }
 
   return {
     ok: true,
     amount,
-    label: `${discount.code} — ${discountValueLabel(discount.type, discount.value)}`,
+    label: `${discount.code} — ${
+      discount.type === "percentage"
+        ? t.percentOff((discount.value / 100).toLocaleString("en-AE", { maximumFractionDigits: 2 }))
+        : t.amountOff(discount.value)
+    }`,
   };
 }
 

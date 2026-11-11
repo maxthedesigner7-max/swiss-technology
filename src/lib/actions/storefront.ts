@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { FIELD_LIMITS, tooLongMessage } from "@/lib/form-limits";
 import { withFreshReference } from "@/lib/order-reference";
 import { minutesFromSeconds, rateLimit, requestIp } from "@/lib/rate-limit";
+import { messageLocale, storefrontMessages, type StorefrontMessages } from "@/lib/storefront-messages";
 
 export type FormState = { ok: boolean; message: string } | null;
 
@@ -21,16 +22,16 @@ function validPhone(phone: string): boolean {
   return phone.replace(/\D/g, "").length >= 7;
 }
 
-async function formLimit(key: string): Promise<string | null> {
+async function formLimit(key: string, t: StorefrontMessages): Promise<string | null> {
   const ip = await requestIp();
   const limit = await rateLimit(`form:${key}:${ip}`, FORM_LIMIT, FORM_WINDOW_MS);
   if (limit.allowed) return null;
-  const wait = minutesFromSeconds(limit.retryAfterSeconds);
-  return `Too many requests from this connection. Please try again in ${wait} minute${wait === 1 ? "" : "s"}.`;
+  return t.tooManyRequests(minutesFromSeconds(limit.retryAfterSeconds));
 }
 
 export async function sendInquiry(_prev: FormState, formData: FormData): Promise<FormState> {
-  const limited = await formLimit("inquiry");
+  const t = storefrontMessages(messageLocale(formData.get("locale")));
+  const limited = await formLimit("inquiry", t);
   if (limited) return { ok: false, message: limited };
 
   const name = str(formData, "name");
@@ -40,23 +41,23 @@ export async function sendInquiry(_prev: FormState, formData: FormData): Promise
   const body = str(formData, "body");
   const productId = str(formData, "productId");
 
-  if (!name) return { ok: false, message: "Please tell us your name." };
+  if (!name) return { ok: false, message: t.nameRequired };
   // We reply on WhatsApp or by email, so one of the two is enough.
   if (!email && !phone) {
-    return { ok: false, message: "Please give us your mobile number or email so we can reply." };
+    return { ok: false, message: t.contactRequired };
   }
-  if (phone && !validPhone(phone)) return { ok: false, message: "Please enter a valid mobile number." };
+  if (phone && !validPhone(phone)) return { ok: false, message: t.phoneInvalid };
   if (email && !EMAIL_RE.test(email)) {
-    return { ok: false, message: "Please enter a valid email address, or leave it blank." };
+    return { ok: false, message: t.emailInvalid };
   }
-  if (body.length < 10) return { ok: false, message: "Please add a little more detail to your message." };
+  if (body.length < 10) return { ok: false, message: t.messageTooShort };
   const tooLong = tooLongMessage([
-    ["name", name, FIELD_LIMITS.name],
-    ["email", email, FIELD_LIMITS.email],
-    ["phone number", phone, FIELD_LIMITS.phone],
-    ["subject", subject, FIELD_LIMITS.subject],
-    ["message", body, FIELD_LIMITS.message],
-  ]);
+    [t.fields.name, name, FIELD_LIMITS.name],
+    [t.fields.email, email, FIELD_LIMITS.email],
+    [t.fields.phone, phone, FIELD_LIMITS.phone],
+    [t.fields.subject, subject, FIELD_LIMITS.subject],
+    [t.fields.message, body, FIELD_LIMITS.message],
+  ], t.tooLong);
   if (tooLong) return { ok: false, message: tooLong };
 
   // Only link the enquiry to a product that actually exists.
@@ -69,11 +70,12 @@ export async function sendInquiry(_prev: FormState, formData: FormData): Promise
   });
 
   revalidatePath("/admin/messages");
-  return { ok: true, message: "Thanks — your message is in. We usually reply within a few hours." };
+  return { ok: true, message: t.inquirySent };
 }
 
 export async function reserveProduct(_prev: FormState, formData: FormData): Promise<FormState> {
-  const limited = await formLimit("reservation");
+  const t = storefrontMessages(messageLocale(formData.get("locale")));
+  const limited = await formLimit("reservation", t);
   if (limited) return { ok: false, message: limited };
 
   const slug = str(formData, "slug");
@@ -84,24 +86,24 @@ export async function reserveProduct(_prev: FormState, formData: FormData): Prom
   const notes = str(formData, "notes");
 
   // As at checkout, the mobile number is how we confirm; email is optional.
-  if (!customer) return { ok: false, message: "Please tell us your name." };
-  if (!phone) return { ok: false, message: "We need a mobile number to hold the device." };
-  if (!validPhone(phone)) return { ok: false, message: "Please enter a valid mobile number." };
+  if (!customer) return { ok: false, message: t.nameRequired };
+  if (!phone) return { ok: false, message: t.reservePhoneRequired };
+  if (!validPhone(phone)) return { ok: false, message: t.phoneInvalid };
   if (email && !EMAIL_RE.test(email)) {
-    return { ok: false, message: "Please enter a valid email address, or leave it blank." };
+    return { ok: false, message: t.emailInvalid };
   }
   const tooLong = tooLongMessage([
-    ["name", customer, FIELD_LIMITS.name],
-    ["email", email, FIELD_LIMITS.email],
-    ["phone number", phone, FIELD_LIMITS.phone],
-    ["city or emirate", emirate, FIELD_LIMITS.emirate],
-    ["notes", notes, FIELD_LIMITS.notes],
-  ]);
+    [t.fields.name, customer, FIELD_LIMITS.name],
+    [t.fields.email, email, FIELD_LIMITS.email],
+    [t.fields.phone, phone, FIELD_LIMITS.phone],
+    [t.fields.emirate, emirate, FIELD_LIMITS.emirate],
+    [t.fields.notes, notes, FIELD_LIMITS.notes],
+  ], t.tooLong);
   if (tooLong) return { ok: false, message: tooLong };
 
   const product = await prisma.product.findUnique({ where: { slug } });
-  if (!product || product.status !== "active") return { ok: false, message: "That device is no longer listed." };
-  if (product.stock < 1) return { ok: false, message: "Sorry, this device is out of stock." };
+  if (!product || product.status !== "active") return { ok: false, message: t.notListed };
+  if (product.stock < 1) return { ok: false, message: t.reserveOutOfStock };
 
   const customerId = await linkCustomer(prisma, {
     name: customer,
@@ -134,6 +136,6 @@ export async function reserveProduct(_prev: FormState, formData: FormData): Prom
   revalidatePath("/admin");
   return {
     ok: true,
-    message: `Reserved. Your reference is ${reference} — we'll confirm by phone or WhatsApp shortly.`,
+    message: t.reserved(reference),
   };
 }

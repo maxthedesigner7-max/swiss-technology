@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
 import { GlowBackdrop } from "@/components/premium";
-import { CATEGORIES, MAPS_DIRECTIONS_URL, MAPS_PLACE_URL, SITE, whatsappLink } from "@/lib/site";
+import { CATEGORIES, MAPS_DIRECTIONS_URL, MAPS_PLACE_URL, otherLanguagePath, SITE, whatsappLink } from "@/lib/site";
 import { useCopy } from "@/i18n/provider";
 
 export function SiteFooter() {
@@ -69,8 +69,8 @@ export function SiteFooter() {
             </p>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">{copy.footer.description}</p>
             <Link
-              href={copy.locale === "ar" ? "/" : "/ar"}
-              className="mt-5 inline-flex w-fit items-center rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-brand hover:text-brand"
+              href={otherLanguagePath(pathname, copy.locale)}
+              className="mt-5 inline-flex min-h-10 w-fit items-center rounded-full border border-line bg-white px-4 text-xs font-semibold text-ink-soft transition hover:border-brand hover:text-brand"
               hrefLang={copy.locale === "ar" ? "en" : "ar"}
             >
               {copy.otherLanguageName}

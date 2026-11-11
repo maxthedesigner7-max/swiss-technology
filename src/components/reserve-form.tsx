@@ -29,6 +29,7 @@ export function ReserveForm({ slug, productName }: { slug: string; productName: 
   return (
     <form action={action} className="card p-5">
       <input type="hidden" name="slug" value={slug} />
+      <input type="hidden" name="locale" value={copy.locale} />
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-ink">{copy.forms.reserveTitle.replace("{name}", productName)}</h3>
@@ -77,7 +78,7 @@ export function ReserveForm({ slug, productName }: { slug: string; productName: 
       </div>
 
       {state && !state.ok && (
-        <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.message}</p>
+        <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{state.message}</p>
       )}
 
       <button type="submit" className="btn btn-primary mt-4 w-full" disabled={pending}>

@@ -27,6 +27,7 @@ import {
   type StoreSettings,
 } from "@/lib/store-config";
 import {
+  cityName,
   MAPS_DIRECTIONS_URL,
   paymentLabel,
   SITE,
@@ -187,7 +188,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
               {success.fulfillment === "pickup" ? (
                 <>
                   <p className="mt-1 text-muted">
-                    {settings.street}, {settings.city}
+                    {settings.street}, {cityName(settings.city, copy.locale)}
                   </p>
                   <a
                     href={MAPS_DIRECTIONS_URL}
@@ -288,7 +289,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
       return;
     }
     startCheckingCode(async () => {
-      const result = await previewDiscount({ code, subtotal, deliveryFee, fulfillment });
+      const result = await previewDiscount({ code, subtotal, deliveryFee, fulfillment, locale: copy.locale });
       setDiscountPreview(result);
     });
   };
@@ -308,6 +309,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
         className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-start"
       >
         <input type="hidden" name="items" value={JSON.stringify(lines)} />
+        <input type="hidden" name="locale" value={copy.locale} />
 
         <div className="space-y-4">
           <section className="card p-5">
@@ -385,7 +387,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
                         : settings.deliveryFee > 0
                           ? copy.checkout.deliveryFee.replace("{amount}", formatAED(settings.deliveryFee))
                           : copy.checkout.freeDeliveryUae
-                      : copy.checkout.freePickup.replace("{city}", settings.city)
+                      : copy.checkout.freePickup.replace("{city}", cityName(settings.city, copy.locale))
                   }
                   icon={option.value === "delivery" ? TruckIcon : StoreIcon}
                 />
@@ -444,7 +446,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
                 <input type="hidden" name="emirate" value={settings.city} />
                 <div className="rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted">
                   <p className="font-semibold text-ink">
-                    {settings.street}, {settings.city}
+                    {settings.street}, {cityName(settings.city, copy.locale)}
                   </p>
                   <p className="mt-1">
                     {SITE.hours.map((slot) => `${slot.days}: ${slot.time}`).join(" · ")}
@@ -493,7 +495,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
                     option.value === "cash-on-delivery"
                       ? copy.checkout.payCourier
                       : option.value === "pay-in-store"
-                        ? copy.checkout.payInStore.replace("{city}", settings.city)
+                        ? copy.checkout.payInStore.replace("{city}", cityName(settings.city, copy.locale))
                         : copy.checkout.bankDetails
                   }
                   icon={CreditCardIcon}
@@ -568,7 +570,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
               </p>
             )}
             {discountPreview && !discountPreview.ok && (
-              <p className="mt-2 text-xs text-red-600">{discountPreview.message}</p>
+              <p role="alert" className="mt-2 text-xs text-red-600">{discountPreview.message}</p>
             )}
           </div>
 
@@ -606,7 +608,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
           )}
 
           {state && !state.ok && (
-            <p className="mx-5 mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{state.message}</p>
+            <p role="alert" className="mx-5 mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.message}</p>
           )}
 
           <div className="p-5 pt-4">
@@ -628,11 +630,11 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
           <div className="space-y-1.5 border-t border-line px-5 py-3 text-[11px] text-muted">
             <p className="flex items-center gap-1.5">
               <ShieldCheckIcon className="h-3.5 w-3.5 text-brand" />
-              Every device inspected, graded and warrantied
+              {copy.checkout.trustInspected}
             </p>
             <p className="flex items-center gap-1.5">
               <StoreIcon className="h-3.5 w-3.5 text-brand" />
-              Local UAE store — real people, real support
+              {copy.checkout.trustLocal}
             </p>
           </div>
         </aside>

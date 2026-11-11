@@ -17,7 +17,10 @@ export const FIELD_LIMITS = {
 type FieldCheck = [label: string, value: string, max: number];
 
 /** A message for the first field that is too long, or null when all fit. */
-export function tooLongMessage(fields: FieldCheck[]): string | null {
+export function tooLongMessage(
+  fields: FieldCheck[],
+  format: (label: string, max: number) => string = (label, max) => `Please keep the ${label} under ${max} characters.`,
+): string | null {
   const over = fields.find(([, value, max]) => value.length > max);
-  return over ? `Please keep the ${over[0]} under ${over[2]} characters.` : null;
+  return over ? format(over[0], over[2]) : null;
 }

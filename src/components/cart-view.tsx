@@ -4,6 +4,7 @@ import Image from "@/components/image";
 import Link from "next/link";
 import { ArrowRightIcon, CartIcon, MinusIcon, PlusIcon, TrashIcon } from "@/components/icons";
 import { formatAED } from "@/lib/format";
+import { cityName } from "@/lib/site";
 import { deliveryFeeForStore, type StoreSettings } from "@/lib/store-config";
 import { useCart } from "@/lib/use-cart";
 import { useProductsBySlugs } from "@/lib/use-products-by-slugs";
@@ -211,14 +212,14 @@ export function CartView({ settings }: { settings: StoreSettings }) {
 
           <p className="mt-3 rounded-lg bg-surface px-3 py-2 text-[11px] leading-relaxed text-muted">
             {!settings.deliveryEnabled
-              ? copy.cart.pickupHint.replace("{city}", settings.city)
+              ? copy.cart.pickupHint.replace("{city}", cityName(settings.city, copy.locale))
               : settings.freeDeliveryOver <= 0
-                ? copy.cart.pickupHint.replace("{city}", settings.city)
+                ? copy.cart.pickupHint.replace("{city}", cityName(settings.city, copy.locale))
                 : subtotal >= settings.freeDeliveryOver
                   ? copy.cart.freeDeliveryHint
                   : copy.cart.deliveryOverHint
                       .replace("{amount}", formatAED(settings.freeDeliveryOver))
-                      .replace("{city}", settings.city)}
+                      .replace("{city}", cityName(settings.city, copy.locale))}
           </p>
 
           {hasUnavailable && (

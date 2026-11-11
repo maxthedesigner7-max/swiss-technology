@@ -71,7 +71,9 @@ export async function applyIntake(
   await db.product.update({
     where: { id: input.product.id },
     data: {
-      stock: newStock,
+      // Added to whatever is there now: a sale may have landed since the
+      // caller read the product.
+      stock: { increment: qty },
       costPrice: blendedCost,
       stockedAt: new Date(),
       ...(input.product.status === "sold" ? { status: "active" } : {}),

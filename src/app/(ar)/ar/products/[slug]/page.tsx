@@ -24,7 +24,7 @@ import { countProductView } from "@/lib/product-views";
 import { formatAED } from "@/lib/format";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { getProductBySlug, getRelatedProducts } from "@/lib/queries";
-import { CONDITION_STYLES, productWhatsAppMessage, SITE, whatsappLink } from "@/lib/site";
+import { cityName, CONDITION_STYLES, productWhatsAppMessage, SITE, whatsappLink } from "@/lib/site";
 import { getStoreSettings } from "@/lib/settings";
 import { alternatesFor } from "@/lib/seo";
 
@@ -217,7 +217,7 @@ export default async function ArabicProductPage({ params }: PageProps) {
             </li>
             <li className="group flex items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-[0_1px_2px_rgba(17,18,20,0.04)] transition duration-300 hover:border-brand/25 hover:shadow-md">
               <IconTile icon={MapPinIcon} size="sm" />
-              استلام مجاني من متجرنا في {SITE.city}
+              استلام مجاني من متجرنا في {cityName(SITE.city, "ar")}
             </li>
             {settings.deliveryEnabled && (
               <li className="group flex items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-[0_1px_2px_rgba(17,18,20,0.04)] transition duration-300 hover:border-brand/25 hover:shadow-md">

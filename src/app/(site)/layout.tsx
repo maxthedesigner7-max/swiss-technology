@@ -6,7 +6,8 @@ import { getInStockUnits } from "@/lib/queries";
 export const dynamic = "force-dynamic";
 
 export default async function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const inStock = await getInStockUnits();
+  // If the database is briefly unreachable the frame still renders; the page shows the error.
+  const inStock = await getInStockUnits().catch(() => 0);
 
   return (
     <div className="storefront flex min-h-full flex-1 flex-col">

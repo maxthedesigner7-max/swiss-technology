@@ -258,3 +258,25 @@ export function vatBreakdown(gross: number): { net: number; vat: number } {
   const net = Math.round(gross / (1 + VAT_RATE));
   return { net, vat: gross - net };
 }
+
+const CITY_AR: Record<string, string> = {
+  "abu dhabi": "أبوظبي",
+  dubai: "دبي",
+  sharjah: "الشارقة",
+  ajman: "عجمان",
+  "umm al quwain": "أم القيوين",
+  "ras al khaimah": "رأس الخيمة",
+  fujairah: "الفجيرة",
+  "al ain": "العين",
+};
+
+/** The store's city as the page's language writes it (the setting is typed in English). */
+export function cityName(city: string, locale: string): string {
+  return locale === "ar" ? (CITY_AR[city.trim().toLowerCase()] ?? city) : city;
+}
+
+/** The same page in the other language, so switching doesn't send the shopper back to the home page. */
+export function otherLanguagePath(pathname: string, locale: string): string {
+  if (locale === "ar") return pathname.replace(/^\/ar(?=\/|$)/, "") || "/";
+  return pathname === "/" ? "/ar" : `/ar${pathname}`;
+}

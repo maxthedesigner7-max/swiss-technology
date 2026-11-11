@@ -69,9 +69,8 @@ export async function syncTrackedStock(
   const count = await tx.productUnit.count({
     where: { productId: product.id, status: { in: [...STOCKED_UNIT_STATUSES] } },
   });
-  if (count !== product.stock) {
-    await tx.product.update({ where: { id: product.id }, data: { stock: count } });
-  }
+  // Always written: the caller's copy of `stock` may already be out of date.
+  await tx.product.update({ where: { id: product.id }, data: { stock: count } });
   return count;
 }
 
@@ -99,12 +98,22 @@ export async function assignUnits(
 
   if (free.length === 0) return [];
 
-  await tx.productUnit.updateMany({
-    where: { id: { in: free.map((unit) => unit.id) } },
+  // Claim only devices that are still free: another order may have taken one
+  // between the read above and this write.
+  const claimed = await tx.productUnit.updateMany({
+    where: {
+      id: { in: free.map((unit) => unit.id) },
+      status: { in: [...STOCKED_UNIT_STATUSES] },
+      orderItemId: null,
+    },
     data: { status: "sold", orderItemId: args.orderItemId, soldAt: new Date() },
   });
+  if (claimed.count === free.length) return free.map((unit) => ({ ...unit, status: "sold" }));
 
-  return free.map((unit) => ({ ...unit, status: "sold" }));
+  return tx.productUnit.findMany({
+    where: { id: { in: free.map((unit) => unit.id) }, orderItemId: args.orderItemId },
+    select: { id: true, serial: true, status: true, costPrice: true, stockedAt: true },
+  });
 }
 
 /** Send devices back to the free pool (cancelled order, removed line, return). */
@@ -131,6 +140,13 @@ export async function releaseUnits(
   return units.map((unit) => ({ ...unit, status }));
 }
 
+/** Thrown when a sale needs stock that is no longer there. */
+export class InsufficientStockError extends Error {
+  constructor(readonly productName: string) {
+    super(`Out of stock: ${productName}`);
+  }
+}
+
 /**
  * Attach devices to an order line and record the sale: free devices are taken
  * from the pool, missing ones are created as placeholders, the catalogue count
@@ -145,10 +161,24 @@ export async function attachDevicesToLine(
     reference: string;
     note?: string | null;
     actor?: { name: string; email: string } | null;
+    /**
+     * Online orders: refuse the sale unless the catalogue still has the stock.
+     * Taking the count first also makes two shoppers after the last device
+     * queue up, so only one of them gets it.
+     */
+    requireStock?: boolean;
   },
 ): Promise<UnitInput[]> {
   const qty = Math.max(0, Math.floor(input.qty));
   if (qty === 0) return [];
+
+  if (input.requireStock) {
+    const taken = await tx.product.updateMany({
+      where: { id: input.product.id, stock: { gte: qty } },
+      data: { stock: { decrement: qty } },
+    });
+    if (taken.count === 0) throw new InsufficientStockError(input.product.name);
+  }
 
   const assigned = await assignUnits(tx, {
     productId: input.product.id,
@@ -177,10 +207,12 @@ export async function attachDevicesToLine(
 
   const units = [...assigned, ...created];
 
-  await tx.product.update({
-    where: { id: input.product.id },
-    data: { stock: { decrement: qty } },
-  });
+  if (!input.requireStock) {
+    await tx.product.update({
+      where: { id: input.product.id },
+      data: { stock: { decrement: qty } },
+    });
+  }
 
   for (const unit of units) {
     await logStockMovement(tx, {

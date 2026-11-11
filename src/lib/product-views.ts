@@ -13,8 +13,10 @@ export async function countProductView(slug: string): Promise<void> {
   const store = await headers();
   if (store.get("next-router-prefetch") || store.get("purpose") === "prefetch") return;
   if (BOT_RE.test(store.get("user-agent") ?? "")) return;
+  // Plain SQL so the listing's "last updated" time stays put: a visit isn't an
+  // edit, and that time is what the sitemap tells search engines.
   after(() =>
-    prisma.product.update({ where: { slug }, data: { views: { increment: 1 } } }).then(
+    prisma.$executeRaw`UPDATE "Product" SET "views" = "views" + 1 WHERE "slug" = ${slug}`.then(
       () => undefined,
       () => undefined,
     ),

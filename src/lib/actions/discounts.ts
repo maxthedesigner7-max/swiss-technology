@@ -13,6 +13,7 @@ import {
   normalizeDiscountCode,
   type DiscountType,
 } from "@/lib/discounts";
+import { messageLocale, storefrontMessages } from "@/lib/storefront-messages";
 
 export type DiscountFormState = { error: string } | null;
 
@@ -160,31 +161,33 @@ export async function previewDiscount(input: {
   subtotal: number;
   deliveryFee: number;
   fulfillment: string;
+  locale?: string;
 }): Promise<DiscountPreviewState> {
+  const t = storefrontMessages(messageLocale(input.locale));
   const ip = await requestIp();
   const limit = await rateLimit(`discount-preview:${ip}`, 30, 60 * 1000);
   if (!limit.allowed) {
-    return { ok: false, message: "Too many attempts. Please wait a minute and try again." };
+    return { ok: false, message: t.codeTooMany };
   }
 
   const code = normalizeDiscountCode(String(input.code ?? ""));
-  if (!code) return { ok: false, message: "Enter a discount code." };
-  if (!isValidDiscountCode(code)) return { ok: false, message: "That code doesn't look right." };
+  if (!code) return { ok: false, message: t.codeEnter };
+  if (!isValidDiscountCode(code)) return { ok: false, message: t.codeLooksWrong };
 
   const subtotal = Math.max(0, Math.round(Number(input.subtotal)));
   const deliveryFee = Math.max(0, Math.round(Number(input.deliveryFee)));
   if (!Number.isFinite(subtotal) || subtotal <= 0) {
-    return { ok: false, message: "Add an item before applying a code." };
+    return { ok: false, message: t.codeNeedsItem };
   }
 
   const discount = await prisma.discount.findUnique({ where: { code } });
-  if (!discount) return { ok: false, message: "That code wasn't found." };
+  if (!discount) return { ok: false, message: t.codeNotFound };
 
   const result = evaluateDiscount(discount, {
     subtotal,
     deliveryFee,
     fulfillment: input.fulfillment === "pickup" ? "pickup" : "delivery",
-  });
+  }, new Date(), t);
 
   return result.ok
     ? { ok: true, amount: result.amount, label: result.label }

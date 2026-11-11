@@ -16,7 +16,8 @@ export const metadata: Metadata = {
 };
 
 export default async function ArabicLayout({ children }: { children: React.ReactNode }) {
-  const inStock = await getInStockUnits();
+  // If the database is briefly unreachable the frame still renders; the page shows the error.
+  const inStock = await getInStockUnits().catch(() => 0);
 
   return (
     <CopyProvider locale="ar">

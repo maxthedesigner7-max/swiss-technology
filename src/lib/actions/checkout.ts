@@ -10,7 +10,8 @@ import { FIELD_LIMITS, tooLongMessage } from "@/lib/form-limits";
 import { withFreshReference } from "@/lib/order-reference";
 import { getStoreSettings } from "@/lib/settings";
 import { rateLimit, requestIp } from "@/lib/rate-limit";
-import { attachDevicesToLine } from "@/lib/units";
+import { messageLocale, storefrontMessages } from "@/lib/storefront-messages";
+import { attachDevicesToLine, InsufficientStockError } from "@/lib/units";
 import {
   deliveryFeeForStore,
   enabledFulfillmentOptions,
@@ -115,12 +116,14 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     discountCode: normalizeDiscountCode(str(formData, "discountCode")),
   };
 
+  const t = storefrontMessages(messageLocale(formData.get("locale")));
+
   const ip = await requestIp();
   const limit = await rateLimit(`checkout:${ip}`, 10, 10 * 60 * 1000);
   if (!limit.allowed) {
     return {
       ok: false,
-      message: "Too many orders from this connection. Please call the store so we can take your order.",
+      message: t.tooManyOrders,
       values,
     };
   }
@@ -142,39 +145,39 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       ok: false,
       message:
         fulfillment === "delivery"
-          ? "No payment method is available for delivery right now. Please choose store pickup or contact us."
-          : "Checkout is temporarily unavailable because no payment method is enabled. Please contact us.",
+          ? t.noDeliveryPayment
+          : t.noPayment,
       values,
     };
   }
 
   // The mobile number is how we confirm every order; email is optional.
-  if (values.name.length < 2) return { ok: false, message: "Please enter your full name.", values };
-  if (!values.phone) return { ok: false, message: "Please enter your mobile number.", values };
+  if (values.name.length < 2) return { ok: false, message: t.fullNameRequired, values };
+  if (!values.phone) return { ok: false, message: t.phoneRequired, values };
   if (values.phone.replace(/\D/g, "").length < 7) {
-    return { ok: false, message: "Please enter a valid mobile number.", values };
+    return { ok: false, message: t.phoneInvalid, values };
   }
   if (values.email && !EMAIL_RE.test(values.email)) {
-    return { ok: false, message: "Please enter a valid email address, or leave it blank.", values };
+    return { ok: false, message: t.emailInvalid, values };
   }
   const tooLong = tooLongMessage([
-    ["name", values.name, FIELD_LIMITS.name],
-    ["email", values.email, FIELD_LIMITS.email],
-    ["phone number", values.phone, FIELD_LIMITS.phone],
-    ["city or emirate", values.emirate, FIELD_LIMITS.emirate],
-    ["address", values.address, FIELD_LIMITS.address],
-    ["notes", values.notes, FIELD_LIMITS.notes],
-  ]);
+    [t.fields.name, values.name, FIELD_LIMITS.name],
+    [t.fields.email, values.email, FIELD_LIMITS.email],
+    [t.fields.phone, values.phone, FIELD_LIMITS.phone],
+    [t.fields.emirate, values.emirate, FIELD_LIMITS.emirate],
+    [t.fields.address, values.address, FIELD_LIMITS.address],
+    [t.fields.notes, values.notes, FIELD_LIMITS.notes],
+  ], t.tooLong);
   if (tooLong) return { ok: false, message: tooLong, values };
   if (fulfillment === "delivery") {
-    if (!values.emirate) return { ok: false, message: "Please enter your city or emirate.", values };
+    if (!values.emirate) return { ok: false, message: t.emirateRequired, values };
     if (values.address.length < 6) {
-      return { ok: false, message: "Please enter your street address for delivery.", values };
+      return { ok: false, message: t.addressRequired, values };
     }
   }
 
   const lines = parseLines(str(formData, "items"));
-  if (lines.length === 0) return { ok: false, message: "Your cart is empty.", values };
+  if (lines.length === 0) return { ok: false, message: t.cartEmpty, values };
 
   const products = await prisma.product.findMany({
     where: { slug: { in: lines.map((line) => line.slug) }, status: "active" },
@@ -186,7 +189,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     if (!product) {
       return {
         ok: false,
-        message: "One of the devices in your cart is no longer available. Please review your cart.",
+        message: t.itemUnavailable,
         values,
       };
     }
@@ -195,8 +198,8 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
         ok: false,
         message:
           product.stock > 0
-            ? `Only ${product.stock} left of ${product.name}. Please adjust the quantity in your cart.`
-            : `${product.name} just sold out. Please remove it from your cart.`,
+            ? t.onlyLeft(product.stock, product.name)
+            : t.justSoldOutRemove(product.name),
         values,
       };
     }
@@ -214,9 +217,9 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       appliedDiscount.current = null;
       if (values.discountCode) {
         const discount = await tx.discount.findUnique({ where: { code: values.discountCode } });
-        if (!discount) throw new DiscountCodeError("That discount code wasn't found.");
+        if (!discount) throw new DiscountCodeError(t.codeNotFound);
 
-        const evaluation = evaluateDiscount(discount, { subtotal, deliveryFee, fulfillment });
+        const evaluation = evaluateDiscount(discount, { subtotal, deliveryFee, fulfillment }, new Date(), t);
         if (!evaluation.ok) throw new DiscountCodeError(evaluation.message);
 
         const claimed = await tx.discount.updateMany({
@@ -228,7 +231,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
           data: { usedCount: { increment: 1 } },
         });
         if (claimed.count === 0) {
-          throw new DiscountCodeError("That discount code has just reached its usage limit.");
+          throw new DiscountCodeError(t.codeUsedUp);
         }
 
         appliedDiscount.current = {
@@ -306,6 +309,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
               reference: order.reference,
               note: fulfillment === "pickup" ? "Online order · store pickup" : "Online order · delivery",
               actor: { name: values.name, email: values.email },
+              requireStock: true,
             });
           }
           continue;
@@ -332,10 +336,10 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       return order;
     }));
   } catch (error) {
-    if (error instanceof OutOfStockError) {
+    if (error instanceof OutOfStockError || error instanceof InsufficientStockError) {
       return {
         ok: false,
-        message: `Sorry, ${error.productName} just sold out. Please review your cart.`,
+        message: t.justSoldOut(error.productName),
         values,
       };
     }

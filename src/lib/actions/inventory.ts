@@ -19,6 +19,8 @@ function int(formData: FormData, key: string): number | null {
   return Number.isFinite(value) ? Math.round(value) : null;
 }
 
+class StockChangedError extends Error {}
+
 function revalidateStock(slug?: string) {
   revalidatePath("/admin/inventory");
   revalidatePath("/admin/products");
@@ -110,73 +112,81 @@ export async function adjustStock(formData: FormData): Promise<void> {
     redirect("/admin/inventory?error=below-zero");
   }
 
-  await prisma.$transaction(async (tx) => {
-    if (product.trackUnits) {
-      // Tracked stock is made of devices: count fixes move real devices.
-      if (delta > 0) {
-        await receiveUnits(tx, {
-          product,
-          qty: delta,
-          unitCost: product.costPrice,
-          reference: "Manual adjustment",
-          note: reason,
-          actor,
-        });
-      } else {
-        const devices = await tx.productUnit.findMany({
-          where: { productId, status: { in: [...STOCKED_UNIT_STATUSES] } },
-          orderBy: { stockedAt: "asc" },
-          select: { id: true, serial: true, costPrice: true },
-          take: Math.abs(delta),
-        });
-        if (devices.length < Math.abs(delta)) {
-          throw new Error("Not enough device records to write off — check the Devices panel.");
-        }
-        await tx.productUnit.updateMany({
-          where: { id: { in: devices.map((device) => device.id) } },
-          data: { status: "faulty", note: reason },
-        });
-        await tx.product.update({
-          where: { id: productId },
-          data: { stock: { decrement: devices.length } },
-        });
-        for (const device of devices) {
-          await logStockMovement(tx, {
-            productId,
-            productName: product.name,
-            type: "adjustment",
-            qty: -1,
-            unitCost: device.costPrice ?? product.costPrice,
-            unitId: device.id,
-            unitSerial: device.serial,
+  try {
+    await prisma.$transaction(async (tx) => {
+      if (product.trackUnits) {
+        // Tracked stock is made of devices: count fixes move real devices.
+        if (delta > 0) {
+          await receiveUnits(tx, {
+            product,
+            qty: delta,
+            unitCost: product.costPrice,
             reference: "Manual adjustment",
             note: reason,
             actor,
           });
+        } else {
+          const devices = await tx.productUnit.findMany({
+            where: { productId, status: { in: [...STOCKED_UNIT_STATUSES] } },
+            orderBy: { stockedAt: "asc" },
+            select: { id: true, serial: true, costPrice: true },
+            take: Math.abs(delta),
+          });
+          if (devices.length < Math.abs(delta)) {
+            throw new Error("Not enough device records to write off — check the Devices panel.");
+          }
+          await tx.productUnit.updateMany({
+            where: { id: { in: devices.map((device) => device.id) } },
+            data: { status: "faulty", note: reason },
+          });
+          await tx.product.update({
+            where: { id: productId },
+            data: { stock: { decrement: devices.length } },
+          });
+          for (const device of devices) {
+            await logStockMovement(tx, {
+              productId,
+              productName: product.name,
+              type: "adjustment",
+              qty: -1,
+              unitCost: device.costPrice ?? product.costPrice,
+              unitId: device.id,
+              unitSerial: device.serial,
+              reference: "Manual adjustment",
+              note: reason,
+              actor,
+            });
+          }
         }
+        return;
       }
-      return;
-    }
 
-    await tx.product.update({
-      where: { id: productId },
-      data: {
-        stock: newStock,
-        ...(product.stock === 0 && delta > 0 ? { stockedAt: new Date() } : {}),
-      },
-    });
+      // Applied as a change, not a fixed number, and never below zero: an
+      // order may have sold a unit since this page was loaded.
+      const adjusted = await tx.product.updateMany({
+        where: { id: productId, ...(delta < 0 ? { stock: { gte: -delta } } : {}) },
+        data: {
+          stock: { increment: delta },
+          ...(product.stock === 0 && delta > 0 ? { stockedAt: new Date() } : {}),
+        },
+      });
+      if (adjusted.count === 0) throw new StockChangedError();
 
-    await logStockMovement(tx, {
-      productId,
-      productName: product.name,
-      type: "adjustment",
-      qty: delta,
-      unitCost: product.costPrice,
-      reference: "Manual adjustment",
-      note: reason,
-      actor,
+      await logStockMovement(tx, {
+        productId,
+        productName: product.name,
+        type: "adjustment",
+        qty: delta,
+        unitCost: product.costPrice,
+        reference: "Manual adjustment",
+        note: reason,
+        actor,
+      });
     });
-  });
+  } catch (error) {
+    if (error instanceof StockChangedError) redirect("/admin/inventory?error=below-zero");
+    throw error;
+  }
 
   await logActivity({
     actor,

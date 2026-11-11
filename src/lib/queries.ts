@@ -110,13 +110,14 @@ export async function getAllActiveProducts() {
   return products.map(toView);
 }
 
-export async function getInStockUnits(): Promise<number> {
+/** Cached per request: the header, the page and the footer all show it. */
+export const getInStockUnits = cache(async (): Promise<number> => {
   const result = await prisma.product.aggregate({
     _sum: { stock: true },
     where: { status: "active" },
   });
   return result._sum.stock ?? 0;
-}
+});
 
 export async function getFeaturedProducts(limit = 3) {
   const featured = await prisma.product.findMany({
