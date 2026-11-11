@@ -1,9 +1,10 @@
 import type { ComponentType } from "react";
-import { ClockIcon, MailIcon, MessageIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
+import Link from "next/link";
+import { ArrowRightIcon, ClockIcon, MailIcon, MessageIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
 import { InquiryForm } from "@/components/inquiry-form";
 import { delay, IconTile, PageHero, SectionHeading, stagger } from "@/components/premium";
 import { StoreMapSection } from "@/components/store-map";
-import type { Locale } from "@/i18n/copy";
+import { dictionaries, type Locale } from "@/i18n/copy";
 import { SITE, whatsappLink } from "@/lib/site";
 
 /** The Contact page, shared by the English and Arabic storefronts. */
@@ -170,6 +171,13 @@ export function ContactView({ locale }: { locale: Locale }) {
           <div data-reveal className="mt-7">
             <InquiryForm />
           </div>
+          <Link
+            href={`${dictionaries[locale].base}/bulk-orders`}
+            className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3 text-sm transition hover:border-brand"
+          >
+            <span className="font-semibold text-ink">{dictionaries[locale].bulk.productCta}</span>
+            <ArrowRightIcon className="h-4 w-4 shrink-0 text-brand rtl:rotate-180" />
+          </Link>
         </div>
       </div>
 

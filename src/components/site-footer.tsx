@@ -92,6 +92,11 @@ export function SiteFooter() {
                   {copy.footer.allListings}
                 </Link>
               </li>
+              <li>
+                <Link href={`${base}/bulk-orders`} className="transition hover:text-brand">
+                  {copy.bulk.navLabel}
+                </Link>
+              </li>
             </ul>
           </div>
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ConfirmButton } from "@/components/admin/form-controls";
 import { MailIcon, PhoneIcon, SearchIcon, TrashIcon } from "@/components/icons";
+import { BULK_SUBJECT_PREFIX, isBulkSubject } from "@/lib/bulk-orders";
 import { deleteMessage, toggleMessageRead } from "@/lib/actions/messages";
 import { containsText, prisma } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
@@ -17,9 +18,12 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
   await requirePermission("messages");
   const { q, filter } = await searchParams;
   const unreadOnly = filter === "unread";
+  const bulkOnly = filter === "bulk";
+  const bulkWhere = { subject: { startsWith: BULK_SUBJECT_PREFIX } };
 
   const where: Record<string, unknown> = {};
   if (unreadOnly) where.read = false;
+  if (bulkOnly) Object.assign(where, bulkWhere);
   if (q) {
     where.OR = [
       { name: containsText(q) },
@@ -30,10 +34,11 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
     ];
   }
 
-  const [messages, total, unread] = await Promise.all([
+  const [messages, total, unread, bulk] = await Promise.all([
     prisma.message.findMany({ where, orderBy: { createdAt: "desc" }, take: 200 }),
     prisma.message.count(),
     prisma.message.count({ where: { read: false } }),
+    prisma.message.count({ where: bulkWhere }),
   ]);
 
   const productIds = [...new Set(messages.map((m) => m.productId).filter((id): id is string => Boolean(id)))];
@@ -45,6 +50,7 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
   const tabs = [
     { key: "", label: "All", count: total },
     { key: "unread", label: "Unread", count: unread },
+    { key: "bulk", label: "Bulk orders", count: bulk },
   ];
 
   return (
@@ -90,7 +96,7 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
               placeholder="Search messages…"
               className="field pl-9"
             />
-            {unreadOnly && <input type="hidden" name="filter" value="unread" />}
+            {(unreadOnly || bulkOnly) && <input type="hidden" name="filter" value={filter} />}
           </form>
         </div>
 
@@ -98,7 +104,7 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
           <div className="card px-6 py-16 text-center">
             <p className="text-sm font-semibold text-ink">No messages found</p>
             <p className="mt-1 text-sm text-muted">
-              {q || unreadOnly ? "Try a different search or filter." : "Enquiries from the contact form will appear here."}
+              {q || unreadOnly || bulkOnly ? "Try a different search or filter." : "Enquiries from the contact form will appear here."}
             </p>
           </div>
         ) : (
@@ -118,6 +124,9 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
                       />
                       <p className="truncate text-sm font-semibold text-ink">{message.name}</p>
                       {!message.read && <span className="badge bg-brand/10 text-brand">New</span>}
+                      {isBulkSubject(message.subject) && (
+                        <span className="badge bg-violet-50 text-violet-700 ring-1 ring-violet-200">Bulk order</span>
+                      )}
                       <span className="shrink-0 text-xs text-faint">{formatDateTime(message.createdAt)}</span>
                     </div>
 

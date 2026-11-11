@@ -46,7 +46,7 @@ function transport(config: SmtpConfig): Transporter {
   return transporter;
 }
 
-export type OutgoingMail = { to: string; subject: string; html: string; text: string };
+export type OutgoingMail = { to: string; subject: string; text: string; html?: string };
 
 /** Sends one email. Returns false (and logs) instead of throwing, so callers never fail on mail. */
 export async function sendMail(mail: OutgoingMail): Promise<boolean> {

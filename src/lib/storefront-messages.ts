@@ -80,6 +80,12 @@ const en = {
   // Order tracking
   trackMissing: "Please enter your order reference and mobile number.",
   trackNotFound: "We couldn't find an order with that reference and mobile number. Please check both and try again.",
+
+  // Bulk orders
+  bulkProductsRequired: "Please tell us which products you need.",
+  bulkQuantityInvalid: "Please enter a quantity of 2 or more.",
+  bulkSent: "Thanks — your bulk request is in. We'll get back to you with a quote shortly, usually the same day.",
+  bulkFields: { company: "company name", products: "product description", budget: "budget", details: "details" },
 };
 
 export type StorefrontMessages = typeof en;
@@ -146,6 +152,11 @@ const ar: StorefrontMessages = {
 
   trackMissing: "يرجى إدخال رقم مرجع الطلب ورقم الجوال.",
   trackNotFound: "لم نجد طلبًا بهذا المرجع ورقم الجوال. يرجى التحقق منهما والمحاولة مرة أخرى.",
+
+  bulkProductsRequired: "يرجى إخبارنا بالمنتجات التي تحتاجها.",
+  bulkQuantityInvalid: "يرجى إدخال كمية من 2 فأكثر.",
+  bulkSent: "شكرًا — وصلنا طلبك. سنرسل لك عرض السعر قريبًا، غالبًا في اليوم نفسه.",
+  bulkFields: { company: "اسم الشركة", products: "وصف المنتجات", budget: "الميزانية", details: "التفاصيل" },
 };
 
 const MESSAGES: Record<MessageLocale, StorefrontMessages> = { en, ar };

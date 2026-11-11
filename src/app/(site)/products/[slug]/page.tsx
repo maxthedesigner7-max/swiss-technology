@@ -9,6 +9,7 @@ import {
   ShieldCheckIcon,
   StarIcon,
   TruckIcon,
+  UsersIcon,
   WhatsAppIcon,
 } from "@/components/icons";
 import { InquiryForm } from "@/components/inquiry-form";
@@ -174,6 +175,13 @@ export default async function ProductPage({ params }: PageProps) {
               <span className="btn btn-outline cursor-not-allowed opacity-60">Out of stock</span>
             )}
           </div>
+          <Link
+            href={`/bulk-orders?product=${encodeURIComponent(product.name)}`}
+            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+          >
+            <UsersIcon className="h-4 w-4" />
+            Buying 5 or more? Request a bulk quote
+          </Link>
 
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <WishlistButton slug={product.slug} name={product.name} variant="full" className="flex-1" />
