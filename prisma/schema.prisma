@@ -24,6 +24,11 @@ model Product {
   storage     String?
   color       String?
   battery     String?
+  // Computer specs (optional; shown for laptops, desktops and the like)
+  processor   String? // e.g. "Intel Core i7-1165G7", "Apple M3 Pro"
+  ram         String? // e.g. "16GB"
+  graphics    String? // e.g. "NVIDIA RTX 3060 6GB"
+  screen      String? // e.g. "15.6\" FHD"
   description String
   // JSON-encoded arrays (SQLite has no array type)
   features    String   @default("[]")

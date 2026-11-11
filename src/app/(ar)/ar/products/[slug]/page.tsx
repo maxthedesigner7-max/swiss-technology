@@ -75,7 +75,11 @@ export default async function ArabicProductPage({ params }: PageProps) {
   const specs = [
     ["الماركة", product.brand],
     ["الفئة", category],
+    ["المعالج", product.processor],
+    ["الذاكرة (RAM)", product.ram],
     ["المساحة", product.storage],
+    ["كرت الشاشة", product.graphics],
+    ["الشاشة", product.screen],
     ["اللون", color],
     ["صحة البطارية", battery],
     ["الحالة", condition],

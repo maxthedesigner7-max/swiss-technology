@@ -60,7 +60,11 @@ export default async function ProductPage({ params }: PageProps) {
   const specs = [
     ["Brand", product.brand],
     ["Category", categoryLabel(product.category)],
+    ["Processor", product.processor],
+    ["RAM", product.ram],
     ["Storage", product.storage],
+    ["Graphics", product.graphics],
+    ["Screen", product.screen],
     ["Colour", product.color],
     ["Battery health", product.battery],
     ["Condition", product.condition],

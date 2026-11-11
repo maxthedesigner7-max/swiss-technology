@@ -82,7 +82,7 @@ export function ProductImportForm() {
             <p className="font-semibold text-ink">Required columns</p>
             <p className="mt-1 font-mono text-[11px]">name, brand, category, condition, price, stock</p>
             <p className="mt-2">
-              Optional: slug, oldPrice, costPrice, storage, color, battery, description, features, images,
+              Optional: slug, oldPrice, costPrice, storage, color, battery, processor, ram, graphics, screen, description, features, images,
               status, featured. Separate features/images with <span className="font-mono">|</span>.
             </p>
           </div>

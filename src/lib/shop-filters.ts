@@ -1,10 +1,11 @@
 import type { ProductView } from "@/lib/queries";
 import { CONDITIONS, inPriceBand, priceBand, PRICE_BANDS, type PriceBandKey } from "@/lib/site";
+import { processorFamily, ramKey, ramSize } from "@/lib/pc-specs";
 import { batteryPercent } from "@/lib/storefront";
 
 /**
  * The shop's filters, modelled on the big UAE stores: multi-select brand,
- * condition, storage and colour; price bands or a custom range; a battery
+ * condition, storage, processor, RAM and colour; price bands or a custom range; a battery
  * floor; in-stock and on-sale switches. Everything lives in the URL, so a
  * filtered page can be shared, bookmarked and opened without JavaScript.
  *
@@ -27,6 +28,8 @@ export type ShopFilters = {
   brands: string[];
   conditions: string[];
   storage: string[];
+  processors: string[];
+  ram: string[];
   colors: string[];
   battery?: number;
   inStock: boolean;
@@ -68,6 +71,8 @@ export function parseShopParams(params: ShopSearchParams): ShopFilters {
     brands: many(params.brand),
     conditions: many(params.condition).filter((c) => (CONDITIONS as readonly string[]).includes(c)),
     storage: many(params.storage).map((s) => storageKey(s) ?? s),
+    processors: many(params.cpu).slice(0, 12),
+    ram: many(params.ram).map((r) => ramKey(r) ?? r).slice(0, 12),
     colors: many(params.color),
     battery: (BATTERY_FLOORS as readonly number[]).includes(battery) ? battery : undefined,
     inStock: one(params.stock) === "1",
@@ -86,6 +91,8 @@ export function shopHref(base: string, filters: ShopFilters): string {
   set("brand", filters.brands.join(","));
   set("condition", filters.conditions.join(","));
   set("storage", filters.storage.join(","));
+  set("cpu", filters.processors.join(","));
+  set("ram", filters.ram.join(","));
   set("color", filters.colors.join(","));
   set("price", filters.price);
   set("min", filters.min);
@@ -111,6 +118,8 @@ export function clearedFilters(filters: ShopFilters): ShopFilters {
     brands: [],
     conditions: [],
     storage: [],
+    processors: [],
+    ram: [],
     colors: [],
     inStock: false,
     deals: false,
@@ -122,6 +131,8 @@ export function activeFilterCount(filters: ShopFilters): number {
     filters.brands.length +
     filters.conditions.length +
     filters.storage.length +
+    filters.processors.length +
+    filters.ram.length +
     filters.colors.length +
     (filters.price || filters.min !== undefined || filters.max !== undefined ? 1 : 0) +
     (filters.battery ? 1 : 0) +
@@ -177,7 +188,18 @@ export function colorFamily(color: string | null | undefined): ColorFamilyKey | 
 /* Matching, sorting and counts                                      */
 /* ---------------------------------------------------------------- */
 
-type Facet = "category" | "price" | "brand" | "condition" | "storage" | "color" | "battery" | "stock" | "deals";
+type Facet =
+  | "category"
+  | "price"
+  | "brand"
+  | "condition"
+  | "storage"
+  | "processor"
+  | "ram"
+  | "color"
+  | "battery"
+  | "stock"
+  | "deals";
 
 export function discountPercent(product: ProductView): number {
   return product.oldPrice && product.oldPrice > product.price
@@ -187,7 +209,18 @@ export function discountPercent(product: ProductView): number {
 
 function matchesSearch(product: ProductView, q: string): boolean {
   const needle = q.toLowerCase();
-  return [product.name, product.brand, product.description, product.color, product.colorAr, product.storage]
+  return [
+    product.name,
+    product.brand,
+    product.description,
+    product.color,
+    product.colorAr,
+    product.storage,
+    product.processor,
+    product.ram,
+    product.graphics,
+    product.screen,
+  ]
     .some((field) => field?.toLowerCase().includes(needle));
 }
 
@@ -198,6 +231,10 @@ function matches(product: ProductView, f: ShopFilters, skip?: Facet): boolean {
   if (skip !== "brand" && f.brands.length && !f.brands.includes(product.brand)) return false;
   if (skip !== "condition" && f.conditions.length && !f.conditions.includes(product.condition)) return false;
   if (skip !== "storage" && f.storage.length && !f.storage.includes(storageKey(product.storage) ?? "")) return false;
+  if (skip !== "processor" && f.processors.length && !f.processors.includes(processorFamily(product.processor) ?? "")) {
+    return false;
+  }
+  if (skip !== "ram" && f.ram.length && !f.ram.includes(ramKey(product.ram) ?? "")) return false;
   if (skip !== "color" && f.colors.length && !f.colors.includes(colorFamily(product.color) ?? "")) return false;
   if (skip !== "price") {
     const band = f.price ? priceBand(f.price) : undefined;
@@ -232,6 +269,8 @@ export type ShopFacets = {
   brands: FacetCount[];
   conditions: FacetCount[];
   storage: FacetCount[];
+  processors: FacetCount[];
+  ram: FacetCount[];
   colors: FacetCount<ColorFamilyKey>[];
   priceBands: FacetCount<PriceBandKey>[];
   battery: FacetCount<string>[];
@@ -259,6 +298,8 @@ export function buildFacets(all: ProductView[], f: ShopFilters, categoryKeys: st
   const conditionCounts = tally(pool("condition").map((p) => p.condition));
   const storagePool = pool("storage");
   const storageCounts = tally(storagePool.map((p) => storageKey(p.storage)));
+  const processorCounts = tally(pool("processor").map((p) => processorFamily(p.processor)));
+  const ramCounts = tally(pool("ram").map((p) => ramKey(p.ram)));
   const colorCounts = tally(pool("color").map((p) => colorFamily(p.color)));
   const pricePool = pool("price");
   const batteryPool = pool("battery").map((p) => batteryPercent(p.battery));
@@ -267,6 +308,8 @@ export function buildFacets(all: ProductView[], f: ShopFilters, categoryKeys: st
   // the other filters rule it out), so the panel doesn't jump around.
   const allBrands = [...new Set(all.map((p) => p.brand))];
   const allStorage = [...new Set(all.map((p) => storageKey(p.storage)).filter((s): s is string => Boolean(s)))];
+  const allProcessors = [...new Set(all.map((p) => processorFamily(p.processor)).filter((s): s is string => Boolean(s)))];
+  const allRam = [...new Set(all.map((p) => ramKey(p.ram)).filter((s): s is string => Boolean(s)))];
   const allColors = new Set(all.map((p) => colorFamily(p.color)).filter(Boolean));
   const prices = all.map((p) => p.price);
 
@@ -279,6 +322,10 @@ export function buildFacets(all: ProductView[], f: ShopFilters, categoryKeys: st
     storage: allStorage
       .sort((a, b) => storageRank(a) - storageRank(b))
       .map((key) => ({ key, count: storageCounts.get(key) ?? 0 })),
+    processors: allProcessors
+      .map((key) => ({ key, count: processorCounts.get(key) ?? 0 }))
+      .sort((a, b) => a.key.localeCompare(b.key, "en", { numeric: true })),
+    ram: allRam.sort((a, b) => ramSize(a) - ramSize(b)).map((key) => ({ key, count: ramCounts.get(key) ?? 0 })),
     colors: COLOR_FAMILIES.filter((family) => allColors.has(family.key)).map((family) => ({
       key: family.key,
       count: colorCounts.get(family.key) ?? 0,

@@ -14,6 +14,10 @@ export type ProductView = {
   storage: string | null;
   color: string | null;
   battery: string | null;
+  processor: string | null;
+  ram: string | null;
+  graphics: string | null;
+  screen: string | null;
   description: string;
   features: string[];
   descriptionAr: string | null;
@@ -41,6 +45,10 @@ type RawProduct = {
   storage: string | null;
   color: string | null;
   battery: string | null;
+  processor: string | null;
+  ram: string | null;
+  graphics: string | null;
+  screen: string | null;
   description: string;
   features: string;
   descriptionAr: string | null;
@@ -73,6 +81,10 @@ export const PUBLIC_PRODUCT_SELECT = {
   storage: true,
   color: true,
   battery: true,
+  processor: true,
+  ram: true,
+  graphics: true,
+  screen: true,
   description: true,
   features: true,
   descriptionAr: true,

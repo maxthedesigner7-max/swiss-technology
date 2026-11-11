@@ -94,6 +94,10 @@ export async function saveProduct(_prev: ProductFormState, formData: FormData): 
     storage: str(formData, "storage") || null,
     color: str(formData, "color") || null,
     battery: str(formData, "battery") || null,
+    processor: str(formData, "processor").slice(0, 80) || null,
+    ram: str(formData, "ram").slice(0, 40) || null,
+    graphics: str(formData, "graphics").slice(0, 80) || null,
+    screen: str(formData, "screen").slice(0, 60) || null,
     description,
     features: JSON.stringify(linesToList(str(formData, "features"))),
     images: JSON.stringify(normalizeImages(str(formData, "images"))),
@@ -598,6 +602,10 @@ type NormalizedImportRow = {
   storage: string | null;
   color: string | null;
   battery: string | null;
+  processor: string | null;
+  ram: string | null;
+  graphics: string | null;
+  screen: string | null;
   description: string;
   features: string[];
   images: string[];
@@ -734,6 +742,10 @@ function validateImportRow(
       storage: String(rawField(raw, "storage") ?? "").trim() || null,
       color: String(rawField(raw, "color") ?? rawField(raw, "colour") ?? "").trim() || null,
       battery: String(rawField(raw, "battery") ?? "").trim() || null,
+      processor: String(rawField(raw, "processor") ?? "").trim().slice(0, 80) || null,
+      ram: String(rawField(raw, "ram") ?? "").trim().slice(0, 40) || null,
+      graphics: String(rawField(raw, "graphics") ?? "").trim().slice(0, 80) || null,
+      screen: String(rawField(raw, "screen") ?? "").trim().slice(0, 60) || null,
       description: String(rawField(raw, "description") ?? "").trim(),
       features: csvList(rawField(raw, "features"), 40),
       images: csvList(rawField(raw, "images"), MAX_IMAGES),
@@ -840,6 +852,10 @@ export async function importProducts(
           storage: row.storage,
           color: row.color,
           battery: row.battery,
+          processor: row.processor,
+          ram: row.ram,
+          graphics: row.graphics,
+          screen: row.screen,
           description: row.description,
           features: JSON.stringify(row.features),
           images: JSON.stringify(row.images),

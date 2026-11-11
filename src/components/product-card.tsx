@@ -5,6 +5,7 @@ import Link from "next/link";
 import { formatAED } from "@/lib/format";
 import type { ProductView } from "@/lib/queries";
 import { useCategoryLabel } from "@/components/categories-provider";
+import { cardSpecLine } from "@/lib/pc-specs";
 import { CONDITION_STYLES } from "@/lib/site";
 import { WishlistButton } from "@/components/wishlist-button";
 import { AddToCartButton } from "@/components/add-to-cart";
@@ -93,7 +94,7 @@ export function ProductCard({
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-[11px] text-muted">
           <span className="truncate">
-            {[product.storage, color].filter(Boolean).join(" · ") || copy.product.certifiedPreOwned}
+            {cardSpecLine(product, "RAM") ?? ([product.storage, color].filter(Boolean).join(" · ") || copy.product.certifiedPreOwned)}
           </span>
           <span className={product.stock > 0 ? "shrink-0 font-medium text-emerald-600" : "shrink-0 text-faint"}>
             {product.stock > 0 ? copy.product.inStock : copy.product.sold}

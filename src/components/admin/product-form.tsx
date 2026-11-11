@@ -24,6 +24,10 @@ export type ProductFormValues = {
   storage: string | null;
   color: string | null;
   battery: string | null;
+  processor: string | null;
+  ram: string | null;
+  graphics: string | null;
+  screen: string | null;
   description: string;
   features: string[];
   descriptionAr: string | null;
@@ -48,6 +52,10 @@ const EMPTY: ProductFormValues = {
   storage: "",
   color: "",
   battery: "",
+  processor: "",
+  ram: "",
+  graphics: "",
+  screen: "",
   description: "",
   features: [],
   images: [],
@@ -325,6 +333,61 @@ export function ProductForm({ product, categories }: { product?: ProductFormValu
                 defaultValue={values.battery ?? ""}
                 placeholder="91%"
               />
+            </div>
+          </div>
+
+          <div className="mt-5 border-t border-line pt-5">
+            <h3 className="text-xs font-semibold text-ink">Computer specs</h3>
+            <p className="mt-0.5 text-xs text-faint">
+              For laptops, desktops and other computers. Leave empty for phones and accessories. Shoppers can filter the shop
+              by processor family and RAM.
+            </p>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="label" htmlFor="processor">
+                  Processor
+                </label>
+                <input
+                  id="processor"
+                  name="processor"
+                  className="field"
+                  maxLength={80}
+                  defaultValue={values.processor ?? ""}
+                  placeholder="Intel Core i7-1165G7 / Apple M3 Pro"
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="ram">
+                  RAM
+                </label>
+                <input id="ram" name="ram" className="field" maxLength={40} defaultValue={values.ram ?? ""} placeholder="16GB DDR4" />
+              </div>
+              <div>
+                <label className="label" htmlFor="graphics">
+                  Graphics
+                </label>
+                <input
+                  id="graphics"
+                  name="graphics"
+                  className="field"
+                  maxLength={80}
+                  defaultValue={values.graphics ?? ""}
+                  placeholder="NVIDIA RTX 3060 6GB / Intel Iris Xe"
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="screen">
+                  Screen
+                </label>
+                <input
+                  id="screen"
+                  name="screen"
+                  className="field"
+                  maxLength={60}
+                  defaultValue={values.screen ?? ""}
+                  placeholder='15.6" Full HD 144Hz'
+                />
+              </div>
             </div>
           </div>
 

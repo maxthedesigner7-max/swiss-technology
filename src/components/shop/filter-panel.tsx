@@ -272,40 +272,35 @@ export function FilterPanel({
         </div>
       </Section>
 
+      {facets.processors.length > 0 && (
+        <Section title={t.processor} selected={filters.processors.length}>
+          <ChipOptions
+            options={facets.processors}
+            selected={filters.processors}
+            hrefFor={(key) => href({ processors: toggled(filters.processors, key) })}
+          />
+        </Section>
+      )}
+
+      {facets.ram.length > 0 && (
+        <Section title={t.ram} selected={filters.ram.length}>
+          <ChipOptions
+            options={facets.ram}
+            selected={filters.ram}
+            label={(key) => key.replace(/(\d)(GB|TB)/, "$1 $2")}
+            hrefFor={(key) => href({ ram: toggled(filters.ram, key) })}
+          />
+        </Section>
+      )}
+
       {facets.storage.length > 0 && (
         <Section title={t.storage} selected={filters.storage.length}>
-          <div className="flex flex-wrap gap-2">
-            {facets.storage.map((size) => {
-              const on = filters.storage.includes(size.key);
-              const cls = `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                on
-                  ? "border-brand bg-brand/8 text-brand shadow-sm shadow-brand/15"
-                  : "border-line bg-white text-ink-soft hover:-translate-y-0.5 hover:border-brand/30 hover:text-brand"
-              }`;
-              const body = (
-                <>
-                  <span dir="ltr">{size.key.replace(/(\d)(GB|TB)/, "$1 $2")}</span>
-                  <span className={`text-[10px] font-medium ${on ? "text-brand/70" : "text-faint"}`}>{size.count}</span>
-                </>
-              );
-              return !on && size.count === 0 ? (
-                <span key={size.key} className={`${cls} cursor-not-allowed opacity-40`} aria-disabled="true">
-                  {body}
-                </span>
-              ) : (
-                <Link
-                  key={size.key}
-                  href={href({ storage: toggled(filters.storage, size.key) })}
-                  scroll={false} prefetch={false}
-                  role="checkbox"
-                  aria-checked={on}
-                  className={cls}
-                >
-                  {body}
-                </Link>
-              );
-            })}
-          </div>
+          <ChipOptions
+            options={facets.storage}
+            selected={filters.storage}
+            label={(key) => key.replace(/(\d)(GB|TB)/, "$1 $2")}
+            hrefFor={(key) => href({ storage: toggled(filters.storage, key) })}
+          />
         </Section>
       )}
 
@@ -410,6 +405,16 @@ export function activeChips(copy: Copy, filters: ShopFilters): { key: string; la
       href: href({ conditions: toggled(filters.conditions, grade) }),
     });
   }
+  for (const family of filters.processors) {
+    chips.push({ key: `p-${family}`, label: family, href: href({ processors: toggled(filters.processors, family) }) });
+  }
+  for (const size of filters.ram) {
+    chips.push({
+      key: `r-${size}`,
+      label: `${size.replace(/(\d)(GB|TB)/, "$1 $2")} RAM`,
+      href: href({ ram: toggled(filters.ram, size) }),
+    });
+  }
   for (const size of filters.storage) {
     chips.push({ key: `s-${size}`, label: size.replace(/(\d)(GB|TB)/, "$1 $2"), href: href({ storage: toggled(filters.storage, size) }) });
   }
@@ -424,4 +429,53 @@ export function activeChips(copy: Copy, filters: ShopFilters): { key: string; la
   if (filters.inStock) chips.push({ key: "stock", label: t.inStockOnly, href: href({ inStock: false }) });
   if (filters.deals) chips.push({ key: "deals", label: t.onSale, href: href({ deals: false }) });
   return chips;
+}
+
+/** Pill options for a multi-select facet (processor, RAM, storage) with live counts. */
+function ChipOptions({
+  options,
+  selected,
+  hrefFor,
+  label = (key) => key,
+}: {
+  options: { key: string; count: number }[];
+  selected: string[];
+  hrefFor: (key: string) => string;
+  label?: (key: string) => string;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((option) => {
+        const on = selected.includes(option.key);
+        const cls = `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+          on
+            ? "border-brand bg-brand/8 text-brand shadow-sm shadow-brand/15"
+            : "border-line bg-white text-ink-soft hover:-translate-y-0.5 hover:border-brand/30 hover:text-brand"
+        }`;
+        const body = (
+          <>
+            <span dir="ltr">{label(option.key)}</span>
+            <span className={`text-[10px] font-medium ${on ? "text-brand/70" : "text-faint"}`}>{option.count}</span>
+          </>
+        );
+        return !on && option.count === 0 ? (
+          <span key={option.key} className={`${cls} cursor-not-allowed opacity-40`} aria-disabled="true">
+            {body}
+          </span>
+        ) : (
+          <Link
+            key={option.key}
+            href={hrefFor(option.key)}
+            scroll={false}
+            prefetch={false}
+            role="checkbox"
+            aria-checked={on}
+            className={cls}
+          >
+            {body}
+          </Link>
+        );
+      })}
+    </div>
+  );
 }
