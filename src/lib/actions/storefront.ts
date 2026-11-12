@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import { getActiveSale, withSale } from "@/lib/banners";
 import { BULK_LIMITS, BULK_SUBJECT_PREFIX } from "@/lib/bulk-orders";
 import { linkCustomer } from "@/lib/customers";
 import { prisma } from "@/lib/db";
@@ -105,8 +106,10 @@ export async function reserveProduct(_prev: FormState, formData: FormData): Prom
   ], t.tooLong);
   if (tooLong) return { ok: false, message: tooLong };
 
-  const product = await prisma.product.findUnique({ where: { slug } });
-  if (!product || product.status !== "active") return { ok: false, message: t.notListed };
+  const listing = await prisma.product.findUnique({ where: { slug } });
+  if (!listing || listing.status !== "active") return { ok: false, message: t.notListed };
+  // Reserved at the sale price while a store-wide sale runs.
+  const product = withSale(listing, await getActiveSale());
   if (product.stock < 1) return { ok: false, message: t.reserveOutOfStock };
 
   const customerId = await linkCustomer(prisma, {

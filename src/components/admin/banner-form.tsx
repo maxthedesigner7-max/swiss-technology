@@ -289,6 +289,31 @@ export function BannerForm({ initial, cancelHref }: { initial: BannerFormValues;
             </label>
           </div>
         </div>
+        <div className="mt-5 rounded-lg border border-line bg-surface/60 p-4">
+          <label className="label" htmlFor={`banner-${values.id ?? "new"}-sale`}>
+            Store-wide sale while this banner is live (optional)
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              id={`banner-${values.id ?? "new"}-sale`}
+              type="number"
+              name="salePercent"
+              min={1}
+              max={90}
+              step={1}
+              inputMode="numeric"
+              value={values.salePercent}
+              onChange={text("salePercent")}
+              className="field w-24"
+              placeholder="—"
+            />
+            <span className="text-sm text-ink-soft">% off every in-stock product</span>
+          </div>
+          <p className="mt-2 text-xs text-faint">
+            Prices drop by this much — shown with the normal price crossed out and charged at checkout — from the start
+            date until the end date, then go back by themselves. Leave empty for a banner without a sale.
+          </p>
+        </div>
         <p className="mt-2 text-xs text-faint">
           Leave the dates empty to show it until you switch it off. A banner with dates appears and disappears by itself.
         </p>

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { logActivity } from "@/lib/activity";
+import { getActiveSale, withSale } from "@/lib/banners";
 import { linkCustomer } from "@/lib/customers";
 import { prisma } from "@/lib/db";
 import { evaluateDiscount, normalizeDiscountCode } from "@/lib/discounts";
@@ -189,9 +190,13 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const lines = parseLines(str(formData, "items"));
   if (lines.length === 0) return { ok: false, message: t.cartEmpty, values };
 
-  const products = await prisma.product.findMany({
-    where: { slug: { in: lines.map((line) => line.slug) }, status: "active" },
-  });
+  // Charged at the sale price while a store-wide sale runs, same as the shop shows.
+  const sale = await getActiveSale();
+  const products = (
+    await prisma.product.findMany({
+      where: { slug: { in: lines.map((line) => line.slug) }, status: "active" },
+    })
+  ).map((product) => withSale(product, sale));
   const bySlug = new Map(products.map((product) => [product.slug, product]));
 
   for (const line of lines) {

@@ -55,6 +55,7 @@ type BannerData = {
   image: string | null;
   theme: string;
   showCountdown: boolean;
+  salePercent: number | null;
   startsAt: Date | null;
   endsAt: Date | null;
   active: boolean;
@@ -99,6 +100,12 @@ function readBanner(formData: FormData): BannerData {
   const showCountdown = formData.get("showCountdown") === "on";
   if (showCountdown && !endsAt) fail("Set an end date to show a countdown.");
 
+  const rawSale = str(formData, "salePercent");
+  const salePercent = rawSale ? Number(rawSale) : null;
+  if (salePercent !== null && (!Number.isInteger(salePercent) || salePercent < 1 || salePercent > 90)) {
+    fail("The sale has to be a whole number between 1 and 90 percent, or empty for no sale.");
+  }
+
   return {
     title,
     titleAr: arabic("titleAr", BANNER_LIMITS.title, "headline"),
@@ -112,6 +119,7 @@ function readBanner(formData: FormData): BannerData {
     image,
     theme: bannerTheme(str(formData, "theme")),
     showCountdown,
+    salePercent,
     startsAt,
     endsAt,
     active: formData.get("active") === "on",
@@ -139,7 +147,7 @@ export async function saveBanner(_prev: BannerFormState, formData: FormData): Pr
       action: "banner.updated",
       entityType: "settings",
       entityId: id,
-      summary: `Home banner updated: ${data.title}${data.active ? "" : " (switched off)"}`,
+      summary: `Home banner updated: ${data.title}${data.salePercent ? ` (${data.salePercent}% off sale)` : ""}${data.active ? "" : " (switched off)"}`,
     });
   } else {
     // New banners go first: a campaign is usually the most urgent thing to show.
@@ -150,7 +158,7 @@ export async function saveBanner(_prev: BannerFormState, formData: FormData): Pr
       action: "banner.created",
       entityType: "settings",
       entityId: created.id,
-      summary: `Home banner added: ${data.title}`,
+      summary: `Home banner added: ${data.title}${data.salePercent ? ` (${data.salePercent}% off sale)` : ""}`,
     });
   }
 

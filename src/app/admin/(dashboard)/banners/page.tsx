@@ -42,6 +42,7 @@ export default async function AdminBannersPage({ searchParams }: { searchParams:
     prisma.product.count({ where: { status: "active", featured: true, stock: { gt: 0 } } }),
   ]);
   const live = banners.filter((banner) => bannerStatus(banner, now) === "live");
+  const sale = Math.max(0, ...live.map((banner) => banner.salePercent ?? 0));
   const presets = bannerPresets(now);
   const preset = presets.find((entry) => entry.key === params.preset);
   const adding = Boolean(params.new || preset);
@@ -63,6 +64,7 @@ export default async function AdminBannersPage({ searchParams }: { searchParams:
     endsAt: toUaeInput(banner.endsAt),
     showCountdown: banner.showCountdown,
     active: banner.active,
+    salePercent: banner.salePercent ? String(banner.salePercent) : "",
   });
 
   return (
@@ -135,6 +137,9 @@ export default async function AdminBannersPage({ searchParams }: { searchParams:
               <>No banner is live, so the slider shows featured products only.</>
             )}{" "}
             {featured} featured product{featured === 1 ? " is" : "s are"} in stock.{" "}
+            {sale > 0 && (
+              <strong className="font-semibold text-brand">A {sale}% store-wide sale is running now. </strong>
+            )}
             <Link href="/" target="_blank" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
               Open the home page
               <ExternalLinkIcon className="h-3.5 w-3.5" />
@@ -166,6 +171,9 @@ export default async function AdminBannersPage({ searchParams }: { searchParams:
                       <span className="font-mono text-xs text-faint">#{index + 1}</span>
                       <span className="truncate text-sm font-semibold text-ink">{banner.title}</span>
                       <span className={`badge ${STATUS[status].className}`}>{STATUS[status].label}</span>
+                      {banner.salePercent ? (
+                        <span className="badge bg-brand text-white">{banner.salePercent}% off sale</span>
+                      ) : null}
                       {banner.showCountdown && <span className="badge bg-red-50 text-red-700 ring-1 ring-red-200">Countdown</span>}
                       {!banner.titleAr && <span className="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200">No Arabic headline</span>}
                     </div>

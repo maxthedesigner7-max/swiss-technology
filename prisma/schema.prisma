@@ -448,6 +448,7 @@ model Banner {
   image         String? // optional photo shown beside the text
   theme         String    @default("red") // red | dark | light
   showCountdown Boolean   @default(false) // count down to endsAt
+  salePercent   Int? // while live: this % off every in-stock product (the biggest live one wins)
   startsAt      DateTime?
   endsAt        DateTime?
   active        Boolean   @default(true)

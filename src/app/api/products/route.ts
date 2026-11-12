@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { PUBLIC_PRODUCT_SELECT, toProductView } from "@/lib/queries";
+import { PUBLIC_PRODUCT_SELECT, toPricedProductViews } from "@/lib/queries";
 
 /** Live price and stock for the cart, wishlist and checkout: public fields only. */
 export async function GET(request: Request) {
@@ -21,7 +21,7 @@ export async function GET(request: Request) {
   });
 
   return NextResponse.json(
-    { products: products.map(toProductView) },
+    { products: await toPricedProductViews(products) },
     { headers: { "cache-control": "private, no-store" } },
   );
 }

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { getActiveSale, withSale } from "@/lib/banners";
 import { prisma } from "@/lib/db";
 import { parseJsonArray } from "@/lib/format";
 
@@ -113,6 +114,14 @@ export function toProductView(p: RawProduct): ProductView {
   return toView(p);
 }
 
+/** Product views with any running store-wide sale applied (see Admin → Home banners). */
+async function priced(rows: RawProduct[]): Promise<ProductView[]> {
+  const sale = await getActiveSale();
+  return rows.map((row) => withSale(toView(row), sale));
+}
+
+export { priced as toPricedProductViews };
+
 /** Cached per request: the storefront layout (menu) and the page share one query. */
 export const getAllActiveProducts = cache(async () => {
   const products = await prisma.product.findMany({
@@ -120,7 +129,7 @@ export const getAllActiveProducts = cache(async () => {
     where: { status: "active" },
     orderBy: { createdAt: "desc" },
   });
-  return products.map(toView);
+  return priced(products);
 });
 
 /** Cached per request: the header, the page and the footer all show it. */
@@ -139,7 +148,7 @@ export async function getFeaturedProducts(limit = 3) {
     orderBy: { createdAt: "desc" },
     take: limit,
   });
-  if (featured.length >= limit) return featured.map(toView);
+  if (featured.length >= limit) return priced(featured);
 
   const filler = await prisma.product.findMany({
     select: PUBLIC_PRODUCT_SELECT,
@@ -147,7 +156,7 @@ export async function getFeaturedProducts(limit = 3) {
     orderBy: { createdAt: "desc" },
     take: limit - featured.length,
   });
-  return [...featured, ...filler].map(toView);
+  return priced([...featured, ...filler]);
 }
 
 export async function getNewArrivals(limit = 8) {
@@ -157,7 +166,7 @@ export async function getNewArrivals(limit = 8) {
     orderBy: { createdAt: "desc" },
     take: limit,
   });
-  return products.map(toView);
+  return priced(products);
 }
 
 /** Cached per request: the page and its metadata share one lookup. */
@@ -165,7 +174,7 @@ export const getProductBySlug = cache(async (slug: string) => {
   const product = await prisma.product.findUnique({ where: { slug }, select: PUBLIC_PRODUCT_SELECT });
   // Drafts aren't published yet; sold listings stay reachable (shown as sold out).
   if (!product || product.status === "draft") return null;
-  return toView(product);
+  return withSale(toView(product), await getActiveSale());
 });
 
 export async function getRelatedProducts(category: string, excludeId: string, limit = 4) {
@@ -175,7 +184,7 @@ export async function getRelatedProducts(category: string, excludeId: string, li
     orderBy: { createdAt: "desc" },
     take: limit,
   });
-  return products.map(toView);
+  return priced(products);
 }
 
 export async function getCategoryCounts(): Promise<Record<string, number>> {

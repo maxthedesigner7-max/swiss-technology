@@ -107,6 +107,8 @@ export type BannerFormValues = {
   endsAt: string;
   showCountdown: boolean;
   active: boolean;
+  /** Whole-number percent off every in-stock product while live; "" for none. */
+  salePercent: string;
 };
 
 export const EMPTY_BANNER: BannerFormValues = {
@@ -125,6 +127,7 @@ export const EMPTY_BANNER: BannerFormValues = {
   endsAt: "",
   showCountdown: false,
   active: true,
+  salePercent: "",
 };
 
 export type BannerPreset = {
@@ -142,6 +145,7 @@ export type BannerPreset = {
     href: string;
     theme: BannerTheme;
     showCountdown: boolean;
+    salePercent: string;
     startsAt: string;
     endsAt: string;
   };
@@ -167,13 +171,14 @@ export function bannerPresets(now = new Date()): BannerPreset[] {
         eyebrowAr: "الجمعة البيضاء",
         title: "White Friday deals on graded tech",
         titleAr: "عروض الجمعة البيضاء على الأجهزة المصنّفة",
-        subtitle: "Extra savings on inspected iPhones, iPads and laptops — while stock lasts.",
-        subtitleAr: "توفير إضافي على أجهزة آيفون وآيباد واللابتوب المفحوصة — حتى نفاد الكمية.",
+        subtitle: "10% off every in-stock device — iPhones, iPads, laptops and more.",
+        subtitleAr: "خصم 10% على كل الأجهزة المتوفرة — آيفون وآيباد ولابتوب والمزيد.",
         ctaLabel: "Shop the deals",
         ctaLabelAr: "تسوّق العروض",
         href: "/shop?deals=1&sort=discount",
         theme: "dark",
         showCountdown: true,
+        salePercent: "10",
         startsAt: `${whiteFriday}-11-26T00:00`,
         endsAt: `${whiteFriday}-11-30T23:59`,
       },
@@ -186,13 +191,14 @@ export function bannerPresets(now = new Date()): BannerPreset[] {
         eyebrowAr: "عيد الاتحاد",
         title: "Celebrate UAE National Day",
         titleAr: "احتفل معنا باليوم الوطني",
-        subtitle: "Special prices on graded devices, all week at our Sharjah store and online.",
-        subtitleAr: "أسعار خاصة على الأجهزة المصنّفة طوال الأسبوع في متجرنا بالشارقة وعبر الإنترنت.",
+        subtitle: "10% off every in-stock device, in our Sharjah store and online.",
+        subtitleAr: "خصم 10% على كل الأجهزة المتوفرة، في متجرنا بالشارقة وعبر الإنترنت.",
         ctaLabel: "Shop now",
         ctaLabelAr: "تسوّق الآن",
         href: "/shop?deals=1&sort=discount",
         theme: "red",
         showCountdown: true,
+        salePercent: "10",
         startsAt: `${nationalDay}-11-30T00:00`,
         endsAt: `${nationalDay}-12-03T23:59`,
       },
