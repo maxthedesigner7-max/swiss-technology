@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_Arabic, Nunito_Sans } from "next/font/google";
 import "./globals.css";
 import { LOCALE_HEADER } from "@/lib/locale-header";
 import { SITE } from "@/lib/site";
@@ -13,6 +13,18 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Storefront type: a rounded, friendly retail sans, with a matching Arabic
+// face for the /ar pages. The admin panel keeps Geist.
+const storeSans = Nunito_Sans({
+  variable: "--font-store",
+  subsets: ["latin"],
+});
+
+const storeArabic = Noto_Sans_Arabic({
+  variable: "--font-store-ar",
+  subsets: ["arabic"],
 });
 
 export const metadata: Metadata = {
@@ -40,7 +52,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html
       lang={lang}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${storeSans.variable} ${storeArabic.variable} h-full antialiased`}
       data-scroll-behavior="smooth"
     >
       <body className="flex min-h-full flex-col">{children}</body>

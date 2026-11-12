@@ -192,7 +192,7 @@ export function CartView({ settings }: { settings: StoreSettings }) {
           })}
         </div>
 
-        <aside className="card sticky top-32 p-5">
+        <aside className="card sticky top-[86px] p-5">
           <h2 className="text-sm font-semibold text-ink">{copy.cart.orderSummary}</h2>
 
           <dl className="mt-4 space-y-2 text-sm">

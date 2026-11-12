@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import { ViewTransition } from "react";
 import { CategoriesProvider } from "@/components/categories-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { CartToast } from "@/components/store/cart-toast";
+import { FloatingActions } from "@/components/store/floating-actions";
 import { VisitTracker } from "@/components/visit-tracker";
 import { CopyProvider } from "@/i18n/provider";
 import { getVisibleCategories } from "@/lib/categories";
-import { getInStockUnits } from "@/lib/queries";
+import { getAllActiveProducts } from "@/lib/queries";
+import { getStoreSettings } from "@/lib/settings";
+import { enabledPaymentOptions } from "@/lib/store-config";
+import { buildMenu } from "@/lib/store-menu";
 
 export const dynamic = "force-dynamic";
 
@@ -20,15 +26,25 @@ export const metadata: Metadata = {
 
 export default async function ArabicLayout({ children }: { children: React.ReactNode }) {
   // If the database is briefly unreachable the frame still renders; the page shows the error.
-  const [inStock, categories] = await Promise.all([getInStockUnits().catch(() => 0), getVisibleCategories()]);
+  const [products, categories, settings] = await Promise.all([
+    getAllActiveProducts().catch(() => []),
+    getVisibleCategories(),
+    getStoreSettings(),
+  ]);
+  const payments = enabledPaymentOptions(settings).map((option) => option.value);
 
   return (
     <CopyProvider locale="ar">
       <CategoriesProvider categories={categories}>
       <div dir="rtl" lang="ar" className="storefront flex min-h-screen flex-col">
-        <SiteHeader inStock={inStock} />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+        <SiteHeader menu={buildMenu(products, categories)} />
+        {/* Page changes cross-fade under the fixed header (see "Page transitions" in globals.css). */}
+        <ViewTransition default="page">
+          <main className="flex-1">{children}</main>
+        </ViewTransition>
+        <SiteFooter payments={payments} />
+        <FloatingActions />
+        <CartToast />
         <VisitTracker />
       </div>
       </CategoriesProvider>

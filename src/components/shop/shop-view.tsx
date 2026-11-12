@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { CloseIcon, FilterIcon, PackageIcon } from "@/components/icons";
-import { GlowBackdrop } from "@/components/premium";
 import { ProductCard } from "@/components/product-card";
 import { FilterDrawer } from "@/components/shop/filter-drawer";
 import { activeChips, FilterPanel } from "@/components/shop/filter-panel";
@@ -41,37 +40,29 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
 
   return (
     <>
-      <div className="relative overflow-hidden border-b border-line bg-surface">
-        <GlowBackdrop />
-        <div className="container-page relative py-6 sm:py-12">
-          <nav
-            className="animate-rise inline-flex items-center rounded-full border border-line bg-white/80 px-3 py-1 text-xs text-muted backdrop-blur"
-            aria-label="Breadcrumb"
-          >
-            <Link href={`${base}/`} className="transition hover:text-brand">
-              {copy.nav.home}
-            </Link>
-            <span className="mx-1.5">/</span>
-            <Link href={`${base}/shop`} className={filters.category ? "transition hover:text-brand" : "text-ink"}>
-              {copy.nav.shop}
-            </Link>
-            {filters.category && (
-              <>
-                <span className="mx-1.5">/</span>
-                <span className="text-ink">{heading}</span>
-              </>
-            )}
-          </nav>
-          <h1 className="animate-rise mt-3 text-3xl font-bold tracking-tight [--delay:100ms] sm:text-5xl">
-            <span className="text-gradient-brand">{heading}</span>
-          </h1>
-          <p className="animate-rise mt-3 hidden max-w-2xl text-sm text-muted [--delay:200ms] sm:block sm:text-base">
-            {t.subtitle}
-          </p>
-        </div>
+      <div className="container-page pt-4">
+        <nav className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted" aria-label="Breadcrumb">
+          <Link href={`${base}/`} className="transition hover:text-brand">
+            {copy.nav.home}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link href={`${base}/shop`} className={filters.category ? "transition hover:text-brand" : "text-brand"}>
+            {copy.nav.shop}
+          </Link>
+          {filters.category && (
+            <>
+              <span aria-hidden="true">/</span>
+              <span className="text-brand">{heading}</span>
+            </>
+          )}
+        </nav>
+        <h1 className="mt-3 text-2xl font-normal text-ink sm:text-[28px]">
+          {heading} <span className="text-faint">({products.length})</span>
+        </h1>
+        <p className="mt-1 hidden max-w-3xl text-sm text-muted sm:block">{t.subtitle}</p>
       </div>
 
-      <div className="container-page py-5 sm:py-8">
+      <div className="container-page py-5">
         {/* Categories: quick switching, with how many devices each has under the current filters. */}
         <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {[{ key: undefined as string | undefined, count: allCount }, ...facets.categories].map((category) => {
@@ -81,10 +72,10 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
                 key={category.key ?? "all"}
                 href={shopHref(base, { ...filters, category: category.key })}
                 scroll={false} prefetch={false}
-                className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2.5 text-xs sm:px-3.5 sm:py-1.5 font-semibold transition ${
+                className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-4 py-2 text-[13px] font-semibold transition ${
                   on
-                    ? "border-ink bg-ink text-white shadow-md shadow-ink/20"
-                    : "border-line bg-white text-ink-soft hover:-translate-y-0.5 hover:border-brand/30 hover:text-brand"
+                    ? "border-ink bg-ink text-white"
+                    : "border-black/15 bg-white text-ink shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:border-ink"
                 }`}
               >
                 {category.key ? categoryLabel(category.key) : t.all}
@@ -94,13 +85,13 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
           })}
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-8 sm:mt-6 lg:grid-cols-[264px_1fr]">
+        <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-[260px_1fr] lg:gap-10">
           {/* Desktop filters */}
           <aside className="hidden lg:block">
-            <div className="card sticky top-32 max-h-[calc(100vh-9rem)] overflow-y-auto px-5 pb-2 pt-4">
-              <div className="flex items-center justify-between border-b border-line pb-3">
-                <p className="flex items-center gap-2 text-sm font-bold text-ink">
-                  <FilterIcon className="h-4 w-4 text-brand" />
+            <div className="sticky top-[86px] max-h-[calc(100vh-6.5rem)] overflow-y-auto pe-2">
+              <div className="flex items-center justify-between border-b border-rule pb-3">
+                <p className="flex items-center gap-2 text-[15px] font-bold text-ink">
+                  <FilterIcon className="h-4 w-4" />
                   {t.filters}
                 </p>
                 {active > 0 && (
@@ -114,6 +105,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
           </aside>
 
           <div className="min-w-0">
+            <div className="rounded-md bg-surface p-3 sm:px-5">
             <ShopToolbar>
               <FilterDrawer
                 title={t.filters}
@@ -126,6 +118,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
                 <FilterPanel copy={copy} filters={filters} facets={facets} />
               </FilterDrawer>
             </ShopToolbar>
+            </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <p className="me-2 text-xs text-muted">
@@ -152,8 +145,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
             </div>
 
             {products.length === 0 ? (
-              <div className="relative mt-6 grid place-items-center overflow-hidden rounded-3xl border border-dashed border-line bg-surface/60 px-6 py-20 text-center">
-                <GlowBackdrop />
+              <div className="relative mt-6 grid place-items-center overflow-hidden rounded-lg border border-dashed border-rule bg-surface/60 px-6 py-20 text-center">
                 <span className="animate-float relative grid h-14 w-14 place-items-center rounded-2xl bg-white text-brand shadow-lg shadow-ink/10 ring-1 ring-line">
                   <PackageIcon />
                 </span>
@@ -164,7 +156,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
                 </Link>
               </div>
             ) : (
-              <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
+              <div className="stagger-in mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-10 xl:grid-cols-4">
                 {products.map((product, index) => (
                   <ProductCard key={product.id} product={product} priority={index < 6} index={index} />
                 ))}

@@ -1,0 +1,421 @@
+import Link from "next/link";
+import {
+  CheckIcon,
+  MapPinIcon,
+  MessageIcon,
+  PackageIcon,
+  PhoneIcon,
+  ShieldCheckIcon,
+  TruckIcon,
+  UsersIcon,
+  WhatsAppIcon,
+} from "@/components/icons";
+import { AddToCartButton, BuyNowButton } from "@/components/add-to-cart";
+import { InquiryForm } from "@/components/inquiry-form";
+import { ProductCard, RatingStars } from "@/components/product-card";
+import { ProductGallery } from "@/components/product-gallery";
+import { ReserveForm } from "@/components/reserve-form";
+import { StickyBuyBar } from "@/components/sticky-buy-bar";
+import { Rail } from "@/components/store/rail";
+import { BatteryMeter, ConditionNote } from "@/components/storefront-sections";
+import { WishlistButton } from "@/components/wishlist-button";
+import { dictionaries, type Locale } from "@/i18n/copy";
+import { categoryLabeler } from "@/lib/categories";
+import { formatAED } from "@/lib/format";
+import { serializeJsonLd } from "@/lib/json-ld";
+import { getRelatedProducts, type ProductView } from "@/lib/queries";
+import { getStoreSettings } from "@/lib/settings";
+import { cityName, CONDITION_STYLES, productWhatsAppMessage, SITE, whatsappLink } from "@/lib/site";
+
+/** Product-page wording in each language (as the two pages used before they were merged). */
+const LABELS = {
+  en: {
+    home: "Home",
+    available: "In stock",
+    sold: "Sold",
+    viewed: "Viewed {n} times",
+    reviews: "{n} reviews",
+    reviewsOne: "1 review",
+    save: "Save {n}%",
+    saveAmount: "You save {amount}",
+    bnplTitle: "Buy now, pay later",
+    installments: "4 interest-free payments of {amount} with Tabby or Tamara",
+    chat: "Chat on WhatsApp",
+    outOfStock: "Out of stock",
+    bulk: "Buying 5 or more? Request a bulk quote",
+    orCall: "or call {phone}",
+    warranty: "Up to 6 months hardware & software warranty",
+    pickup: "Free pickup at our store in {city}",
+    delivery: "Delivery available — message us for details and fees",
+    highlights: "Highlights",
+    details: "Details",
+    description: "Description",
+    features: "Features",
+    specs: "Specifications",
+    why: "Why buy from Swiss Technology",
+    whyItems: [
+      { title: "Inspected & graded", body: "Multi-point check before listing." },
+      { title: "Honest condition", body: "The grade matches the device." },
+      { title: "Real support", body: "Talk to a person on WhatsApp." },
+    ],
+    mightLike: "You might also like",
+    spec: {
+      brand: "Brand",
+      category: "Category",
+      processor: "Processor",
+      ram: "RAM",
+      storage: "Storage",
+      graphics: "Graphics",
+      screen: "Screen",
+      color: "Colour",
+      battery: "Battery health",
+      condition: "Condition",
+    },
+  },
+  ar: {
+    home: "الرئيسية",
+    available: "متوفر",
+    sold: "مباع",
+    viewed: "تمت مشاهدته {n} مرة",
+    reviews: "{n} تقييم",
+    reviewsOne: "تقييم واحد",
+    save: "وفّر {n}%",
+    saveAmount: "توفّر {amount}",
+    bnplTitle: "اشترِ الآن وادفع لاحقًا",
+    installments: "4 دفعات بدون فوائد بقيمة {amount} مع Tabby أو Tamara",
+    chat: "تواصل عبر واتساب",
+    outOfStock: "غير متوفر",
+    bulk: "تشتري 5 قطع أو أكثر؟ اطلب عرض سعر للجملة",
+    orCall: "أو اتصل على {phone}",
+    warranty: "ضمان حتى 6 أشهر على الأجهزة والبرمجيات",
+    pickup: "استلام مجاني من متجرنا في {city}",
+    delivery: "التوصيل متاح — راسلنا للتفاصيل والرسوم",
+    highlights: "أبرز المزايا",
+    details: "التفاصيل",
+    description: "الوصف",
+    features: "المميزات",
+    specs: "المواصفات",
+    why: "لماذا تشتري من Swiss Technology",
+    whyItems: [
+      { title: "مفحوص ومُقيَّم", body: "فحص متعدد النقاط قبل العرض." },
+      { title: "حالة صادقة", body: "التقييم يطابق الجهاز." },
+      { title: "دعم حقيقي", body: "تحدث مع شخص عبر واتساب." },
+    ],
+    mightLike: "قد يعجبك أيضًا",
+    spec: {
+      brand: "الماركة",
+      category: "الفئة",
+      processor: "المعالج",
+      ram: "الذاكرة (RAM)",
+      storage: "المساحة",
+      graphics: "كرت الشاشة",
+      screen: "الشاشة",
+      color: "اللون",
+      battery: "صحة البطارية",
+      condition: "الحالة",
+    },
+  },
+} as const;
+
+const WHY_ICONS = [ShieldCheckIcon, PackageIcon, MessageIcon];
+
+function fill(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
+}
+
+/**
+ * The product page in the big-retailer layout: photos, the details column
+ * (brand, name, rating, pay-later note, highlights, grade and battery), and a
+ * bordered buy box with the price, services and actions. Underneath: full
+ * details and specifications, questions, and similar devices.
+ */
+export async function ProductDetailView({ product, locale }: { product: ProductView; locale: Locale }) {
+  const copy = dictionaries[locale];
+  const l = LABELS[locale];
+  const base = copy.base;
+  const [related, settings, categoryLabel] = await Promise.all([
+    getRelatedProducts(product.category, product.id, 10),
+    getStoreSettings(),
+    categoryLabeler(locale),
+  ]);
+
+  const ar = locale === "ar";
+  const category = categoryLabel(product.category);
+  const condition = (copy.conditions as Record<string, string>)[product.condition] ?? product.condition;
+  // Arabic copy when the catalogue has it, English otherwise.
+  const description = (ar && product.descriptionAr) || product.description;
+  const features = ar && product.featuresAr.length > 0 ? product.featuresAr : product.features;
+  const color = (ar && product.colorAr) || product.color;
+  const battery = (ar && product.batteryAr) || product.battery;
+  const discount =
+    product.oldPrice && product.oldPrice > product.price ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
+  const conditionTag = CONDITION_STYLES[product.condition]?.replace(/ring-1 ring-\S+/g, "") ?? "bg-zinc-100 text-zinc-700";
+  const whatsappHref = whatsappLink(productWhatsAppMessage(product.name, product.price));
+
+  const specs = [
+    [l.spec.brand, product.brand],
+    [l.spec.category, category],
+    [l.spec.processor, product.processor],
+    [l.spec.ram, product.ram],
+    [l.spec.storage, product.storage],
+    [l.spec.graphics, product.graphics],
+    [l.spec.screen, product.screen],
+    [l.spec.color, color],
+    [l.spec.battery, battery],
+    [l.spec.condition, condition],
+  ].filter(([, value]) => Boolean(value)) as [string, string][];
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    brand: { "@type": "Brand", name: product.brand },
+    description: product.description,
+    image: product.images,
+    itemCondition: "https://schema.org/UsedCondition",
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "AED",
+      price: product.price,
+      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    },
+  };
+
+  const service = "flex items-start gap-3 text-sm text-ink-soft";
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+
+      <div className="container-page pt-4">
+        <nav className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted" aria-label="Breadcrumb">
+          <Link href={`${base}/`} className="hover:text-brand">
+            {l.home}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link href={`${base}/shop?category=${product.category}`} className="hover:text-brand">
+            {category}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="text-brand" dir="auto">
+            {product.name}
+          </span>
+        </nav>
+      </div>
+
+      <div className="container-page grid gap-8 py-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)_330px] lg:gap-8">
+        {/* On desktop the photos stay in view while the page scrolls. */}
+        <div className="lg:sticky lg:top-[86px] lg:self-start">
+          <ProductGallery images={product.images} name={product.name} badge={condition} />
+        </div>
+
+        <div className="min-w-0">
+          <Link
+            href={`${base}/shop?brand=${encodeURIComponent(product.brand)}`}
+            className="text-xs font-extrabold uppercase tracking-[0.14em] text-ink underline underline-offset-4 hover:text-brand rtl:tracking-normal"
+          >
+            {product.brand}
+          </Link>
+          <h1 className="mt-2 text-2xl font-normal leading-snug text-ink sm:text-[26px]" dir="auto">
+            {product.name}
+          </h1>
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+            {product.rating != null && product.reviewCount > 0 && (
+              <span className="flex items-center gap-1.5">
+                <RatingStars rating={product.rating} />
+                <span className="font-semibold text-ink">{product.rating.toFixed(1)}</span>
+                <span>{product.reviewCount === 1 ? l.reviewsOne : fill(l.reviews, { n: product.reviewCount })}</span>
+              </span>
+            )}
+            <span>{category}</span>
+            <span className="ms-auto text-faint">{fill(l.viewed, { n: product.views })}</span>
+          </div>
+
+          {/* Phones and tablets: the price right under the name (the buy box comes further down). */}
+          <div className="mt-4 lg:hidden">
+            {discount > 0 && <p className="deal-text">{fill(l.save, { n: discount })}</p>}
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+              <span className="text-2xl font-extrabold text-ink">{formatAED(product.price)}</span>
+              {discount > 0 && product.oldPrice && <span className="text-sm text-faint line-through">{formatAED(product.oldPrice)}</span>}
+            </p>
+          </div>
+
+          {product.stock > 0 && (
+            <div className="mt-5 rounded-md border border-sky-200 bg-sky-50/50 px-4 py-3">
+              <p className="text-[15px] font-bold text-ink">{l.bnplTitle}</p>
+              <p className="mt-0.5 text-xs text-ink-soft">{fill(l.installments, { amount: formatAED(Math.round(product.price / 4)) })}</p>
+            </div>
+          )}
+
+          {features.length > 0 && (
+            <ul className="mt-5 list-disc space-y-1.5 ps-5 text-sm text-ink-soft marker:text-faint">
+              {features.slice(0, 6).map((feature) => (
+                <li key={feature}>{feature}</li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            <ConditionNote locale={locale} condition={product.condition} />
+            <BatteryMeter locale={locale} battery={battery} />
+          </div>
+        </div>
+
+        <aside className="lg:sticky lg:top-[86px] lg:self-start">
+          <div className="rounded-lg border border-rule bg-white">
+            <div className="border-b border-rule p-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`rounded-sm px-1.5 py-0.5 text-[11px] font-extrabold uppercase rtl:tracking-normal ${conditionTag}`}>{condition}</span>
+                <span
+                  className={`rounded-sm px-1.5 py-0.5 text-[11px] font-bold ${
+                    product.stock > 0 ? "bg-emerald-50 text-emerald-700" : "bg-zinc-100 text-zinc-600"
+                  }`}
+                >
+                  {product.stock > 0 ? l.available : l.sold}
+                </span>
+              </div>
+              {discount > 0 && <p className="deal-text mt-4">{fill(l.save, { n: discount })}</p>}
+              <p className={`flex flex-wrap items-baseline gap-x-2 ${discount > 0 ? "mt-1" : "mt-4"}`}>
+                <span className="text-[28px] font-extrabold leading-none text-ink">{formatAED(product.price)}</span>
+                {discount > 0 && product.oldPrice && <span className="text-sm text-faint line-through">{formatAED(product.oldPrice)}</span>}
+              </p>
+              {discount > 0 && product.oldPrice && (
+                <p className="mt-1.5 text-xs font-semibold text-deal">{fill(l.saveAmount, { amount: formatAED(product.oldPrice - product.price) })}</p>
+              )}
+            </div>
+
+            <ul className="space-y-3 border-b border-rule p-5">
+              <li className={service}>
+                <ShieldCheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-ink" />
+                {l.warranty}
+              </li>
+              <li className={service}>
+                <MapPinIcon className="mt-0.5 h-5 w-5 shrink-0 text-ink" />
+                {fill(l.pickup, { city: ar ? cityName(SITE.city, "ar") : SITE.city })}
+              </li>
+              {settings.deliveryEnabled && (
+                <li className={service}>
+                  <TruckIcon className="mt-0.5 h-5 w-5 shrink-0 text-ink" />
+                  {l.delivery}
+                </li>
+              )}
+            </ul>
+
+            <div id="product-actions" className="grid gap-2.5 p-5">
+              <AddToCartButton slug={product.slug} stock={product.stock} variant="detail" className="btn-cta w-full" />
+              <BuyNowButton slug={product.slug} stock={product.stock} className="btn-cta btn-cta-outline w-full" />
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp w-full">
+                <WhatsAppIcon className="h-[18px] w-[18px]" />
+                {l.chat}
+              </a>
+              {product.stock > 0 ? (
+                <ReserveForm slug={product.slug} productName={product.name} />
+              ) : (
+                <span className="btn btn-outline cursor-not-allowed opacity-60">{l.outOfStock}</span>
+              )}
+            </div>
+
+            <div className="space-y-3 border-t border-rule p-5">
+              <WishlistButton slug={product.slug} name={product.name} variant="full" className="w-full" />
+              <Link
+                href={`${base}/bulk-orders?product=${encodeURIComponent(product.name)}`}
+                className="flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+              >
+                <UsersIcon className="h-4 w-4" />
+                {l.bulk}
+              </Link>
+              <a href={`tel:${SITE.phoneHref}`} className="flex items-center gap-1.5 text-xs text-muted hover:text-brand">
+                <PhoneIcon className="h-3.5 w-3.5" />
+                {fill(l.orCall, { phone: SITE.phone })}
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      {(description || features.length > 0 || specs.length > 0) && (
+        <section data-reveal className="mt-4 border-t-8 border-surface">
+          <div className="container-page grid gap-10 py-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            <div>
+              <h2 className="store-title">{l.details}</h2>
+              {description && <p className="mt-5 text-[15px] leading-relaxed text-ink-soft">{description}</p>}
+              {features.length > 0 && (
+                <>
+                  <h3 className="mt-8 text-base font-bold text-ink">{l.features}</h3>
+                  <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2 text-sm text-ink-soft">
+                        <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-deal" />
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+            {specs.length > 0 && (
+              <div>
+                <h2 className="store-title">{l.specs}</h2>
+                <dl className="mt-5 overflow-hidden rounded-lg border border-rule">
+                  {specs.map(([label, value]) => (
+                    <div key={label} className="grid grid-cols-[140px_1fr] gap-3 px-4 py-2.5 text-sm odd:bg-surface">
+                      <dt className="text-muted">{label}</dt>
+                      <dd className="font-semibold text-ink">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      <div className="container-page grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+        <div className="rounded-lg border border-rule p-6">
+          <h2 className="text-lg font-bold text-ink">{l.why}</h2>
+          <div className="mt-5 grid gap-5 sm:grid-cols-3">
+            {l.whyItems.map((item, index) => {
+              const Icon = WHY_ICONS[index] ?? ShieldCheckIcon;
+              return (
+                <div key={item.title}>
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-brand/10 text-brand">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <p className="mt-3 text-sm font-bold text-ink">{item.title}</p>
+                  <p className="mt-0.5 text-xs text-muted">{item.body}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <InquiryForm productId={product.id} productName={product.name} />
+      </div>
+
+      {related.length > 0 && (
+        <section data-reveal className="container-page pt-12">
+          <div className="flex items-end justify-between gap-4">
+            <h2 className="store-title">{l.mightLike}</h2>
+            <Link href={`${base}/shop?category=${product.category}`} className="text-sm font-semibold text-brand hover:underline">
+              {copy.store.viewAll}
+            </Link>
+          </div>
+          <Rail label={l.mightLike} className="mt-6">
+            {related.map((item) => (
+              <ProductCard key={item.id} product={{ ...item, description: "", descriptionAr: null, features: [], featuresAr: [] }} />
+            ))}
+          </Rail>
+        </section>
+      )}
+
+      <StickyBuyBar
+        targetId="product-actions"
+        slug={product.slug}
+        stock={product.stock}
+        name={product.name}
+        price={formatAED(product.price)}
+        whatsappHref={whatsappHref}
+      />
+    </>
+  );
+}

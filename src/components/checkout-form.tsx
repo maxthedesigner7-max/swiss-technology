@@ -530,7 +530,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
           </section>
         </div>
 
-        <aside className="card sticky top-32 overflow-hidden">
+        <aside className="card sticky top-[86px] overflow-hidden">
           <div className="border-b border-line bg-surface/60 px-5 py-3">
             <h2 className="text-sm font-semibold text-ink">{copy.checkout.orderSummary}</h2>
           </div>

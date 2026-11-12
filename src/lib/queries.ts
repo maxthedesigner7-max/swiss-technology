@@ -113,14 +113,15 @@ export function toProductView(p: RawProduct): ProductView {
   return toView(p);
 }
 
-export async function getAllActiveProducts() {
+/** Cached per request: the storefront layout (menu) and the page share one query. */
+export const getAllActiveProducts = cache(async () => {
   const products = await prisma.product.findMany({
     select: PUBLIC_PRODUCT_SELECT,
     where: { status: "active" },
     orderBy: { createdAt: "desc" },
   });
   return products.map(toView);
-}
+});
 
 /** Cached per request: the header, the page and the footer all show it. */
 export const getInStockUnits = cache(async (): Promise<number> => {

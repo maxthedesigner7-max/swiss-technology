@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import Link from "next/link";
+import { CategoriesProvider } from "@/components/categories-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ArrowRightIcon, SearchIcon } from "@/components/icons";
@@ -7,7 +8,11 @@ import { delay, GlowBackdrop } from "@/components/premium";
 import { dictionaries, type Copy } from "@/i18n/copy";
 import { CopyProvider } from "@/i18n/provider";
 import { LOCALE_HEADER } from "@/lib/locale-header";
-import { getInStockUnits } from "@/lib/queries";
+import { getVisibleCategories } from "@/lib/categories";
+import { getAllActiveProducts } from "@/lib/queries";
+import { getStoreSettings } from "@/lib/settings";
+import { enabledPaymentOptions } from "@/lib/store-config";
+import { buildMenu } from "@/lib/store-menu";
 import { whatsappLink } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -16,15 +21,21 @@ export default async function NotFound() {
   // A missing page under /ar is answered in Arabic (the header is set by src/proxy.ts).
   const locale = (await headers()).get(LOCALE_HEADER) === "ar" ? "ar" : "en";
   const copy = dictionaries[locale] as unknown as Copy;
-  const inStock = await getInStockUnits().catch(() => 0);
+  const [products, categories, settings] = await Promise.all([
+    getAllActiveProducts().catch(() => []),
+    getVisibleCategories(),
+    getStoreSettings(),
+  ]);
+  const payments = enabledPaymentOptions(settings).map((option) => option.value);
 
   return (
     <CopyProvider locale={locale}>
+      <CategoriesProvider categories={categories}>
       <div
         className="storefront flex min-h-full flex-1 flex-col"
         {...(locale === "ar" ? { dir: "rtl", lang: "ar" } : {})}
       >
-        <SiteHeader inStock={inStock} />
+        <SiteHeader menu={buildMenu(products, categories)} />
         <main className="relative flex-1 overflow-hidden bg-surface">
           <GlowBackdrop />
           <div className="container-page relative py-20 sm:py-28">
@@ -64,8 +75,9 @@ export default async function NotFound() {
             </div>
           </div>
         </main>
-        <SiteFooter />
+        <SiteFooter payments={payments} />
       </div>
+      </CategoriesProvider>
     </CopyProvider>
   );
 }

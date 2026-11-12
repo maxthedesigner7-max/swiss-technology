@@ -4,205 +4,232 @@ import { useCategories, useCategoryLabel } from "@/components/categories-provide
 import Image from "@/components/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
-import { GlowBackdrop } from "@/components/premium";
+import {
+  ChevronRightIcon,
+  ClockIcon,
+  CreditCardIcon,
+  MailIcon,
+  MapPinIcon,
+  PhoneIcon,
+  StoreIcon,
+  WalletIcon,
+  WhatsAppIcon,
+} from "@/components/icons";
 import { MAPS_DIRECTIONS_URL, MAPS_PLACE_URL, otherLanguagePath, SITE, whatsappLink } from "@/lib/site";
 import { useCopy } from "@/i18n/provider";
 
-export function SiteFooter() {
+const PAYMENT_ICONS = { "cash-on-delivery": WalletIcon, "pay-in-store": StoreIcon, "bank-transfer": CreditCardIcon } as const;
+
+/**
+ * The storefront footer in the big-retailer layout: dense link columns with
+ * the ways to pay (only those switched on in Settings, as at checkout) and
+ * where to find us, a grey "more from us" strip, and a
+ * slim copyright bar with the logo.
+ */
+export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[] }) {
   const year = new Date().getFullYear();
   const copy = useCopy();
+  const t = copy.store;
   const base = copy.base;
   const pathname = usePathname();
   const categories = useCategories();
   const categoryLabel = useCategoryLabel();
-  // The home page ends with its own call to action, so it skips this one.
-  const showCta = pathname !== "/" && pathname !== "/ar";
+
+  const heading = "text-sm font-bold text-ink";
+  const link = "text-sm text-ink-soft transition hover:text-brand";
+  const moreHrefs = [`${base}/bulk-orders`, `${base}/track`, MAPS_DIRECTIONS_URL];
 
   return (
-    <footer className="mt-20 print:hidden">
-      {/* Call to action: talk to us, or come and see the store. */}
-      {showCta && (
-      <div className="container-page relative z-10 -mb-16">
-        <div data-reveal className="hero-glow relative overflow-hidden rounded-3xl px-6 py-9 text-white shadow-2xl shadow-brand-ink/30 sm:px-10 sm:py-11">
-          <GlowBackdrop dark />
-          <div className="shine" aria-hidden="true" />
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-2xl">
-              <p className="eyebrow text-white/60">{copy.footer.ctaEyebrow}</p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{copy.footer.ctaTitle}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-white/70 sm:text-base">{copy.footer.ctaBody}</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <a
-                href={whatsappLink("Hi Swiss Technology, I'd like help choosing a device.")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-whatsapp"
-              >
-                <WhatsAppIcon className="h-[18px] w-[18px]" />
-                {copy.footer.chatWhatsapp}
-              </a>
-              <a href={MAPS_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost-light">
-                <MapPinIcon className="h-4 w-4" />
-                {copy.footer.ctaDirections}
-              </a>
-            </div>
-          </div>
+    <footer className="mt-16 border-t border-rule bg-white print:hidden">
+      <div className="container-page grid grid-cols-2 gap-x-6 gap-y-10 py-10 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1.15fr_1.35fr]">
+        <div>
+          <h3 className={heading}>{copy.footer.shop}</h3>
+          <ul className="mt-4 space-y-3">
+            {categories.slice(0, 6).map((category) => (
+              <li key={category.key}>
+                <Link href={`${base}/shop?category=${category.key}`} className={link}>
+                  {categoryLabel(category.key)}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href={`${base}/shop?deals=1&sort=discount`} className={link}>
+                {t.deals}
+              </Link>
+            </li>
+            <li>
+              <Link href={`${base}/shop`} className={link}>
+                {copy.footer.allListings}
+              </Link>
+            </li>
+          </ul>
         </div>
-      </div>
-      )}
 
-      <div className={`relative overflow-hidden border-t border-line bg-surface ${showCta ? "pt-16" : ""}`}>
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-      <div className="container-page relative py-14">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
-          <div>
-            <Image
-              src="/logo-wordmark.png"
-              alt="Swiss Technology"
-              width={725}
-              height={220}
-              // Shown about 120px wide; without this the browser picks a 1920px-wide copy.
-              sizes="120px"
-              className="h-9 w-auto"
-            />
-            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-faint">
-              {copy.footer.certified}
-            </p>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">{copy.footer.description}</p>
-            <Link
-              href={otherLanguagePath(pathname, copy.locale)}
-              className="mt-5 inline-flex min-h-10 w-fit items-center rounded-full border border-line bg-white px-4 text-xs font-semibold text-ink-soft transition hover:border-brand hover:text-brand"
-              hrefLang={copy.locale === "ar" ? "en" : "ar"}
-            >
-              {copy.otherLanguageName}
-            </Link>
-          </div>
+        <div>
+          <h3 className={heading}>{t.customerCare}</h3>
+          <ul className="mt-4 space-y-3">
+            <li>
+              <Link href={`${base}/track`} className={link}>
+                {copy.nav.track}
+              </Link>
+            </li>
+            <li>
+              <Link href={`${base}/bulk-orders`} className={link}>
+                {t.bulkOrders}
+              </Link>
+            </li>
+            <li>
+              <Link href={`${base}/faq`} className={link}>
+                {copy.footer.faq}
+              </Link>
+            </li>
+            <li>
+              <Link href={`${base}/wishlist`} className={link}>
+                {copy.nav.wishlist}
+              </Link>
+            </li>
+            <li>
+              <Link href={`${base}/terms`} className={link}>
+                {copy.footer.terms}
+              </Link>
+            </li>
+            <li>
+              <Link href={`${base}/privacy`} className={link}>
+                {copy.footer.privacy}
+              </Link>
+            </li>
+          </ul>
+        </div>
 
-          <div>
-            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-ink rtl:tracking-normal"><span className="h-3 w-0.5 rounded-full bg-brand" aria-hidden="true" />{copy.footer.shop}</h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-muted">
-              {categories.slice(0, 5).map((c) => (
-                <li key={c.key}>
-                  <Link href={`${base}/shop?category=${c.key}`} className="transition hover:text-brand">
-                    {categoryLabel(c.key)}
-                  </Link>
+        <div>
+          <h3 className={heading}>{copy.footer.company}</h3>
+          <ul className="mt-4 space-y-3">
+            <li>
+              <Link href={`${base}/about`} className={link}>
+                {copy.footer.aboutUs}
+              </Link>
+            </li>
+            <li>
+              <Link href={`${base}/contact`} className={link}>
+                {copy.footer.contact}
+              </Link>
+            </li>
+            <li>
+              <a href={MAPS_PLACE_URL} target="_blank" rel="noopener noreferrer" className={link}>
+                {copy.home.visitTitle}
+              </a>
+            </li>
+            <li>
+              <Link href={otherLanguagePath(pathname, copy.locale)} hrefLang={copy.locale === "ar" ? "en" : "ar"} className={link}>
+                {copy.otherLanguageName}
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 className={heading}>{t.paymentTitle}</h3>
+          <ul className="mt-4 grid gap-2">
+            {(payments.filter((method) => method in PAYMENT_ICONS) as (keyof typeof PAYMENT_ICONS)[]).map((method) => {
+              const Icon = PAYMENT_ICONS[method];
+              return (
+                <li key={method} className="flex items-center gap-2.5 rounded-md bg-surface px-3 py-2 text-[13px] font-semibold text-ink">
+                  <Icon className="h-4 w-4 shrink-0 text-ink-soft" />
+                  {copy.paymentMethods[method]}
                 </li>
-              ))}
-              <li>
-                <Link href={`${base}/shop`} className="transition hover:text-brand">
-                  {copy.footer.allListings}
-                </Link>
-              </li>
-              <li>
-                <Link href={`${base}/bulk-orders`} className="transition hover:text-brand">
-                  {copy.bulk.navLabel}
-                </Link>
-              </li>
-            </ul>
-          </div>
+              );
+            })}
+          </ul>
+        </div>
 
-          <div>
-            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-ink rtl:tracking-normal"><span className="h-3 w-0.5 rounded-full bg-brand" aria-hidden="true" />{copy.footer.company}</h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-muted">
-              <li>
-                <Link href={`${base}/about`} className="transition hover:text-brand">
-                  {copy.footer.aboutUs}
-                </Link>
-              </li>
-              <li>
-                <Link href={`${base}/contact`} className="transition hover:text-brand">
-                  {copy.footer.contact}
-                </Link>
-              </li>
-              <li>
-                <Link href={`${base}/track`} className="transition hover:text-brand">
-                  {copy.nav.track}
-                </Link>
-              </li>
-              <li>
-                <Link href={`${base}/faq`} className="transition hover:text-brand">
-                  {copy.footer.faq}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-ink rtl:tracking-normal"><span className="h-3 w-0.5 rounded-full bg-brand" aria-hidden="true" />{copy.footer.getInTouch}</h3>
-            <ul className="mt-4 space-y-3 text-sm text-muted">
-              <li>
-                <a
-                  href={whatsappLink()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-start gap-2.5 transition hover:text-brand"
-                >
-                  <WhatsAppIcon className="mt-0.5 h-4 w-4 shrink-0 text-wa-deep" />
-                  <span>
-                    WhatsApp
-                    <br />
-                    <span className="font-medium text-ink">{SITE.phone}</span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a href={`tel:${SITE.phoneHref}`} className="flex items-start gap-2.5 transition hover:text-brand">
-                  <PhoneIcon className="mt-0.5 h-4 w-4 shrink-0" />
-                  {SITE.phone}
-                </a>
-              </li>
-              <li>
-                <a href={`mailto:${SITE.email}`} className="flex items-start gap-2.5 transition hover:text-brand">
-                  <MailIcon className="mt-0.5 h-4 w-4 shrink-0" />
-                  {SITE.email}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={MAPS_PLACE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-start gap-2.5 transition hover:text-brand"
-                >
-                  <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>
-                    {SITE.street}
-                    <br />
-                    {SITE.city}, {SITE.country}
-                  </span>
-                </a>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <ClockIcon className="mt-0.5 h-4 w-4 shrink-0" />
+        <div className="col-span-2 sm:col-span-1">
+          <h3 className={heading}>{t.findUs}</h3>
+          <ul className="mt-4 space-y-3 text-sm text-ink-soft">
+            <li>
+              <a href={MAPS_PLACE_URL} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2.5 hover:text-brand">
+                <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  {copy.home.hoursDays[0]}: <span dir="ltr">{SITE.hours[0].time}</span>
-                  <br />
-                  {copy.home.hoursDays[1]}: <span dir="ltr">{SITE.hours[1].time}</span>
+                  {SITE.street}, {SITE.city}
                 </span>
-              </li>
-            </ul>
-          </div>
+              </a>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <ClockIcon className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                {copy.home.hoursDays[0]}: <span dir="ltr">{SITE.hours[0].time}</span>
+                <br />
+                {copy.home.hoursDays[1]}: <span dir="ltr">{SITE.hours[1].time}</span>
+              </span>
+            </li>
+            <li>
+              <a href={`tel:${SITE.phoneHref}`} className="flex items-center gap-2.5 hover:text-brand">
+                <PhoneIcon className="h-4 w-4 shrink-0" />
+                <span dir="ltr">{SITE.phone}</span>
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${SITE.email}`} className="flex items-center gap-2.5 break-all hover:text-brand">
+                <MailIcon className="h-4 w-4 shrink-0" />
+                {SITE.email}
+              </a>
+            </li>
+          </ul>
+          <a
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-wa px-4 py-2 text-sm font-bold text-[#04310f] hover:bg-wa-dark"
+          >
+            <WhatsAppIcon className="h-[18px] w-[18px]" />
+            {copy.footer.chatWhatsapp}
+          </a>
         </div>
       </div>
 
-      <div className="border-t border-line">
-        <div className="container-page flex flex-col items-center justify-between gap-3 py-5 text-xs text-muted sm:flex-row">
-          <p>
-            © {year} {SITE.name}. {copy.footer.allRights}
-            <span className="ml-2 hidden text-faint sm:inline">{copy.footer.everyDevice}</span>
-          </p>
-          <div className="flex items-center gap-5">
-            <Link href={`${base}/privacy`} className="transition hover:text-brand">
-              {copy.footer.privacy}
-            </Link>
-            <Link href={`${base}/terms`} className="transition hover:text-brand">
-              {copy.footer.terms}
-            </Link>
-          </div>
+      {/* More from us */}
+      <div className="border-y border-rule bg-surface">
+        <div className="container-page grid gap-6 py-6 lg:grid-cols-[0.8fr_1fr_1fr_1fr] lg:items-start">
+          <p className="text-lg text-ink">{t.moreTitle}</p>
+          {t.moreItems.map((item, index) => {
+            const href = moreHrefs[index] ?? `${base}/`;
+            const external = href.startsWith("http");
+            return (
+              <div key={item.title}>
+                <p className="text-sm font-bold text-ink">{item.title}</p>
+                <p className="mt-0.5 text-sm text-ink-soft">
+                  {item.body}{" "}
+                  <a
+                    href={href}
+                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="inline-flex items-center gap-0.5 font-bold text-brand hover:underline"
+                  >
+                    {item.cta}
+                    <ChevronRightIcon className="h-4 w-4 rtl:-scale-x-100" />
+                  </a>
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
+
+      <div className="container-page flex flex-col items-center gap-4 py-6 text-center sm:flex-row sm:justify-between sm:text-start">
+        <div>
+          <Image src="/logo-wordmark.png" alt="Swiss Technology" width={725} height={220} sizes="130px" className="mx-auto h-9 w-auto sm:mx-0" />
+          <p className="mt-1 text-xs font-semibold text-ink-soft">{t.footerTagline}</p>
+        </div>
+        <p className="text-[11px] font-bold uppercase tracking-wide text-ink rtl:tracking-normal">
+          {t.copyright.replace("{year}", String(year))}
+        </p>
+        <p className="flex items-center gap-2 text-xs text-ink-soft">
+          <Link href={`${base}/terms`} className="hover:text-brand">
+            {copy.footer.terms}
+          </Link>
+          <span aria-hidden="true">|</span>
+          <Link href={`${base}/privacy`} className="hover:text-brand">
+            {copy.footer.privacy}
+          </Link>
+        </p>
       </div>
     </footer>
   );

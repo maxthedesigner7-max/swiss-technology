@@ -1,5 +1,6 @@
 "use client";
 
+import { announceCartAdd } from "@/components/store/cart-toast";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CartIcon, CheckIcon } from "@/components/icons";
@@ -47,13 +48,14 @@ export function AddToCartButton({
       type="button"
       onClick={() => {
         add(slug, 1);
+        announceCartAdd(slug);
         setAdded(true);
         if (timer.current) clearTimeout(timer.current);
         timer.current = setTimeout(() => setAdded(false), 2000);
       }}
       className={`${base} ${added ? "border-emerald-300 bg-emerald-50 text-emerald-700" : ""} ${className}`}
     >
-      {added ? <CheckIcon className="h-4 w-4" /> : <CartIcon className="h-4 w-4" />}
+      {added ? <CheckIcon className="anim-pop h-4 w-4" /> : <CartIcon className="h-4 w-4" />}
       {added ? copy.product.addedToCart : copy.product.addToCart}
     </button>
   );

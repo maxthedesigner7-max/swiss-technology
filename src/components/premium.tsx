@@ -42,9 +42,10 @@ export function GlowBackdrop({ grid = true, dark = false }: { grid?: boolean; da
 }
 
 /**
- * The page header used across the storefront: eyebrow chip, a title with an
- * optional gradient accent, a subtitle, optional actions and an optional
- * picture on the side.
+ * The page header used across the storefront, in the big-retailer style: a
+ * small eyebrow line, a large regular-weight title with an optional accent
+ * in the brand colour, a subtitle, optional actions and an optional picture
+ * on the side. Plain white, no banner band.
  */
 export function PageHero({
   eyebrow,
@@ -66,50 +67,36 @@ export function PageHero({
   compact?: boolean;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-line bg-surface">
-      <GlowBackdrop />
+    <section className="border-b border-rule">
       <div
-        className={`container-page relative ${
+        className={`container-page ${
           aside ? "grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]" : ""
-        } ${compact ? "py-10 sm:py-12" : "py-12 sm:py-16"}`}
+        } ${compact ? "py-6 sm:py-8" : "py-8 sm:py-10"}`}
       >
         <div>
           {eyebrow && (
-            <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-3 py-1 text-xs font-medium text-muted backdrop-blur">
-              {EyebrowIcon && <EyebrowIcon className="h-3.5 w-3.5 text-brand" />}
+            <p className="flex items-center gap-1.5 text-[13px] text-muted">
+              {EyebrowIcon && <EyebrowIcon className="h-4 w-4 text-brand" />}
               {eyebrow}
             </p>
           )}
           <h1
-            className={`animate-rise max-w-3xl font-bold leading-[1.1] tracking-tight text-ink ${eyebrow ? "mt-4" : ""} ${
-              compact ? "text-3xl sm:text-4xl" : "text-3xl sm:text-4xl lg:text-5xl"
+            className={`max-w-3xl font-normal leading-tight text-ink ${eyebrow ? "mt-2" : ""} ${
+              compact ? "text-2xl sm:text-[28px]" : "text-[28px] sm:text-4xl"
             }`}
-            style={delay(100)}
           >
             {title}
             {accent && (
               <>
                 {" "}
-                <span className="text-gradient-brand">{accent}</span>
+                <span className="font-bold text-brand">{accent}</span>
               </>
             )}
           </h1>
-          {subtitle && (
-            <p className="animate-rise mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-base" style={delay(200)}>
-              {subtitle}
-            </p>
-          )}
-          {children && (
-            <div className="animate-rise mt-6" style={delay(300)}>
-              {children}
-            </div>
-          )}
+          {subtitle && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-[15px]">{subtitle}</p>}
+          {children && <div className="mt-5">{children}</div>}
         </div>
-        {aside && (
-          <div className="animate-rise" style={delay(200)}>
-            {aside}
-          </div>
-        )}
+        {aside && <div>{aside}</div>}
       </div>
     </section>
   );
