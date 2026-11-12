@@ -1,6 +1,11 @@
+import Image from "@/components/image";
+import Link from "next/link";
 import { HeroBanner, type HeroSlide } from "@/components/hero-banner";
-import { dictionaries, type Locale } from "@/i18n/copy";
+import { ArrowRightIcon, ChevronRightIcon, ShieldCheckIcon } from "@/components/icons";
+import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
 import type { ProductView } from "@/lib/queries";
+import { CONDITION_STYLES, CONDITIONS } from "@/lib/site";
+import { discountOf } from "@/lib/store-menu";
 
 const MAX_SLIDES = 6;
 const MIN_SLIDES = 3;
@@ -24,20 +29,115 @@ export function heroSlides(products: ProductView[]): HeroSlide[] {
     condition: product.condition,
     price: product.price,
     oldPrice: product.oldPrice,
+    stock: product.stock,
     image: product.images[0],
   }));
 }
 
-/** The top of the home page: a full-width product banner slider. */
+function fill(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
+}
+
+/**
+ * The top of the home page: the banner slider with two tiles that never
+ * rotate beside it (under it on smaller screens), so the deals and the
+ * grading promise are always in view rather than waiting on slide three.
+ */
 export function HomeHero({ locale, products }: { locale: Locale; products: ProductView[] }) {
-  const t = dictionaries[locale].hero;
+  const copy = dictionaries[locale] as unknown as Copy;
+  const t = copy.hero;
+  const base = copy.base;
+
+  const inStock = products.filter((product) => product.stock > 0);
+  const deals = inStock.filter((product) => discountOf(product) > 0).sort((a, b) => discountOf(b) - discountOf(a));
+  const topDiscount = deals.length ? Math.round(discountOf(deals[0]) * 100) : 0;
+  const dealImage = deals.find((product) => product.images.length > 0)?.images[0] ?? null;
+
+  const tile = "group relative flex min-h-[132px] flex-col justify-between overflow-hidden rounded-lg p-4 sm:min-h-[150px] sm:p-5";
+
   return (
-    <>
+    <section className="container-page pb-2 pt-3 sm:pb-3 sm:pt-4">
       {/* The page's main heading; the banner itself names each product. */}
       <h1 className="sr-only">
         {t.tagline} {t.taglineAccent}
       </h1>
-      <HeroBanner slides={heroSlides(products)} />
-    </>
+      <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_300px]">
+        <HeroBanner slides={heroSlides(products)} />
+
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:h-[380px] lg:grid-cols-1 lg:grid-rows-2">
+          {deals.length > 0 ? (
+            <Link
+              prefetch={false}
+              href={`${base}/shop?deals=1&sort=discount`}
+              className={`${tile} bg-bar bg-[radial-gradient(120%_90%_at_0%_0%,rgb(255_255_255/0.2),transparent_55%),radial-gradient(90%_80%_at_100%_100%,rgb(0_0_0/0.28),transparent_60%)] text-white`}
+            >
+              {dealImage && (
+                <span className="absolute -bottom-8 -end-8 hidden h-32 w-32 overflow-hidden rounded-full ring-4 ring-white/20 sm:block xl:h-36 xl:w-36">
+                  <Image
+                    src={dealImage}
+                    alt=""
+                    fill
+                    sizes="144px"
+                    className="object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-110"
+                  />
+                </span>
+              )}
+              <span className="relative">
+                <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-white/75 rtl:tracking-normal">
+                  {copy.store.dealsEyebrow}
+                </span>
+                <span className="mt-1 block text-xl font-extrabold leading-tight sm:text-2xl xl:text-[28px]">
+                  {fill(copy.store.dealsUpTo, { n: topDiscount })}
+                </span>
+                <span className="mt-1 block text-xs text-white/80">{fill(t.dealsCount, { n: deals.length })}</span>
+              </span>
+              <span className="relative mt-3 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.12em] rtl:tracking-normal">
+                {t.dealsCta}
+                <ArrowRightIcon className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+              </span>
+            </Link>
+          ) : (
+            <Link prefetch={false} href={`${base}/shop`} className={`${tile} bg-ink text-white`}>
+              <span>
+                <span className="block text-xl font-extrabold leading-tight sm:text-2xl">{t.stockTitle}</span>
+                <span className="mt-1 block text-xs text-white/75">{fill(t.stockCount, { n: inStock.length })}</span>
+              </span>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.12em] rtl:tracking-normal">
+                {t.shopAll}
+                <ArrowRightIcon className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+              </span>
+            </Link>
+          )}
+
+          <Link
+            prefetch={false}
+            href={`${base}/faq`}
+            className={`${tile} border border-rule bg-white bg-[radial-gradient(110%_80%_at_100%_0%,rgb(225_12_12/0.06),transparent_60%)] transition-colors hover:border-ink rtl:bg-[radial-gradient(110%_80%_at_0%_0%,rgb(225_12_12/0.06),transparent_60%)]`}
+          >
+            <span>
+              <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand rtl:tracking-normal">
+                <ShieldCheckIcon className="h-4 w-4" />
+                {t.gradeEyebrow}
+              </span>
+              <span className="mt-1.5 block text-base font-extrabold leading-snug text-ink sm:text-lg">{t.gradeTitle}</span>
+              <span className="mt-2.5 hidden flex-wrap gap-1 sm:flex">
+                {CONDITIONS.map((condition) => (
+                  <span
+                    key={condition}
+                    className={`rounded-sm px-1.5 py-0.5 text-[10px] font-extrabold uppercase rtl:tracking-normal ${CONDITION_STYLES[condition]?.replace(/ring-1 ring-\S+/g, "") ?? ""}`}
+                  >
+                    {copy.conditions[condition] ?? condition}
+                  </span>
+                ))}
+              </span>
+            </span>
+            <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-brand">
+              {t.gradeCta}
+              <ChevronRightIcon className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+            </span>
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }

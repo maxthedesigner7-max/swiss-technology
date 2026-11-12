@@ -283,6 +283,23 @@
     scrollbar-width: none;
   }
   .rail::-webkit-scrollbar { display: none; }
+
+  /* Home banner on phones: swipeable cards, the next one peeking in. */
+  @media (max-width: 639.98px) {
+    .hero-track {
+      display: flex;
+      gap: 0.75rem;
+      margin-inline: -1rem;
+      padding-inline: 1rem;
+      scroll-padding-inline: 1rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .hero-track::-webkit-scrollbar { display: none; }
+    .hero-track > * { flex: 0 0 86%; scroll-snap-align: start; }
+  }
   .rail > * { scroll-snap-align: start; min-width: 0; }
   @media (min-width: 640px) {
     .rail { grid-auto-columns: calc((100% - 2 * 1rem) / 3); gap: 1rem; }
