@@ -3,9 +3,24 @@
 import { useRef, useState } from "react";
 import Image from "@/components/image";
 
-/** One optional photo for a category tile: upload, preview, remove. Submits as `image`. */
-export function CategoryImageField({ initial, label }: { initial: string | null; label: string }) {
-  const [value, setValue] = useState(initial ?? "");
+/** One optional photo (a category tile, a home banner): upload, preview, remove. Submits as `image`. */
+export function CategoryImageField({
+  initial,
+  label,
+  placeholder = "Newest product photo",
+  onChange,
+}: {
+  initial: string | null;
+  label: string;
+  /** Shown in the empty preview box. */
+  placeholder?: string;
+  onChange?: (url: string) => void;
+}) {
+  const [value, setStoredValue] = useState(initial ?? "");
+  const setValue = (url: string) => {
+    setStoredValue(url);
+    onChange?.(url);
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -39,7 +54,7 @@ export function CategoryImageField({ initial, label }: { initial: string | null;
             <Image src={value} alt="" fill sizes="80px" className="object-cover" />
           ) : (
             <span className="grid h-full place-items-center px-1 text-center text-[10px] leading-tight text-faint">
-              Newest product photo
+              {placeholder}
             </span>
           )}
         </div>

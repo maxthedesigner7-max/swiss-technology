@@ -18,6 +18,7 @@ import {
   MessageIcon,
   PackageIcon,
   SearchIcon,
+  ImageIcon,
   SparkleIcon,
   StoreIcon,
   TagIcon,
@@ -59,6 +60,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: "/admin/customers", label: "Customers", icon: UsersIcon, module: "customers" },
       { href: "/admin/messages", label: "Messages", icon: MessageIcon, module: "messages" },
       { href: "/admin/discounts", label: "Discounts", icon: TagIcon, module: "discounts" },
+      { href: "/admin/banners", label: "Home banners", icon: ImageIcon, module: "discounts" },
     ],
   },
   {

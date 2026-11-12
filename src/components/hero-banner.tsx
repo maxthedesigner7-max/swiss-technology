@@ -4,12 +4,16 @@ import Image from "@/components/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCategoryLabel } from "@/components/categories-provider";
-import { ArrowRightIcon, ChevronRightIcon, FlameIcon, PauseIcon, PlayIcon } from "@/components/icons";
+import { ArrowRightIcon, ChevronRightIcon, FlameIcon, PauseIcon, PlayIcon, SparkleIcon } from "@/components/icons";
+import { CampaignSlideBody, campaignSurface } from "@/components/campaign-slide";
 import { useCopy } from "@/i18n/provider";
+import type { CampaignBanner } from "@/lib/banner-config";
 import { formatAED } from "@/lib/format";
 import { CONDITION_STYLES } from "@/lib/site";
 
-export type HeroSlide = {
+export type ProductSlide = {
+  kind: "product";
+  key: string;
   slug: string;
   name: string;
   brand: string;
@@ -20,6 +24,15 @@ export type HeroSlide = {
   stock: number;
   image: string;
 };
+
+/** A campaign banner from Admin → Banners. */
+export type CampaignSlide = { kind: "campaign"; key: string } & Omit<CampaignBanner, "id">;
+
+export type HeroSlide = ProductSlide | CampaignSlide;
+
+function slideName(slide: HeroSlide): string {
+  return slide.kind === "product" ? slide.name : slide.title;
+}
 
 const INTERVAL_MS = 6500;
 /** At or below this many units a slide says "Only n left". */
@@ -45,9 +58,8 @@ const TINTS = ["#fdeceb", "#eef2f7", "#f7f0e4", "#e9f4ee", "#f0ecf8", "#e8f2fa"]
 export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
   const copy = useCopy();
   const t = copy.hero;
-  const categoryLabel = useCategoryLabel();
-  const conditions = copy.conditions as Record<string, string>;
   const rtl = copy.dir === "rtl";
+  const countdownLabels = { endsIn: t.endsIn, days: t.days, hours: t.hours, mins: t.mins, secs: t.secs };
   const count = slides.length;
 
   const [index, setIndex] = useState(0);
@@ -165,87 +177,42 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
           {slides.map((slide, slideIndex) => {
             const active = slideIndex === index;
             const live = phone || active;
-            const href = `${copy.base}/products/${slide.slug}`;
-            const saving = slide.oldPrice && slide.oldPrice > slide.price ? slide.oldPrice - slide.price : 0;
             // Desktop replays the text entrance each time a slide comes round.
             const rise = active && motionOk && !phone ? "animate-rise" : "";
-            return (
-              <div
-                key={slide.slug}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${t.slideOf.replace("{n}", String(slideIndex + 1)).replace("{total}", String(count))}: ${slide.name}`}
-                aria-hidden={!live}
-                inert={!live}
-                className={`flex flex-col overflow-hidden rounded-lg sm:absolute sm:inset-0 sm:grid sm:grid-cols-[1fr_1.1fr] sm:rounded-none sm:transition-opacity sm:duration-700 sm:ease-out ${
-                  active ? "sm:z-10 sm:opacity-100" : "sm:z-0 sm:opacity-0"
-                }`}
-                style={{
+            const zoom = active && motionOk && !phone;
+            const campaign = slide.kind === "campaign" ? slide : null;
+            const surface = campaign
+              ? campaignSurface(campaign.theme, rtl).style
+              : {
                   backgroundColor: TINTS[slideIndex % TINTS.length],
                   backgroundImage: `radial-gradient(120% 90% at ${rtl ? "100%" : "0%"} 0%, rgb(255 255 255 / 0.85) 0%, transparent 55%), radial-gradient(80% 70% at ${rtl ? "0%" : "100%"} 100%, rgb(225 12 12 / 0.07) 0%, transparent 60%)`,
-                }}
+                };
+            return (
+              <div
+                key={slide.key}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${t.slideOf.replace("{n}", String(slideIndex + 1)).replace("{total}", String(count))}: ${slideName(slide)}`}
+                aria-hidden={!live}
+                inert={!live}
+                className={`flex flex-col overflow-hidden rounded-lg sm:absolute sm:inset-0 sm:grid sm:rounded-none sm:transition-opacity sm:duration-700 sm:ease-out ${
+                  campaign && !campaign.image ? "sm:grid-cols-1" : "sm:grid-cols-[1fr_1.1fr]"
+                } ${active ? "sm:z-10 sm:opacity-100" : "sm:z-0 sm:opacity-0"}`}
+                style={surface}
               >
-                <div className="relative h-[170px] shrink-0 overflow-hidden sm:order-last sm:h-auto">
-                  <Image
-                    src={slide.image}
-                    alt={slide.name}
-                    fill
+                {campaign ? (
+                  <CampaignSlideBody
+                    key={active ? `on-${index}` : "off"}
+                    banner={campaign}
+                    ctaFallback={t.shopNow}
+                    labels={countdownLabels}
+                    rise={rise}
+                    zoom={zoom}
                     priority={slideIndex === 0}
-                    sizes="(max-width: 640px) 86vw, (max-width: 1024px) 55vw, 520px"
-                    className={`object-cover ${active && motionOk && !phone ? "ken-burns" : ""}`}
                   />
-                </div>
-
-                <div key={active ? `on-${index}` : "off"} className="flex flex-1 flex-col justify-center px-4 py-4 sm:px-12 sm:py-6 lg:px-14">
-                  <p className={`${rise} truncate text-[11px] font-bold uppercase tracking-[0.16em] text-brand rtl:tracking-normal sm:text-xs`}>
-                    {slide.brand} · {categoryLabel(slide.category)}
-                  </p>
-                  <h2
-                    className={`${rise} mt-1.5 line-clamp-2 text-xl font-extrabold leading-tight text-ink [--delay:70ms] [overflow-wrap:anywhere] rtl:text-right sm:mt-2 sm:text-3xl lg:text-[38px]`}
-                    dir="auto"
-                  >
-                    {slide.name}
-                  </h2>
-                  <p className={`${rise} mt-2.5 flex flex-wrap items-center gap-1.5 [--delay:140ms] sm:mt-3`}>
-                    <span
-                      className={`rounded-sm px-1.5 py-0.5 text-[11px] font-extrabold uppercase rtl:tracking-normal ${
-                        CONDITION_STYLES[slide.condition]?.replace(/ring-1 ring-\S+/g, "") ?? "bg-white text-ink"
-                      }`}
-                    >
-                      {conditions[slide.condition] ?? slide.condition}
-                    </span>
-                    {slide.stock <= LOW_STOCK && (
-                      <span className="inline-flex items-center gap-1 rounded-sm bg-white/80 px-1.5 py-0.5 text-[11px] font-bold text-brand">
-                        <FlameIcon className="h-3 w-3" />
-                        {t.onlyLeft.replace("{n}", String(slide.stock))}
-                      </span>
-                    )}
-                  </p>
-                  <p className={`${rise} mt-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 [--delay:210ms] sm:mt-3`}>
-                    <span className="text-lg font-extrabold text-ink sm:text-2xl">{formatAED(slide.price)}</span>
-                    {saving > 0 && slide.oldPrice && (
-                      <>
-                        <span className="text-sm text-muted line-through">{formatAED(slide.oldPrice)}</span>
-                        <span className="rounded-sm bg-brand px-2 py-0.5 text-xs font-bold text-white">
-                          {t.save.replace("{amount}", formatAED(saving))}
-                        </span>
-                      </>
-                    )}
-                  </p>
-                  <div className={`${rise} mt-4 flex flex-wrap items-center gap-4 [--delay:280ms] sm:mt-5`}>
-                    <Link prefetch={false} href={href} className="btn-cta max-sm:min-h-10 max-sm:px-4 max-sm:text-xs">
-                      {t.shopNow}
-                    </Link>
-                    <Link
-                      prefetch={false}
-                      href={`${copy.base}/shop`}
-                      className="group hidden items-center gap-1 text-sm font-bold text-ink hover:text-brand sm:inline-flex"
-                    >
-                      {t.shopAll}
-                      <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
-                    </Link>
-                  </div>
-                </div>
+                ) : (
+                  <ProductSlideBody slide={slide as ProductSlide} active={active} index={index} rise={rise} zoom={zoom} priority={slideIndex === 0} />
+                )}
               </div>
             );
           })}
@@ -279,9 +246,9 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
           <div className="flex items-center justify-center gap-0.5 pt-2.5 sm:hidden">
             {slides.map((slide, slideIndex) => (
               <button
-                key={slide.slug}
+                key={slide.key}
                 type="button"
-                aria-label={`${t.goTo.replace("{n}", String(slideIndex + 1))}: ${slide.name}`}
+                aria-label={`${t.goTo.replace("{n}", String(slideIndex + 1))}: ${slideName(slide)}`}
                 aria-current={slideIndex === index ? "true" : undefined}
                 onClick={() => navigate(slideIndex)}
                 className="grid h-6 w-6 place-items-center"
@@ -302,23 +269,32 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
                 const active = slideIndex === index;
                 return (
                   <button
-                    key={slide.slug}
+                    key={slide.key}
                     type="button"
-                    aria-label={`${t.goTo.replace("{n}", String(slideIndex + 1))}: ${slide.name}`}
+                    aria-label={`${t.goTo.replace("{n}", String(slideIndex + 1))}: ${slideName(slide)}`}
                     aria-current={active ? "true" : undefined}
                     onClick={() => navigate(slideIndex)}
                     className={`group relative flex min-w-0 items-center gap-2.5 overflow-hidden rounded-md border bg-white p-1.5 text-start transition-[border-color,box-shadow] duration-200 ${
                       active ? "border-ink shadow-sm" : "border-rule hover:border-zinc-400"
                     }`}
                   >
-                    <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded bg-surface max-md:mx-auto">
-                      <Image src={slide.image} alt="" fill sizes="40px" className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                    <span
+                      className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded bg-surface max-md:mx-auto"
+                      style={slide.kind === "campaign" && !slide.image ? campaignSurface(slide.theme, rtl).style : undefined}
+                    >
+                      {slide.image ? (
+                        <Image src={slide.image} alt="" fill sizes="40px" className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                      ) : (
+                        <SparkleIcon className={`h-5 w-5 ${slide.kind === "campaign" && slide.theme === "light" ? "text-brand" : "text-white"}`} />
+                      )}
                     </span>
                     <span className="hidden min-w-0 md:block">
                       <span className={`block truncate text-xs font-bold rtl:text-right ${active ? "text-ink" : "text-ink-soft"}`} dir="auto">
-                        {slide.name}
+                        {slideName(slide)}
                       </span>
-                      <span className="block text-xs text-muted">{formatAED(slide.price)}</span>
+                      <span className="block truncate text-xs text-muted">
+                        {slide.kind === "product" ? formatAED(slide.price) : (slide.eyebrow ?? slide.ctaLabel ?? t.shopNow)}
+                      </span>
                     </span>
                     <span className="absolute inset-x-0 bottom-0 h-[3px]" aria-hidden="true">
                       {active && (
@@ -344,5 +320,94 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
         </>
       )}
     </div>
+  );
+}
+
+/** A featured product's slide: photo, grade, price and Shop now. */
+function ProductSlideBody({
+  slide,
+  active,
+  index,
+  rise,
+  zoom,
+  priority,
+}: {
+  slide: ProductSlide;
+  active: boolean;
+  index: number;
+  rise: string;
+  zoom: boolean;
+  priority: boolean;
+}) {
+  const copy = useCopy();
+  const t = copy.hero;
+  const categoryLabel = useCategoryLabel();
+  const conditions = copy.conditions as Record<string, string>;
+  const href = `${copy.base}/products/${slide.slug}`;
+  const saving = slide.oldPrice && slide.oldPrice > slide.price ? slide.oldPrice - slide.price : 0;
+  return (
+    <>
+      <div className="relative h-[170px] shrink-0 overflow-hidden sm:order-last sm:h-auto">
+        <Image
+          src={slide.image}
+          alt={slide.name}
+          fill
+          priority={priority}
+          sizes="(max-width: 640px) 86vw, (max-width: 1024px) 55vw, 520px"
+          className={`object-cover ${zoom ? "ken-burns" : ""}`}
+        />
+      </div>
+
+      <div key={active ? `on-${index}` : "off"} className="flex flex-1 flex-col justify-center px-4 py-4 sm:px-12 sm:py-6 lg:px-14">
+        <p className={`${rise} truncate text-[11px] font-bold uppercase tracking-[0.16em] text-brand rtl:tracking-normal sm:text-xs`}>
+          {slide.brand} · {categoryLabel(slide.category)}
+        </p>
+        <h2
+          className={`${rise} mt-1.5 line-clamp-2 text-xl font-extrabold leading-tight text-ink [--delay:70ms] [overflow-wrap:anywhere] rtl:text-right sm:mt-2 sm:text-3xl lg:text-[38px]`}
+          dir="auto"
+        >
+          {slide.name}
+        </h2>
+        <p className={`${rise} mt-2.5 flex flex-wrap items-center gap-1.5 [--delay:140ms] sm:mt-3`}>
+          <span
+            className={`rounded-sm px-1.5 py-0.5 text-[11px] font-extrabold uppercase rtl:tracking-normal ${
+              CONDITION_STYLES[slide.condition]?.replace(/ring-1 ring-\S+/g, "") ?? "bg-white text-ink"
+            }`}
+          >
+            {conditions[slide.condition] ?? slide.condition}
+          </span>
+          {slide.stock <= LOW_STOCK && (
+            <span className="inline-flex items-center gap-1 rounded-sm bg-white/80 px-1.5 py-0.5 text-[11px] font-bold text-brand">
+              <FlameIcon className="h-3 w-3" />
+              {t.onlyLeft.replace("{n}", String(slide.stock))}
+            </span>
+          )}
+        </p>
+        <p className={`${rise} mt-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 [--delay:210ms] sm:mt-3`}>
+          <span className="text-lg font-extrabold text-ink sm:text-2xl">{formatAED(slide.price)}</span>
+          {saving > 0 && slide.oldPrice && (
+            <>
+              <span className="text-sm text-muted line-through">{formatAED(slide.oldPrice)}</span>
+              <span className="rounded-sm bg-brand px-2 py-0.5 text-xs font-bold text-white">
+                {t.save.replace("{amount}", formatAED(saving))}
+              </span>
+            </>
+          )}
+        </p>
+        <div className={`${rise} mt-4 flex flex-wrap items-center gap-4 [--delay:280ms] sm:mt-5`}>
+          <Link prefetch={false} href={href} className="btn-cta max-sm:min-h-10 max-sm:px-4 max-sm:text-xs">
+            {t.shopNow}
+          </Link>
+          <Link
+            prefetch={false}
+            href={`${copy.base}/shop`}
+            className="group hidden items-center gap-1 text-sm font-bold text-ink hover:text-brand sm:inline-flex"
+          >
+            {t.shopAll}
+            <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+          </Link>
+        </div>
+      </div>
+    </>
   );
 }

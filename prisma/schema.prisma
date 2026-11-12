@@ -430,3 +430,30 @@ model PageView {
   @@index([createdAt])
   @@index([visitor, createdAt])
 }
+
+// Campaign banners for the home page slider (Admin → Banners). A banner shows
+// while it is switched on and inside its optional start/end dates, ahead of
+// the featured-product slides, in sortOrder.
+model Banner {
+  id            String    @id @default(cuid())
+  title         String // headline (English)
+  titleAr       String?
+  eyebrow       String? // small label above the headline, e.g. "White Friday"
+  eyebrowAr     String?
+  subtitle      String? // one supporting line
+  subtitleAr    String?
+  ctaLabel      String? // button text; "Shop now" when empty
+  ctaLabelAr    String?
+  href          String // a storefront path such as /shop?deals=1 (Arabic gets /ar in front), or an https link
+  image         String? // optional photo shown beside the text
+  theme         String    @default("red") // red | dark | light
+  showCountdown Boolean   @default(false) // count down to endsAt
+  startsAt      DateTime?
+  endsAt        DateTime?
+  active        Boolean   @default(true)
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([sortOrder])
+}

@@ -404,6 +404,11 @@ export const en = {
     gradeEyebrow: "Honest grading",
     gradeTitle: "Every device checked & graded",
     gradeCta: "How we grade",
+    endsIn: "Ends in",
+    days: "days",
+    hours: "hrs",
+    mins: "min",
+    secs: "sec",
   },
   home: {
     statsInStock: "Devices in stock",
@@ -960,6 +965,11 @@ export const ar = {
     gradeEyebrow: "تقييم صادق",
     gradeTitle: "كل جهاز مفحوص ومصنّف",
     gradeCta: "كيف نصنّف الأجهزة",
+    endsIn: "ينتهي خلال",
+    days: "يوم",
+    hours: "ساعة",
+    mins: "دقيقة",
+    secs: "ثانية",
   },
   home: {
     statsInStock: "أجهزة متوفرة",

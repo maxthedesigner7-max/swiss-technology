@@ -1,20 +1,23 @@
 import Image from "@/components/image";
 import Link from "next/link";
-import { HeroBanner, type HeroSlide } from "@/components/hero-banner";
+import { HeroBanner, type HeroSlide, type ProductSlide } from "@/components/hero-banner";
 import { ArrowRightIcon, ChevronRightIcon, ShieldCheckIcon } from "@/components/icons";
 import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
+import { getLiveBanners } from "@/lib/banners";
 import type { ProductView } from "@/lib/queries";
 import { CONDITION_STYLES, CONDITIONS } from "@/lib/site";
 import { discountOf } from "@/lib/store-menu";
 
 const MAX_SLIDES = 6;
 const MIN_SLIDES = 3;
+/** Campaigns go first; at most this many, so products still get a turn. */
+const MAX_CAMPAIGNS = 4;
 
 /**
- * Banner slides: the products marked Featured in the admin (in stock, with a
+ * Product slides: the products marked Featured in the admin (in stock, with a
  * photo). With fewer than three featured, the newest in-stock products fill in.
  */
-export function heroSlides(products: ProductView[]): HeroSlide[] {
+export function heroSlides(products: ProductView[]): ProductSlide[] {
   const eligible = products.filter((product) => product.images.length > 0 && product.stock > 0);
   const featured = eligible.filter((product) => product.featured).slice(0, MAX_SLIDES);
   const picked =
@@ -22,6 +25,8 @@ export function heroSlides(products: ProductView[]): HeroSlide[] {
       ? featured
       : [...featured, ...eligible.filter((product) => !product.featured)].slice(0, Math.max(MIN_SLIDES, featured.length));
   return picked.map((product) => ({
+    kind: "product" as const,
+    key: product.slug,
     slug: product.slug,
     name: product.name,
     brand: product.brand,
@@ -43,8 +48,12 @@ function fill(template: string, values: Record<string, string | number>): string
  * rotate beside it (under it on smaller screens), so the deals and the
  * grading promise are always in view rather than waiting on slide three.
  */
-export function HomeHero({ locale, products }: { locale: Locale; products: ProductView[] }) {
+export async function HomeHero({ locale, products }: { locale: Locale; products: ProductView[] }) {
   const copy = dictionaries[locale] as unknown as Copy;
+  const campaigns: HeroSlide[] = (await getLiveBanners(locale))
+    .slice(0, MAX_CAMPAIGNS)
+    .map(({ id, ...banner }) => ({ kind: "campaign" as const, key: id, ...banner }));
+  const slides: HeroSlide[] = [...campaigns, ...heroSlides(products)].slice(0, MAX_SLIDES);
   const t = copy.hero;
   const base = copy.base;
 
@@ -62,7 +71,7 @@ export function HomeHero({ locale, products }: { locale: Locale; products: Produ
         {t.tagline} {t.taglineAccent}
       </h1>
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_300px]">
-        <HeroBanner slides={heroSlides(products)} />
+        <HeroBanner slides={slides} />
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:h-[380px] lg:grid-cols-1 lg:grid-rows-2">
           {deals.length > 0 ? (

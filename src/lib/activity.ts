@@ -126,6 +126,9 @@ export const ACTIVITY_LABELS: Record<string, string> = {
   "staff.created": "Staff account created",
   "staff.updated": "Staff account updated",
   "settings.updated": "Store settings updated",
+  "banner.created": "Home banner added",
+  "banner.updated": "Home banner updated",
+  "banner.deleted": "Home banner deleted",
 };
 
 export const ACTIVITY_STYLES: Record<string, string> = {
@@ -166,6 +169,9 @@ export const ACTIVITY_STYLES: Record<string, string> = {
   "staff.created": "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
   "staff.updated": "bg-sky-50 text-sky-700 ring-1 ring-sky-200",
   "settings.updated": "bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200",
+  "banner.created": "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
+  "banner.updated": "bg-sky-50 text-sky-700 ring-1 ring-sky-200",
+  "banner.deleted": "bg-red-50 text-red-700 ring-1 ring-red-200",
 };
 
 export function activityLabel(action: string): string {
