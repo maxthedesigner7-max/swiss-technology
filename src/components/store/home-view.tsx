@@ -1,15 +1,19 @@
 import Image from "@/components/image";
 import Link from "next/link";
 import {
+  AwardIcon,
+  categoryIcon,
   ChevronRightIcon,
   ClockIcon,
+  HeadsetIcon,
   MapPinIcon,
-  MessageIcon,
   PhoneIcon,
   ShieldCheckIcon,
   StoreIcon,
+  TagIcon,
   WhatsAppIcon,
 } from "@/components/icons";
+import { FadeImage } from "@/components/store/fade-image";
 import { HomeHero } from "@/components/home-hero";
 import { ProductCard } from "@/components/product-card";
 import { CollectionTabs, type Collection } from "@/components/store/collection-tabs";
@@ -32,7 +36,7 @@ import { buildMenu, discountOf, showcase, type MenuCategory } from "@/lib/store-
  */
 
 const SHELF = 12;
-const USP_ICONS = [ShieldCheckIcon, ShieldCheckIcon, StoreIcon, MessageIcon];
+const USP_ICONS = [ShieldCheckIcon, AwardIcon, StoreIcon, HeadsetIcon];
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
@@ -72,12 +76,18 @@ function SectionTitle({ title, href, linkLabel }: { title: string; href?: string
   );
 }
 
+/** The icon for a category, from its key and English name. */
+function iconOf(categories: { key: string; name: string }[], key: string) {
+  return categoryIcon(key, categories.find((category) => category.key === key)?.name ?? "");
+}
+
 export async function HomeView({ locale }: { locale: Locale }) {
   const copy = dictionaries[locale] as unknown as Copy;
   const t = copy.store;
   const base = copy.base;
   const [products, categories] = await Promise.all([getAllActiveProducts(), getCategories()]);
   const label = (key: string) => categoryLabelIn(categories, key, locale);
+  const icon = (key: string) => iconOf(categories, key);
   const menu = buildMenu(products, categories);
   const onHome = new Set(categories.filter((category) => category.showOnHome).map((category) => category.key));
   const homeCategories = menu.filter((category) => category.count > 0 && onHome.has(category.key));
@@ -130,13 +140,13 @@ export async function HomeView({ locale }: { locale: Locale }) {
 
       <ServicePills copy={copy} />
 
-      {homeCategories.length > 0 && <CategoryStories copy={copy} categories={homeCategories} label={label} />}
+      {homeCategories.length > 0 && <CategoryStories copy={copy} categories={homeCategories} label={label} icon={icon} />}
 
       <CollectionTabs collections={collections} />
 
       {shelves[0] && shelf(shelves[0])}
 
-      {homeCategories.length > 0 && <EverydayGrid copy={copy} categories={homeCategories.slice(0, 6)} label={label} />}
+      {homeCategories.length > 0 && <EverydayGrid copy={copy} categories={homeCategories.slice(0, 6)} label={label} icon={icon} />}
 
       {deals.length > 0 && (
         <section data-reveal className="container-page pt-12 sm:pt-14">
@@ -207,7 +217,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
 
       <StoreVisit copy={copy} locale={locale} />
 
-      <Directory copy={copy} categories={homeCategories.slice(0, 4)} label={label} />
+      <Directory copy={copy} categories={homeCategories.slice(0, 4)} label={label} icon={icon} />
 
       <AboutText copy={copy} />
     </>
@@ -232,7 +242,7 @@ function ServicePills({ copy }: { copy: Copy }) {
                 aria-describedby={`usp-${index}`}
               >
                 <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-white">
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className="icon-nudge h-3.5 w-3.5" />
                 </span>
                 <span className="truncate">{usp.title}</span>
               </button>
@@ -256,23 +266,27 @@ function CategoryStories({
   copy,
   categories,
   label,
+  icon,
 }: {
   copy: Copy;
   categories: MenuCategory[];
   label: (key: string) => string;
+  icon: (key: string) => ReturnType<typeof categoryIcon>;
 }) {
   const t = copy.store;
   return (
     <section className="container-page pt-8 sm:pt-10">
       <Rail label={t.categories} variant="wide">
-        {categories.map((category) => (
+        {categories.map((category) => {
+          const Icon = icon(category.key);
+          return (
           <Link prefetch={false}
             key={category.key}
             href={`${copy.base}/shop?category=${category.key}`}
             className="lift group relative block aspect-[7/10] overflow-hidden rounded-xl bg-surface"
           >
             {category.image && (
-              <Image
+              <FadeImage
                 src={category.image}
                 alt=""
                 fill
@@ -281,8 +295,11 @@ function CategoryStories({
               />
             )}
             <span className="absolute inset-x-0 top-0 h-2/3 bg-gradient-to-b from-black/70 via-black/30 to-transparent" aria-hidden="true" />
+            <span className="absolute end-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/20 text-white ring-1 ring-white/30 backdrop-blur transition-colors duration-300 group-hover:bg-white group-hover:text-brand">
+              <Icon className="icon-nudge h-5 w-5" />
+            </span>
             <span className="absolute inset-x-0 top-0 p-5 text-white">
-              <span className="block text-2xl font-extrabold leading-tight">{label(category.key)}</span>
+              <span className="block pe-12 text-2xl font-extrabold leading-tight">{label(category.key)}</span>
               <span className="mt-1 block text-[13px] text-white/85">
                 {fill(t.devices, { n: category.count })}
                 {category.fromPrice !== null && <> · {fill(t.fromPrice, { price: formatAED(category.fromPrice) })}</>}
@@ -293,7 +310,8 @@ function CategoryStories({
               <ChevronRightIcon className="h-3.5 w-3.5 rtl:-scale-x-100" />
             </span>
           </Link>
-        ))}
+          );
+        })}
       </Rail>
     </section>
   );
@@ -304,10 +322,12 @@ function EverydayGrid({
   copy,
   categories,
   label,
+  icon,
 }: {
   copy: Copy;
   categories: MenuCategory[];
   label: (key: string) => string;
+  icon: (key: string) => ReturnType<typeof categoryIcon>;
 }) {
   const t = copy.store;
   const base = copy.base;
@@ -315,12 +335,17 @@ function EverydayGrid({
     <section data-reveal className="container-page pt-14 sm:pt-16">
       <h2 className="text-center text-3xl font-bold text-ink sm:text-4xl">{t.dailyTitle}</h2>
       <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {categories.map((category) => (
+        {categories.map((category) => {
+          const Icon = icon(category.key);
+          return (
           <div
             key={category.key}
             className="lift group relative grid min-h-[250px] grid-cols-2 overflow-hidden rounded-2xl bg-surface"
           >
             <div className="relative z-10 flex flex-col justify-center p-6">
+              <span className="icon-tile icon-tile-fill mb-3 h-11 w-11">
+                <Icon className="icon-nudge h-5 w-5" />
+              </span>
               <h3 className="text-2xl font-extrabold leading-tight text-ink">{label(category.key)}</h3>
               <ul className="mt-3 space-y-1">
                 {quickLinks(copy, category, 4).map((entry) => (
@@ -341,7 +366,7 @@ function EverydayGrid({
             </div>
             <div className="relative">
               {category.image && (
-                <Image
+                <FadeImage
                   src={category.image}
                   alt=""
                   fill
@@ -351,7 +376,8 @@ function EverydayGrid({
               )}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
@@ -471,10 +497,12 @@ function Directory({
   copy,
   categories,
   label,
+  icon,
 }: {
   copy: Copy;
   categories: MenuCategory[];
   label: (key: string) => string;
+  icon: (key: string) => ReturnType<typeof categoryIcon>;
 }) {
   const t = copy.store;
   const base = copy.base;
@@ -485,10 +513,13 @@ function Directory({
   return (
     <section className="container-page pt-14 sm:pt-16">
       <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
-        {categories.map((category) => (
+        {categories.map((category) => {
+          const Icon = icon(category.key);
+          return (
           <div key={category.key}>
             <h3 className="text-sm font-bold text-ink">
-              <Link prefetch={false} href={`${base}/shop?category=${category.key}`} className="hover:text-brand">
+              <Link prefetch={false} href={`${base}/shop?category=${category.key}`} className="group inline-flex items-center gap-2 hover:text-brand">
+                <Icon className="icon-nudge h-4 w-4 text-brand" />
                 {label(category.key)}
               </Link>
             </h3>
@@ -502,9 +533,13 @@ function Directory({
               ))}
             </ul>
           </div>
-        ))}
+          );
+        })}
         <div>
-          <h3 className="text-sm font-bold text-ink">{t.directoryPrice}</h3>
+          <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
+            <TagIcon className="h-4 w-4 text-brand" />
+            {t.directoryPrice}
+          </h3>
           <ul className="mt-3 space-y-2.5">
             {(Object.keys(copy.shop.priceBands) as (keyof typeof copy.shop.priceBands)[]).map((key) => (
               <li key={key}>
@@ -516,7 +551,10 @@ function Directory({
           </ul>
         </div>
         <div>
-          <h3 className="text-sm font-bold text-ink">{t.directoryHelp}</h3>
+          <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
+            <HeadsetIcon className="h-4 w-4 text-brand" />
+            {t.directoryHelp}
+          </h3>
           <ul className="mt-3 space-y-2.5">
             <li>
               <Link prefetch={false} href={`${base}/track`} className={link}>

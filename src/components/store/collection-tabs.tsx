@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ChevronRightIcon } from "@/components/icons";
 import { ProductCard } from "@/components/product-card";
 import { Rail } from "@/components/store/rail";
@@ -22,6 +22,38 @@ export function CollectionTabs({ collections }: { collections: Collection[] }) {
   const id = useId();
   const [selected, setSelected] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const indicator = useRef<HTMLSpanElement>(null);
+  const placed = useRef(false);
+
+  // Slide the dark pill under the chosen tab. The first placement doesn't animate.
+  useLayoutEffect(() => {
+    const pill = indicator.current;
+    const list = pill?.parentElement;
+    if (!pill || !list) return;
+    const place = () => {
+      const tab = tabs.current[selected];
+      if (!tab) return;
+      pill.style.width = `${tab.offsetWidth}px`;
+      pill.style.height = `${tab.offsetHeight}px`;
+      pill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+    };
+    if (!placed.current) {
+      pill.style.transition = "none";
+      place();
+      void pill.offsetWidth;
+      pill.style.transition = "";
+      pill.style.opacity = "1";
+      // From here the pill paints the active tab (before this, the tab has its own dark fill).
+      list.dataset.pill = "on";
+      placed.current = true;
+    } else {
+      place();
+    }
+    const observer = new ResizeObserver(place);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [selected]);
+
   if (collections.length === 0) return null;
   const current = collections[selected] ?? collections[0];
 
@@ -37,7 +69,7 @@ export function CollectionTabs({ collections }: { collections: Collection[] }) {
         <div
           role="tablist"
           aria-label={t.tabsLabel}
-          className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0"
+          className="group/tabs no-scrollbar relative -mx-4 flex gap-2.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0"
           onKeyDown={(event) => {
             const forward = copy.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
             const back = copy.dir === "rtl" ? "ArrowRight" : "ArrowLeft";
@@ -49,6 +81,11 @@ export function CollectionTabs({ collections }: { collections: Collection[] }) {
             event.preventDefault();
           }}
         >
+          <span
+            ref={indicator}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0 rounded-xl bg-ink opacity-0 shadow-[0_8px_20px_-8px_rgba(17,18,20,0.6)] transition-[transform,width,height] duration-[400ms] ease-[var(--ease-out)]"
+          />
           {collections.map((collection, index) => {
             const on = index === selected;
             return (
@@ -64,10 +101,10 @@ export function CollectionTabs({ collections }: { collections: Collection[] }) {
                 aria-controls={`${id}-panel-${index}`}
                 tabIndex={on ? 0 : -1}
                 onClick={() => setSelected(index)}
-                className={`shrink-0 rounded-xl border px-5 py-2.5 text-sm font-semibold transition duration-300 ease-[var(--ease-out)] active:scale-[0.97] sm:px-6 sm:py-3 ${
+                className={`relative z-10 shrink-0 rounded-xl border px-5 py-2.5 text-sm font-semibold transition-[color,border-color,box-shadow,scale] duration-300 ease-[var(--ease-out)] active:scale-[0.97] sm:px-6 sm:py-3 ${
                   on
-                    ? "border-ink bg-ink text-white"
-                    : "border-black/20 bg-white text-ink shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:border-ink"
+                    ? "border-transparent bg-ink text-white delay-100 group-data-[pill=on]/tabs:bg-transparent"
+                    : "border-black/20 text-ink shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:border-ink"
                 }`}
               >
                 {collection.label}

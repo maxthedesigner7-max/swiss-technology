@@ -1,5 +1,14 @@
 import Link from "next/link";
 import {
+  AwardIcon,
+  BatteryIcon,
+  categoryIcon,
+  ChipIcon,
+  HardDriveIcon,
+  MemoryIcon,
+  MonitorIcon,
+  PaletteIcon,
+  TagIcon,
   CheckIcon,
   MapPinIcon,
   MessageIcon,
@@ -152,18 +161,25 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
   const conditionTag = CONDITION_STYLES[product.condition]?.replace(/ring-1 ring-\S+/g, "") ?? "bg-zinc-100 text-zinc-700";
   const whatsappHref = whatsappLink(productWhatsAppMessage(product.name, product.price));
 
-  const specs = [
-    [l.spec.brand, product.brand],
-    [l.spec.category, category],
-    [l.spec.processor, product.processor],
-    [l.spec.ram, product.ram],
-    [l.spec.storage, product.storage],
-    [l.spec.graphics, product.graphics],
-    [l.spec.screen, product.screen],
-    [l.spec.color, color],
-    [l.spec.battery, battery],
-    [l.spec.condition, condition],
-  ].filter(([, value]) => Boolean(value)) as [string, string][];
+  type SpecIcon = (props: { className?: string }) => React.ReactElement;
+  const specs = (
+    [
+      [l.spec.brand, product.brand, TagIcon],
+      [l.spec.category, category, categoryIcon(product.category)],
+      [l.spec.processor, product.processor, ChipIcon],
+      [l.spec.ram, product.ram, MemoryIcon],
+      [l.spec.storage, product.storage, HardDriveIcon],
+      [l.spec.graphics, product.graphics, ChipIcon],
+      [l.spec.screen, product.screen, MonitorIcon],
+      [l.spec.color, color, PaletteIcon],
+      [l.spec.battery, battery, BatteryIcon],
+      [l.spec.condition, condition, AwardIcon],
+    ] as [string, string | null, SpecIcon][]
+  ).filter(([, value]) => Boolean(value)) as [string, string, SpecIcon][];
+  // The headline specs shown as icon tiles beside the photos.
+  const keySpecs = specs.filter(([label]) =>
+    ([l.spec.processor, l.spec.ram, l.spec.storage, l.spec.screen, l.spec.battery, l.spec.color] as string[]).includes(label),
+  ).slice(0, 4);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -181,7 +197,7 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
     },
   };
 
-  const service = "flex items-start gap-3 text-sm text-ink-soft";
+  const service = "flex items-center gap-3 text-sm text-ink-soft";
 
   return (
     <>
@@ -241,6 +257,30 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
             </p>
           </div>
 
+          {keySpecs.length > 0 && (
+            <ul
+              className={`mt-5 grid gap-2 ${
+                keySpecs.length === 4
+                  ? "grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4"
+                  : keySpecs.length === 3
+                    ? "grid-cols-3"
+                    : "grid-cols-2"
+              }`}
+            >
+              {keySpecs.map(([label, value, Icon]) => (
+                <li key={label} className="group flex flex-col items-center gap-1.5 rounded-lg border border-rule px-2 py-3 text-center transition-colors duration-300 hover:border-ink">
+                  <span className="icon-tile icon-tile-fill h-9 w-9">
+                    <Icon className="icon-nudge h-[18px] w-[18px]" />
+                  </span>
+                  <span className="text-[11px] text-muted">{label}</span>
+                  <span className="line-clamp-2 text-xs font-bold leading-snug text-ink" dir="auto">
+                    {value}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+
           {product.stock > 0 && (
             <div className="mt-5 rounded-md border border-sky-200 bg-sky-50/50 px-4 py-3">
               <p className="text-[15px] font-bold text-ink">{l.bnplTitle}</p>
@@ -287,16 +327,16 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
 
             <ul className="space-y-3 border-b border-rule p-5">
               <li className={service}>
-                <ShieldCheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-ink" />
+                <span className="icon-tile h-9 w-9"><ShieldCheckIcon className="h-[18px] w-[18px]" /></span>
                 {l.warranty}
               </li>
               <li className={service}>
-                <MapPinIcon className="mt-0.5 h-5 w-5 shrink-0 text-ink" />
+                <span className="icon-tile h-9 w-9"><MapPinIcon className="h-[18px] w-[18px]" /></span>
                 {fill(l.pickup, { city: ar ? cityName(SITE.city, "ar") : SITE.city })}
               </li>
               {settings.deliveryEnabled && (
                 <li className={service}>
-                  <TruckIcon className="mt-0.5 h-5 w-5 shrink-0 text-ink" />
+                  <span className="icon-tile h-9 w-9"><TruckIcon className="h-[18px] w-[18px]" /></span>
                   {l.delivery}
                 </li>
               )}
@@ -358,9 +398,12 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
               <div>
                 <h2 className="store-title">{l.specs}</h2>
                 <dl className="mt-5 overflow-hidden rounded-lg border border-rule">
-                  {specs.map(([label, value]) => (
-                    <div key={label} className="grid grid-cols-[140px_1fr] gap-3 px-4 py-2.5 text-sm odd:bg-surface">
-                      <dt className="text-muted">{label}</dt>
+                  {specs.map(([label, value, Icon]) => (
+                    <div key={label} className="grid grid-cols-[160px_1fr] items-center gap-3 px-4 py-2.5 text-sm odd:bg-surface">
+                      <dt className="flex items-center gap-2.5 text-muted">
+                        <Icon className="h-4 w-4 shrink-0 text-brand" />
+                        {label}
+                      </dt>
                       <dd className="font-semibold text-ink">{value}</dd>
                     </div>
                   ))}
@@ -378,9 +421,9 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
             {l.whyItems.map((item, index) => {
               const Icon = WHY_ICONS[index] ?? ShieldCheckIcon;
               return (
-                <div key={item.title}>
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-brand/10 text-brand">
-                    <Icon className="h-5 w-5" />
+                <div key={item.title} className="group">
+                  <span className="icon-tile icon-tile-fill h-11 w-11">
+                    <Icon className="icon-nudge h-5 w-5" />
                   </span>
                   <p className="mt-3 text-sm font-bold text-ink">{item.title}</p>
                   <p className="mt-0.5 text-xs text-muted">{item.body}</p>

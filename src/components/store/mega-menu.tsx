@@ -4,8 +4,8 @@ import Image from "@/components/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { useCategoryLabel } from "@/components/categories-provider";
-import { ChevronRightIcon } from "@/components/icons";
+import { useCategories, useCategoryLabel } from "@/components/categories-provider";
+import { categoryIcon, ChevronRightIcon } from "@/components/icons";
 import { useCopy } from "@/i18n/provider";
 import { formatAED } from "@/lib/format";
 import type { MenuCategory } from "@/lib/store-menu";
@@ -30,6 +30,8 @@ export function MegaMenu({ menu }: { menu: MenuCategory[] }) {
   const base = copy.base;
   const pathname = usePathname();
   const categoryLabel = useCategoryLabel();
+  const allCategories = useCategories();
+  const englishName = (key: string) => allCategories.find((category) => category.key === key)?.name ?? "";
   const [openFor, setOpenFor] = useState<string | null>(null);
   const open = openFor === pathname;
   const [activeKey, setActiveKey] = useState<string | null>(null);
@@ -83,6 +85,7 @@ export function MegaMenu({ menu }: { menu: MenuCategory[] }) {
             <ul className="border-e border-rule py-5 pe-4">
               {categories.map((category) => {
                 const on = category.key === active.key;
+                const Icon = categoryIcon(category.key, englishName(category.key));
                 return (
                   <li key={category.key}>
                     <Link prefetch={false}
@@ -93,7 +96,12 @@ export function MegaMenu({ menu }: { menu: MenuCategory[] }) {
                         on ? "bg-brand/5 ps-2 text-brand" : "text-ink hover:text-brand"
                       }`}
                     >
-                      <span className={on ? "underline decoration-2 underline-offset-[6px]" : ""}>{categoryLabel(category.key)}</span>
+                      <span className="flex items-center gap-2.5">
+                        <span className="icon-tile icon-tile-fill h-8 w-8" aria-current={on}>
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <span className={on ? "underline decoration-2 underline-offset-[6px]" : ""}>{categoryLabel(category.key)}</span>
+                      </span>
                       <span className="text-[11px] font-medium text-faint">{category.count}</span>
                     </Link>
                   </li>

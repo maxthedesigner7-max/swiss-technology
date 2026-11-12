@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CloseIcon, FilterIcon, PackageIcon } from "@/components/icons";
+import { categoryIcon, CloseIcon, FilterIcon, GridIcon, PackageIcon } from "@/components/icons";
 import { ProductCard } from "@/components/product-card";
 import { FilterDrawer } from "@/components/shop/filter-drawer";
 import { activeChips, FilterPanel } from "@/components/shop/filter-panel";
@@ -78,6 +78,12 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
                     : "border-black/15 bg-white text-ink shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:border-ink"
                 }`}
               >
+                {(() => {
+                  const Icon = category.key
+                    ? categoryIcon(category.key, categories.find((entry) => entry.key === category.key)?.name ?? "")
+                    : GridIcon;
+                  return <Icon className={`h-4 w-4 ${on ? "text-white" : "text-brand"}`} />;
+                })()}
                 {category.key ? categoryLabel(category.key) : t.all}
                 <span className={`text-[10px] font-medium ${on ? "text-white/60" : "text-faint"}`}>{category.count}</span>
               </Link>

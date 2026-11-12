@@ -5,7 +5,10 @@ import Image from "@/components/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  AwardIcon,
   ChevronRightIcon,
+  HeadsetIcon,
+  ShieldCheckIcon,
   ClockIcon,
   CreditCardIcon,
   MailIcon,
@@ -17,6 +20,8 @@ import {
 } from "@/components/icons";
 import { MAPS_DIRECTIONS_URL, MAPS_PLACE_URL, otherLanguagePath, SITE, whatsappLink } from "@/lib/site";
 import { useCopy } from "@/i18n/provider";
+
+const TRUST_ICONS = [ShieldCheckIcon, AwardIcon, StoreIcon, HeadsetIcon];
 
 const PAYMENT_ICONS = { "cash-on-delivery": WalletIcon, "pay-in-store": StoreIcon, "bank-transfer": CreditCardIcon } as const;
 
@@ -41,6 +46,26 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
 
   return (
     <footer className="mt-16 border-t border-rule bg-white print:hidden">
+      {/* Why shop with us: the four promises, each with its icon. */}
+      <div className="border-b border-rule bg-surface">
+        <ul className="container-page grid grid-cols-2 gap-x-4 gap-y-6 py-7 lg:grid-cols-4" aria-label={t.whyShop}>
+          {t.usps.map((usp, index) => {
+            const Icon = TRUST_ICONS[index] ?? ShieldCheckIcon;
+            return (
+              <li key={usp.title} className="group flex items-start gap-3">
+                <span className="icon-tile icon-tile-fill h-12 w-12">
+                  <Icon className="icon-nudge h-6 w-6" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-ink">{usp.title}</span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-muted">{usp.body}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
       <div className="container-page grid grid-cols-2 gap-x-6 gap-y-10 py-10 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1.15fr_1.35fr]">
         <div>
           <h3 className={heading}>{copy.footer.shop}</h3>

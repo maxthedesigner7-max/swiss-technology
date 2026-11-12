@@ -480,3 +480,179 @@ export function FilterIcon({ className = "h-4 w-4" }: IconProps) {
     </svg>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Storefront icons: product families, specs and services.             */
+/* ------------------------------------------------------------------ */
+
+function Stroke({ className, children }: { className: string; children: React.ReactNode }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {children}
+    </svg>
+  );
+}
+
+export function SmartphoneIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <rect x="6" y="2" width="12" height="20" rx="2.5" />
+      <path d="M10.5 5h3M12 18.5h.01" />
+    </Stroke>
+  );
+}
+
+export function TabletIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <rect x="4" y="2" width="16" height="20" rx="2.5" />
+      <path d="M12 18.5h.01" />
+    </Stroke>
+  );
+}
+
+export function LaptopIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16" />
+    </Stroke>
+  );
+}
+
+export function WatchIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <circle cx="12" cy="12" r="6" />
+      <path d="M12 10v2l1 1" />
+      <path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05M7.88 16.36l.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05" />
+    </Stroke>
+  );
+}
+
+export function HeadphonesIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+    </Stroke>
+  );
+}
+
+export function MonitorIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <path d="M8 21h8M12 17v4" />
+    </Stroke>
+  );
+}
+
+export function GamepadIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <rect x="2" y="6" width="20" height="12" rx="4" />
+      <path d="M6 12h4M8 10v4M15 13h.01M18 11h.01" />
+    </Stroke>
+  );
+}
+
+export function CameraIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+      <circle cx="12" cy="13" r="3" />
+    </Stroke>
+  );
+}
+
+export function FlameIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+    </Stroke>
+  );
+}
+
+export function InfoIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-4M12 8h.01" />
+    </Stroke>
+  );
+}
+
+export function HeadsetIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z" />
+      <path d="M21 16v2a4 4 0 0 1-4 4h-5" />
+    </Stroke>
+  );
+}
+
+export function MemoryIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1.1a2 2 0 0 0 0 3.8V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5.1a2 2 0 0 0 0-3.8Z" />
+      <path d="M2 15h20M6 19v-4M10 19v-4M14 19v-4M18 19v-4M8 11V9M12 11V9M16 11V9" />
+    </Stroke>
+  );
+}
+
+export function HardDriveIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <path d="M22 12H2" />
+      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+      <path d="M6 16h.01M10 16h.01" />
+    </Stroke>
+  );
+}
+
+export function PaletteIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z" />
+      <circle cx="13.5" cy="6.5" r=".6" fill="currentColor" />
+      <circle cx="17.5" cy="10.5" r=".6" fill="currentColor" />
+      <circle cx="8.5" cy="7.5" r=".6" fill="currentColor" />
+      <circle cx="6.5" cy="12.5" r=".6" fill="currentColor" />
+    </Stroke>
+  );
+}
+
+export function LockIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <rect x="3" y="11" width="18" height="11" rx="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </Stroke>
+  );
+}
+
+export function AwardIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <circle cx="12" cy="8" r="6" />
+      <path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11" />
+    </Stroke>
+  );
+}
+
+/**
+ * The picture for a shop category, guessed from its key and English name
+ * (categories are editable in the admin): phones, tablets, laptops,
+ * desktops, watches, audio, gaming, cameras; anything else gets the grid.
+ */
+export function categoryIcon(key: string, name = ""): (props: IconProps) => React.ReactElement {
+  const text = `${key} ${name}`.toLowerCase();
+  if (/(ipad|tablet)/.test(text)) return TabletIcon;
+  if (/(iphone|phone|android|mobile)/.test(text)) return SmartphoneIcon;
+  if (/(laptop|macbook|notebook)/.test(text)) return LaptopIcon;
+  if (/(desktop|pc|monitor|imac|computer)/.test(text)) return MonitorIcon;
+  if (/(watch|wearable)/.test(text)) return WatchIcon;
+  if (/(access|audio|headphone|earbud|airpod|speaker)/.test(text)) return HeadphonesIcon;
+  if (/(gam|console|playstation|xbox)/.test(text)) return GamepadIcon;
+  if (/(camera|photo)/.test(text)) return CameraIcon;
+  return GridIcon;
+}

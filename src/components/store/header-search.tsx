@@ -3,8 +3,8 @@
 import Image from "@/components/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
-import { useCategoryLabel } from "@/components/categories-provider";
-import { CloseIcon, SearchIcon, TagIcon, GridIcon } from "@/components/icons";
+import { useCategories, useCategoryLabel } from "@/components/categories-provider";
+import { categoryIcon, CloseIcon, SearchIcon, TagIcon } from "@/components/icons";
 import { useCopy } from "@/i18n/provider";
 import { formatAED } from "@/lib/format";
 import type { MenuCategory, ProductLite } from "@/lib/store-menu";
@@ -51,6 +51,8 @@ export function HeaderSearch({ menu, className = "" }: { menu: MenuCategory[]; c
   const router = useRouter();
   const pathname = usePathname();
   const categoryLabel = useCategoryLabel();
+  const allCategories = useCategories();
+  const iconFor = (key: string) => categoryIcon(key, allCategories.find((category) => category.key === key)?.name ?? "");
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -253,9 +255,18 @@ export function HeaderSearch({ menu, className = "" }: { menu: MenuCategory[]; c
                     {option.kind === "suggestion" && (
                       <>
                         {option.suggestion.kind === "category" ? (
-                          <GridIcon className="h-4 w-4 shrink-0 text-faint" />
+                          (() => {
+                            const Icon = iconFor(option.suggestion.key);
+                            return (
+                              <span className="icon-tile h-7 w-7">
+                                <Icon className="h-3.5 w-3.5" />
+                              </span>
+                            );
+                          })()
                         ) : (
-                          <TagIcon className="h-4 w-4 shrink-0 text-faint" />
+                          <span className="icon-tile h-7 w-7">
+                            <TagIcon className="h-3.5 w-3.5" />
+                          </span>
                         )}
                         <span className="min-w-0 flex-1 truncate text-ink-soft">
                           <Highlight
@@ -270,7 +281,14 @@ export function HeaderSearch({ menu, className = "" }: { menu: MenuCategory[]; c
                     )}
                     {option.kind === "popular" && (
                       <>
-                        <SearchIcon className="h-4 w-4 shrink-0 text-faint" />
+                        {(() => {
+                          const Icon = iconFor(option.category.key);
+                          return (
+                            <span className="icon-tile h-7 w-7">
+                              <Icon className="h-3.5 w-3.5" />
+                            </span>
+                          );
+                        })()}
                         <span className="min-w-0 flex-1 truncate text-ink-soft">{categoryLabel(option.category.key)}</span>
                         <span className="shrink-0 text-xs text-faint">{fill(t.devices, { n: option.category.count })}</span>
                       </>

@@ -6,16 +6,25 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCategoryLabel } from "@/components/categories-provider";
 import {
+  BoxesIcon,
   CartIcon,
+  categoryIcon,
   ChevronRightIcon,
   CloseIcon,
+  FlameIcon,
+  HeadsetIcon,
   HeartIcon,
+  InfoIcon,
   MapPinIcon,
   MenuIcon,
+  MessageIcon,
   PackageIcon,
   PhoneIcon,
+  SparkleIcon,
+  TruckIcon,
   WhatsAppIcon,
 } from "@/components/icons";
+import { useCategories } from "@/components/categories-provider";
 import { HeaderSearch } from "@/components/store/header-search";
 import { MegaMenu } from "@/components/store/mega-menu";
 import { MAPS_PLACE_URL, otherLanguagePath, SITE, whatsappLink } from "@/lib/site";
@@ -43,6 +52,8 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
   const t = copy.store;
   const base = copy.base;
   const categoryLabel = useCategoryLabel();
+  const categories = useCategories();
+  const englishName = (key: string) => categories.find((category) => category.key === key)?.name ?? "";
   // Tie the drawer to the route it was opened on, so navigating closes it.
   const [openFor, setOpenFor] = useState<string | null>(null);
   const open = openFor === pathname;
@@ -79,12 +90,12 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
   }, [open]);
 
   const quickLinks = [
-    { href: `${base}/shop?deals=1&sort=discount`, label: t.deals },
-    { href: `${base}/shop`, label: t.newArrivals },
-    { href: `${base}/bulk-orders`, label: t.bulkOrders },
-    { href: `${base}/track`, label: copy.nav.track },
-    { href: `${base}/about`, label: copy.nav.about },
-    { href: `${base}/contact`, label: copy.nav.contact },
+    { href: `${base}/shop?deals=1&sort=discount`, label: t.deals, icon: FlameIcon, hot: true },
+    { href: `${base}/shop`, label: t.newArrivals, icon: SparkleIcon },
+    { href: `${base}/bulk-orders`, label: t.bulkOrders, icon: BoxesIcon },
+    { href: `${base}/track`, label: copy.nav.track, icon: TruckIcon },
+    { href: `${base}/about`, label: copy.nav.about, icon: InfoIcon },
+    { href: `${base}/contact`, label: copy.nav.contact, icon: HeadsetIcon },
   ];
 
   const badge = "absolute -end-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-white px-1 text-[10px] font-bold text-brand ring-2 ring-bar";
@@ -184,13 +195,16 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
       <nav className="relative z-40 hidden border-b border-rule bg-strip print:hidden lg:block" aria-label={t.categories}>
         <div className="container-page flex h-[42px] items-center">
           <MegaMenu menu={menu} />
-          <ul className="flex items-center gap-7 ps-6">
+          <ul className="flex items-center gap-6 ps-6 xl:gap-7">
             {quickLinks.map((link) => (
               <li key={link.href}>
                 <Link prefetch={false}
                   href={link.href}
-                  className="link-grow pb-1 pt-1.5 text-[13px] font-semibold uppercase tracking-wide text-ink hover:text-brand rtl:tracking-normal"
+                  className={`group link-grow inline-flex items-center gap-1.5 pb-1 pt-1.5 text-[13px] font-semibold uppercase tracking-wide hover:text-brand rtl:tracking-normal ${
+                    link.hot ? "text-brand" : "text-ink"
+                  }`}
                 >
+                  <link.icon className="icon-nudge h-4 w-4" />
                   {link.label}
                 </Link>
               </li>
@@ -251,9 +265,19 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
                 .map((category) => (
                   <li key={category.key} className="border-t border-line first:border-t-0">
                     <details className="group [&_summary::-webkit-details-marker]:hidden">
-                      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-ink">
-                        <span>
-                          {categoryLabel(category.key)} <span className="text-xs font-normal text-faint">({category.count})</span>
+                      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm font-semibold text-ink">
+                        <span className="flex items-center gap-3">
+                          {(() => {
+                            const Icon = categoryIcon(category.key, englishName(category.key));
+                            return (
+                              <span className="icon-tile h-9 w-9">
+                                <Icon className="h-[18px] w-[18px]" />
+                              </span>
+                            );
+                          })()}
+                          <span>
+                            {categoryLabel(category.key)} <span className="text-xs font-normal text-faint">({category.count})</span>
+                          </span>
                         </span>
                         <ChevronRightIcon className="h-4 w-4 rotate-90 text-faint transition-transform group-open:-rotate-90" />
                       </summary>
@@ -280,10 +304,15 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
             </ul>
 
             <ul className="py-2">
-              {[...quickLinks, { href: `${base}/wishlist`, label: copy.nav.wishlist }, { href: `${base}/faq`, label: copy.footer.faq }].map(
+              {[
+                ...quickLinks,
+                { href: `${base}/wishlist`, label: copy.nav.wishlist, icon: HeartIcon, hot: false },
+                { href: `${base}/faq`, label: copy.footer.faq, icon: MessageIcon, hot: false },
+              ].map(
                 (link) => (
                   <li key={link.href}>
-                    <Link prefetch={false} href={link.href} className="block px-4 py-2.5 text-sm font-medium text-ink">
+                    <Link prefetch={false} href={link.href} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-ink">
+                      <link.icon className={`h-[18px] w-[18px] ${link.hot ? "text-brand" : "text-ink-soft"}`} />
                       {link.label}
                       {link.href.endsWith("/wishlist") && ready && count > 0 ? ` (${count})` : ""}
                     </Link>
