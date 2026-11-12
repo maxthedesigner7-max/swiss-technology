@@ -532,6 +532,10 @@ export const en = {
     checkout: "Checkout",
     closeNotice: "Close",
     quickAdd: "Add {name} to cart",
+    stepCart: "Cart",
+    stepDetails: "Details & payment",
+    stepDone: "Confirmation",
+    checkoutProgress: "Checkout progress",
   },
   // What each condition grade means (same wording as the FAQ).
   grades: {
@@ -1071,6 +1075,10 @@ export const ar = {
     checkout: "إتمام الطلب",
     closeNotice: "إغلاق",
     quickAdd: "أضف {name} إلى السلة",
+    stepCart: "السلة",
+    stepDetails: "البيانات والدفع",
+    stepDone: "التأكيد",
+    checkoutProgress: "مراحل إتمام الطلب",
   },
   grades: {
     "Like New": "يبدو ويعمل كأنه جديد تقريبًا.",

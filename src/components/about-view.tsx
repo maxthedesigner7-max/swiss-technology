@@ -18,7 +18,7 @@ import {
   TruckIcon,
   WhatsAppIcon,
 } from "@/components/icons";
-import { delay, GlowBackdrop, IconTile, SectionHeading, stagger } from "@/components/premium";
+import { delay, IconTile, SectionHeading, stagger } from "@/components/premium";
 import { StoreMapSection } from "@/components/store-map";
 import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
 import {
@@ -356,23 +356,19 @@ export function AboutView({
   return (
     <>
       {/* ============ HERO ============ */}
-      <section className="relative overflow-hidden border-b border-line bg-surface">
-        <GlowBackdrop />
-
-        <div className="container-page relative grid grid-cols-1 items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.05fr_0.95fr]">
+      <section className="relative overflow-hidden">
+        <div className="container-page relative grid grid-cols-1 items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
-            <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-3 py-1 text-xs font-medium text-muted backdrop-blur">
-              <MapPinIcon className="h-3.5 w-3.5 text-brand" />
+            <p className="animate-rise flex items-center gap-1.5 text-[13px] text-muted">
+              <MapPinIcon className="h-4 w-4 text-brand" />
               {t.eyebrow} · {copy.locale === "ar" ? "الشارقة" : SITE.city}
             </p>
             <h1
-              className="animate-rise mt-5 max-w-xl text-4xl font-bold leading-[1.1] tracking-tight text-ink sm:text-5xl"
+              className="animate-rise mt-3 max-w-xl text-4xl font-normal leading-[1.1] text-ink sm:text-[52px]"
               style={delay(120)}
             >
               {t.titleLead}{" "}
-              <span className="bg-gradient-to-r from-brand to-orange-500 bg-clip-text text-transparent">
-                {t.titleAccent}
-              </span>
+              <span className="font-extrabold text-brand">{t.titleAccent}</span>
             </h1>
             <p
               className="animate-rise mt-5 max-w-xl text-sm leading-relaxed text-muted sm:text-base"
@@ -381,7 +377,7 @@ export function AboutView({
               {t.intro}
             </p>
             <div className="animate-rise mt-7 flex flex-wrap gap-3" style={delay(360)}>
-              <Link href={`${base}/shop`} className="btn btn-primary group">
+              <Link href={`${base}/shop`} className="btn-cta group">
                 {t.browse}
                 <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
               </Link>
@@ -392,25 +388,28 @@ export function AboutView({
             </div>
           </div>
 
-          <div className="animate-rise" style={delay(200)}>
+          <div
+            className="animate-rise rounded-2xl bg-surface bg-[radial-gradient(90%_80%_at_80%_10%,rgb(225_12_12/0.08),transparent_60%),radial-gradient(70%_60%_at_10%_100%,rgb(255_255_255/0.9),transparent_60%)] p-4 sm:p-8"
+            style={delay(200)}
+          >
             <HeroArt t={t.art} />
           </div>
         </div>
       </section>
 
       {/* ============ STATS ============ */}
-      <section className="container-page -mt-8 relative z-10 sm:-mt-10">
+      <section className="container-page relative z-10">
         <dl className={`grid gap-3 sm:gap-4 ${stats.length === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-3"}`}>
           {stats.map((stat, index) => (
             <div
               key={stat.label}
-              className="animate-rise rounded-2xl border border-line bg-white p-5 shadow-sm"
+              className="animate-rise rounded-lg border border-rule bg-white p-5 transition-[translate,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-[0_18px_36px_-22px_rgba(17,18,20,0.35)]"
               style={delay(450 + index * 110)}
             >
               <dt className="sr-only">{stat.label}</dt>
               <dd>
                 {stat.prefix && <span className="me-1.5 text-sm font-semibold text-muted">{stat.prefix}</span>}
-                <span className="bg-gradient-to-br from-ink to-ink-soft bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-4xl" dir="ltr">
+                <span className="text-3xl font-extrabold text-ink sm:text-4xl" dir="ltr">
                   {stat.value}
                 </span>
                 {stat.unit && <span className="ms-1.5 text-sm font-semibold text-brand">{stat.unit}</span>}
@@ -423,13 +422,15 @@ export function AboutView({
 
       {/* ============ WARRANTY PROMISE ============ */}
       <section className="container-page pt-14 sm:pt-20">
-        <div data-reveal className="hero-glow relative overflow-hidden rounded-3xl p-7 text-white sm:p-10">
-          <div className="shine" aria-hidden="true" />
+        <div
+          data-reveal
+          className="relative overflow-hidden rounded-lg bg-bar bg-[radial-gradient(120%_90%_at_0%_0%,rgb(255_255_255/0.18),transparent_55%),radial-gradient(90%_80%_at_100%_100%,rgb(0_0_0/0.28),transparent_60%)] p-7 text-white sm:p-10"
+        >
           <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[auto_1fr] lg:gap-12">
             <div className="relative mx-auto grid h-36 w-36 place-items-center sm:h-44 sm:w-44" aria-hidden="true">
-              <span className="absolute inset-0 rounded-full bg-brand/30 motion-safe:animate-ping [animation-duration:2.6s]" />
-              <span className="absolute inset-3 rounded-full bg-brand/40" />
-              <span className="relative grid h-24 w-24 place-items-center rounded-full bg-brand shadow-2xl shadow-black/40 sm:h-28 sm:w-28">
+              <span className="absolute inset-0 rounded-full bg-white/20 motion-safe:animate-ping [animation-duration:2.6s]" />
+              <span className="absolute inset-3 rounded-full bg-white/15" />
+              <span className="relative grid h-24 w-24 place-items-center rounded-full bg-white text-brand shadow-2xl shadow-black/30 sm:h-28 sm:w-28">
                 <ShieldCheckIcon className="h-12 w-12 sm:h-14 sm:w-14" />
               </span>
               <span className="absolute -bottom-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-brand shadow-lg" dir="ltr">
@@ -437,9 +438,9 @@ export function AboutView({
               </span>
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/60">{t.promise.eyebrow}</p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{t.promise.title}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">{t.promise.body}</p>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/75 rtl:tracking-normal">{t.promise.eyebrow}</p>
+              <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">{t.promise.title}</h2>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">{t.promise.body}</p>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {[
                   { icon: ChipIcon, ...t.promise.hardware },
@@ -447,7 +448,7 @@ export function AboutView({
                 ].map((item) => (
                   <div
                     key={item.title}
-                    className="rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/10 backdrop-blur transition hover:bg-white/[0.12]"
+                    className="rounded-lg bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:bg-white/15"
                   >
                     <p className="flex items-center gap-2.5 text-sm font-semibold">
                       <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/10">
@@ -459,7 +460,7 @@ export function AboutView({
                   </div>
                 ))}
               </div>
-              <p className="mt-4 text-xs text-white/55">{t.promise.note}</p>
+              <p className="mt-4 text-xs text-white/70">{t.promise.note}</p>
             </div>
           </div>
         </div>
@@ -504,9 +505,11 @@ export function AboutView({
                 key={grade}
                 data-reveal
                 style={stagger(index)}
-                className="rounded-2xl border border-line bg-white p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                className="rounded-lg border border-rule bg-white p-5 transition-[translate,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-[0_18px_36px_-22px_rgba(17,18,20,0.35)]"
               >
-                <span className={`badge ${CONDITION_STYLES[grade]}`}>{copy.conditions[grade]}</span>
+                <span className={`rounded-sm px-1.5 py-0.5 text-[11px] font-extrabold uppercase ${CONDITION_STYLES[grade].replace(/ring-1 ring-\S+/g, "")}`}>
+                  {copy.conditions[grade]}
+                </span>
                 <div className="mt-4">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-faint">{t.grades.meter}</p>
                   <div className="mt-1.5 grid grid-cols-4 gap-1">
@@ -536,7 +539,7 @@ export function AboutView({
                   key={item.label}
                   data-reveal
                   style={stagger(index % 2)}
-                  className="group flex items-center gap-3 rounded-2xl border border-line bg-white p-4 transition duration-300 hover:border-brand/30 hover:shadow-md"
+                  className="group flex items-center gap-3 rounded-lg border border-rule bg-white p-4 transition duration-300 hover:-translate-y-0.5 hover:border-ink hover:shadow-[0_14px_30px_-20px_rgba(17,18,20,0.35)]"
                 >
                   <IconTile icon={item.icon} />
                   <span className="text-sm font-medium text-ink">{item.label}</span>
@@ -547,7 +550,7 @@ export function AboutView({
 
           <div>
             <div data-reveal className="flex items-center justify-between gap-3">
-              <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{t.reviews.title}</h2>
+              <h2 className="text-[26px] font-normal text-ink sm:text-[32px]">{t.reviews.title}</h2>
               <span className="flex gap-0.5 text-brand" aria-hidden="true">
                 {[0, 1, 2, 3, 4].map((n) => (
                   <StarIcon key={n} className="h-4 w-4" />
@@ -560,7 +563,7 @@ export function AboutView({
                   key={review.name}
                   data-reveal
                   style={stagger(index)}
-                  className="rounded-2xl border border-line bg-white p-5 transition duration-300 hover:shadow-md"
+                  className="rounded-lg border border-rule bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:border-ink hover:shadow-[0_14px_30px_-20px_rgba(17,18,20,0.35)]"
                 >
                   <blockquote className="text-sm leading-relaxed text-ink-soft">“{review.quote}”</blockquote>
                   <figcaption className="mt-3 flex items-center gap-2.5">

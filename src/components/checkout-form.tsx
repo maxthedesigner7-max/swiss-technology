@@ -39,6 +39,51 @@ import { useCopy } from "@/i18n/provider";
 import { FIELD_LIMITS } from "@/lib/form-limits";
 import { useProductsBySlugs } from "@/lib/use-products-by-slugs";
 
+/** Cart → Details & payment → Confirmation, as the big stores show at checkout. */
+function CheckoutSteps({ current }: { current: 1 | 2 }) {
+  const t = useCopy().store;
+  const steps = [t.stepCart, t.stepDetails, t.stepDone];
+  return (
+    <ol aria-label={t.checkoutProgress} className="mx-auto mb-8 flex max-w-xl items-center">
+      {steps.map((label, index) => {
+        const done = index < current;
+        const active = index === current;
+        return (
+          <li key={label} className={`flex items-center ${index < steps.length - 1 ? "flex-1" : ""}`} aria-current={active ? "step" : undefined}>
+            <span className="flex flex-col items-center gap-1.5">
+              <span
+                className={`grid h-8 w-8 place-items-center rounded-full text-xs font-bold transition-colors duration-500 ${
+                  done ? "bg-deal text-white" : active ? "bg-brand text-white ring-4 ring-brand/15" : "bg-surface text-faint ring-1 ring-line"
+                }`}
+              >
+                {done ? <CheckIcon className="h-4 w-4" /> : index + 1}
+              </span>
+              <span className={`whitespace-nowrap text-[11px] font-semibold sm:text-xs ${active ? "text-ink" : "text-muted"}`}>{label}</span>
+            </span>
+            {index < steps.length - 1 && (
+              <span className="mx-2 mb-5 h-0.5 flex-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
+                <span className={`block h-full bg-deal transition-transform duration-700 ease-[var(--ease-out)] ${done && index + 1 <= current ? "scale-x-100" : "scale-x-0"} origin-left rtl:origin-right`} />
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** A section title with its step number. */
+function StepHeading({ n, children }: { n: number; children: string }) {
+  // The copy numbers its titles ("1 · Contact details"); the badge shows the number instead.
+  const title = children.replace(/^\s*[\d\u0660-\u0669]+\s*[·.]\s*/, "");
+  return (
+    <h2 className="flex items-center gap-2.5 text-base font-bold text-ink">
+      <span className="grid h-6 w-6 place-items-center rounded-full bg-ink text-[11px] font-bold text-white">{n}</span>
+      {title}
+    </h2>
+  );
+}
+
 function ChoiceCard({
   name,
   value,
@@ -58,8 +103,8 @@ function ChoiceCard({
 }) {
   return (
     <label
-      className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${
-        checked ? "border-brand bg-brand/5 ring-1 ring-brand/20" : "border-line bg-white hover:border-faint"
+      className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition duration-200 ${
+        checked ? "border-brand bg-brand/5 ring-1 ring-brand/20" : "border-rule bg-white hover:border-ink"
       }`}
     >
       <input
@@ -68,7 +113,7 @@ function ChoiceCard({
         value={value}
         checked={checked}
         onChange={onChange}
-        className="mt-1 h-4 w-4 shrink-0 accent-[#f10e0e]"
+        className="mt-1 h-4 w-4 shrink-0 accent-[#e10c0c]"
       />
       <span className="flex min-w-0 gap-2.5">
         <Icon className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
@@ -121,13 +166,17 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
 
   if (success) {
     return (
-      <div className="container-page py-12">
-        <div className="mx-auto max-w-2xl">
+      <div className="container-page py-10">
+        <CheckoutSteps current={2} />
+        <div className="anim-fade-up mx-auto max-w-2xl">
           <div className="text-center">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
-              <CheckIcon className="h-7 w-7" />
+            <span className="relative mx-auto grid h-16 w-16 place-items-center">
+              <span className="absolute inset-0 rounded-full bg-emerald-400/30 motion-safe:animate-ping [animation-duration:1.8s] [animation-iteration-count:2]" aria-hidden="true" />
+              <span className="anim-bump relative grid h-16 w-16 place-items-center rounded-full bg-deal text-white shadow-[0_12px_28px_-10px_rgba(15,122,61,0.7)]">
+                <CheckIcon className="h-8 w-8" />
+              </span>
             </span>
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-ink">{copy.checkout.orderPlaced}</h1>
+            <h1 className="mt-5 text-3xl font-normal text-ink sm:text-4xl">{copy.checkout.orderPlaced}</h1>
             <p className="mt-2 text-sm text-muted">
               {copy.checkout.thanks.replace("{name}", success.customer.split(" ")[0])}
             </p>
@@ -226,7 +275,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
               )}
               <p className="mt-0.5 text-xs leading-relaxed text-muted">{copy.checkout.keepLink}</p>
             </div>
-            <Link href={success.receiptPath} className="btn btn-primary shrink-0">
+            <Link href={success.receiptPath} className="btn-cta shrink-0">
               <ReceiptIcon className="h-4 w-4" />
               {copy.checkout.viewReceipt}
             </Link>
@@ -263,10 +312,19 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
 
   if (!ready || loading) {
     return (
-      <div className="container-page py-10">
+      <div className="container-page py-10" aria-busy="true">
+        <div className="mx-auto mb-8 flex max-w-xl justify-between">
+          {[0, 1, 2].map((step) => (
+            <span key={step} className="skeleton h-8 w-8 rounded-full" />
+          ))}
+        </div>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr]">
-          <div className="h-96 animate-pulse rounded-2xl border border-line bg-surface" />
-          <div className="h-72 animate-pulse rounded-2xl border border-line bg-surface" />
+          <div className="space-y-4">
+            <span className="skeleton block h-48 rounded-lg" />
+            <span className="skeleton block h-40 rounded-lg" />
+            <span className="skeleton block h-32 rounded-lg" />
+          </div>
+          <span className="skeleton block h-80 rounded-lg" />
         </div>
       </div>
     );
@@ -275,8 +333,8 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
   if (lines.length === 0) {
     return (
       <div className="container-page py-16">
-        <div className="grid place-items-center rounded-3xl border border-dashed border-line bg-gradient-to-b from-surface to-white px-6 py-20 text-center">
-          <span className="animate-float grid h-14 w-14 place-items-center rounded-2xl bg-white text-brand shadow-lg shadow-ink/10 ring-1 ring-line">
+        <div className="anim-fade-up grid place-items-center rounded-lg border border-dashed border-rule bg-surface/60 px-6 py-20 text-center">
+          <span className="animate-float grid h-14 w-14 place-items-center rounded-full bg-white text-brand shadow-lg shadow-ink/10 ring-1 ring-line">
             <CartIcon className="h-5 w-5" />
           </span>
           <h2 className="mt-4 text-base font-semibold text-ink">{copy.checkout.nothingToCheckout}</h2>
@@ -312,7 +370,8 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
   };
 
   return (
-    <div className="container-page py-10">
+    <div className="container-page py-8">
+      <CheckoutSteps current={1} />
       {/* Submitted by hand rather than via `action`, so React doesn't reset the
           form after an error: a reset would flip the delivery/payment radios
           back to their first-render choice while the screen still shows the
@@ -329,8 +388,8 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
         <input type="hidden" name="locale" value={copy.locale} />
 
         <div className="space-y-4">
-          <section className="card p-5">
-            <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-faint">{copy.checkout.contactDetails}</h2>
+          <section className="card anim-fade-up p-5 sm:p-6">
+            <StepHeading n={1}>{copy.checkout.contactDetails}</StepHeading>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="checkout-name">
@@ -381,10 +440,8 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
             </div>
           </section>
 
-          <section className="card p-5">
-            <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-faint">
-              {settings.deliveryEnabled ? copy.checkout.deliveryOrPickup : copy.checkout.pickupOnly}
-            </h2>
+          <section className="card anim-fade-up p-5 sm:p-6">
+            <StepHeading n={2}>{settings.deliveryEnabled ? copy.checkout.deliveryOrPickup : copy.checkout.pickupOnly}</StepHeading>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {fulfillmentOptions.map((option) => (
                 <ChoiceCard
@@ -412,7 +469,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
             </div>
 
             {fulfillment === "delivery" ? (
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div key="delivery" className="anim-fade-up mt-4 grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label className="label" htmlFor="checkout-address">
                     {copy.checkout.streetAddress}
@@ -458,7 +515,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
                 </div>
               </div>
             ) : (
-              <div className="mt-4 space-y-4">
+              <div key="pickup" className="anim-fade-up mt-4 space-y-4">
                 <input type="hidden" name="address" value="" />
                 <input type="hidden" name="emirate" value={settings.city} />
                 <div className="rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted">
@@ -495,8 +552,8 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
             )}
           </section>
 
-          <section className="card p-5">
-            <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-faint">{copy.checkout.paymentMethod}</h2>
+          <section className="card anim-fade-up p-5 sm:p-6">
+            <StepHeading n={3}>{copy.checkout.paymentMethod}</StepHeading>
             <div className="mt-4 grid gap-3">
               {paymentOptions.map((option) => (
                 <ChoiceCard
@@ -531,8 +588,8 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
         </div>
 
         <aside className="card sticky top-[86px] overflow-hidden">
-          <div className="border-b border-line bg-surface/60 px-5 py-3">
-            <h2 className="text-sm font-semibold text-ink">{copy.checkout.orderSummary}</h2>
+          <div className="border-b border-rule bg-surface px-5 py-3.5">
+            <h2 className="text-base font-bold text-ink">{copy.checkout.orderSummary}</h2>
           </div>
 
           <ul className="divide-y divide-line px-5">
@@ -610,7 +667,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
             )}
             <div className="flex justify-between border-t border-line pt-2 text-base">
               <dt className="font-semibold text-ink">{copy.checkout.total}</dt>
-              <dd className="font-bold text-ink">{formatAED(total)}</dd>
+              <dd key={total} className="anim-fade text-lg font-extrabold text-ink">{formatAED(total)}</dd>
             </div>
           </dl>
 
@@ -631,10 +688,20 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
           <div className="p-5 pt-4">
             <button
               type="submit"
-              className="btn btn-primary w-full"
+              className="btn-cta w-full"
               disabled={pending || missingItems || !paymentMethod}
             >
-              {pending ? copy.checkout.placingOrder : copy.checkout.placeOrderTotal.replace("{total}", formatAED(total))}
+              {pending ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
+                  {copy.checkout.placingOrder}
+                </>
+              ) : (
+                <>
+                  <ShieldCheckIcon className="h-4 w-4" />
+                  {copy.checkout.placeOrderTotal.replace("{total}", formatAED(total))}
+                </>
+              )}
             </button>
             <Link
               href={`${base}/cart`}

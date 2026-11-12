@@ -124,7 +124,7 @@ export function SectionHeading({
         {eyebrow && <p className={`eyebrow ${light ? "text-white/60" : ""}`}>{eyebrow}</p>}
         <h2
           id={id}
-          className={`text-2xl font-bold tracking-tight sm:text-3xl ${eyebrow ? "mt-2" : ""} ${light ? "text-white" : "text-ink"}`}
+          className={`text-[26px] font-normal leading-tight sm:text-[32px] ${eyebrow ? "mt-1.5" : ""} ${light ? "text-white" : "text-ink"}`}
         >
           {title}
         </h2>
