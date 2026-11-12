@@ -85,7 +85,7 @@ export function MegaMenu({ menu }: { menu: MenuCategory[] }) {
                 const on = category.key === active.key;
                 return (
                   <li key={category.key}>
-                    <Link
+                    <Link prefetch={false}
                       href={catHref(category.key)}
                       onMouseEnter={() => setActiveKey(category.key)}
                       onFocus={() => setActiveKey(category.key)}
@@ -102,7 +102,7 @@ export function MegaMenu({ menu }: { menu: MenuCategory[] }) {
             </ul>
 
             <div key={active.key} className="anim-fade px-7 py-5">
-              <Link
+              <Link prefetch={false}
                 href={catHref(active.key)}
                 className="group inline-flex items-center gap-1 text-[15px] font-bold text-ink hover:text-brand"
               >
@@ -142,7 +142,7 @@ export function MegaMenu({ menu }: { menu: MenuCategory[] }) {
             <div key={`pick-${active.key}`} className="anim-fade border-s border-rule py-5 ps-6">
               <p className="text-[13px] font-semibold uppercase tracking-wide text-ink rtl:tracking-normal">{t.menuTopPick}</p>
               {pick ? (
-                <Link href={`${base}/products/${pick.slug}`} className="group mt-3 block">
+                <Link prefetch={false} href={`${base}/products/${pick.slug}`} className="group mt-3 block">
                   <span className="relative block aspect-square overflow-hidden rounded-md bg-surface">
                     {pick.image && (
                       <Image
@@ -187,7 +187,7 @@ function MenuColumn({ title, children }: { title: string; children: React.ReactN
 function MenuLink({ href, count, children }: { href: string; count: number; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} prefetch={false} className="flex items-baseline gap-1.5 py-1 text-sm text-ink-soft hover:text-brand">
+      <Link prefetch={false} href={href} className="flex items-baseline gap-1.5 py-1 text-sm text-ink-soft hover:text-brand">
         {children}
         <span className="text-[11px] text-faint">({count})</span>
       </Link>

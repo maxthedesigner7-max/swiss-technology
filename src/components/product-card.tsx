@@ -81,7 +81,7 @@ export function ProductCard({
       }}
     >
       <div className="relative">
-      <Link
+      <Link prefetch={false}
         href={href}
         className={`relative block aspect-square overflow-hidden rounded-lg ${loaded || !image ? "bg-surface" : "skeleton"}`}
         tabIndex={-1}
@@ -152,7 +152,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col pt-3">
         <p className="deal-text h-4 leading-4">{discount > 0 ? t.off.replace("{n}", String(discount)) : ""}</p>
         <h3 className="mt-1.5 line-clamp-2 min-h-[2.5rem] text-sm leading-5 text-ink">
-          <Link href={href} className="transition-colors hover:text-brand" dir="auto">
+          <Link prefetch={false} href={href} className="transition-colors hover:text-brand" dir="auto">
             {product.name}
           </Link>
         </h3>

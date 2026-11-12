@@ -63,7 +63,7 @@ function SectionTitle({ title, href, linkLabel }: { title: string; href?: string
     <div className="flex items-end justify-between gap-4">
       <h2 className="store-title">{title}</h2>
       {href && linkLabel && (
-        <Link href={href} className="group inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand hover:underline">
+        <Link prefetch={false} href={href} className="group inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand hover:underline">
           {linkLabel}
           <ChevronRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
         </Link>
@@ -154,7 +154,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
                   {fill(t.dealsUpTo, { n: topDiscount })}
                 </p>
                 <p className="mt-4 max-w-[16rem] text-sm leading-relaxed text-white/85">{t.dealsBody}</p>
-                <Link
+                <Link prefetch={false}
                   href={`${base}/shop?deals=1&sort=discount`}
                   className="group/cta mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-ink shadow-[0_10px_24px_-10px_rgba(0,0,0,0.5)] transition hover:bg-white/90"
                 >
@@ -165,7 +165,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
             </div>
             <div className="min-w-0">
               <div className="flex justify-end">
-                <Link href={`${base}/shop?deals=1&sort=discount`} className="group inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+                <Link prefetch={false} href={`${base}/shop?deals=1&sort=discount`} className="group inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
                   {t.viewAll}
                   <ChevronRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
                 </Link>
@@ -190,7 +190,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
           <ul className="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-6">
             {brands.map(([name, count]) => (
               <li key={name}>
-                <Link
+                <Link prefetch={false}
                   href={`${base}/shop?brand=${encodeURIComponent(name)}`}
                   className="lift group flex h-24 flex-col items-center justify-center rounded-lg border border-transparent transition-colors hover:border-rule hover:bg-white sm:h-28"
                 >
@@ -266,7 +266,7 @@ function CategoryStories({
     <section className="container-page pt-8 sm:pt-10">
       <Rail label={t.categories} variant="wide">
         {categories.map((category) => (
-          <Link
+          <Link prefetch={false}
             key={category.key}
             href={`${copy.base}/shop?category=${category.key}`}
             className="lift group relative block aspect-[7/10] overflow-hidden rounded-xl bg-surface"
@@ -325,13 +325,13 @@ function EverydayGrid({
               <ul className="mt-3 space-y-1">
                 {quickLinks(copy, category, 4).map((entry) => (
                   <li key={entry.href}>
-                    <Link href={entry.href} className="text-base text-muted underline underline-offset-4 hover:text-brand">
+                    <Link prefetch={false} href={entry.href} className="text-base text-muted underline underline-offset-4 hover:text-brand">
                       {entry.label}
                     </Link>
                   </li>
                 ))}
               </ul>
-              <Link
+              <Link prefetch={false}
                 href={`${base}/shop?category=${category.key}`}
                 className="group mt-6 inline-flex items-center gap-1 text-base font-bold text-ink hover:text-brand"
               >
@@ -370,7 +370,7 @@ function GradeStrip({ copy, products }: { copy: Copy; products: ProductView[] })
           const count = products.filter((product) => product.condition === condition).length;
           const name = copy.conditions[condition] ?? condition;
           return (
-            <Link
+            <Link prefetch={false}
               key={condition}
               href={`${copy.base}/shop?condition=${encodeURIComponent(condition)}`}
               className="lift group flex flex-col rounded-lg border border-rule bg-white p-4 transition-colors hover:border-ink"
@@ -488,14 +488,14 @@ function Directory({
         {categories.map((category) => (
           <div key={category.key}>
             <h3 className="text-sm font-bold text-ink">
-              <Link href={`${base}/shop?category=${category.key}`} className="hover:text-brand">
+              <Link prefetch={false} href={`${base}/shop?category=${category.key}`} className="hover:text-brand">
                 {label(category.key)}
               </Link>
             </h3>
             <ul className="mt-3 space-y-2.5">
               {quickLinks(copy, category, 5).map((entry) => (
                 <li key={entry.href}>
-                  <Link href={entry.href} className={link}>
+                  <Link prefetch={false} href={entry.href} className={link}>
                     {entry.label}
                   </Link>
                 </li>
@@ -508,7 +508,7 @@ function Directory({
           <ul className="mt-3 space-y-2.5">
             {(Object.keys(copy.shop.priceBands) as (keyof typeof copy.shop.priceBands)[]).map((key) => (
               <li key={key}>
-                <Link href={`${base}/shop?price=${key}`} className={link}>
+                <Link prefetch={false} href={`${base}/shop?price=${key}`} className={link}>
                   {copy.shop.priceBands[key]}
                 </Link>
               </li>
@@ -519,27 +519,27 @@ function Directory({
           <h3 className="text-sm font-bold text-ink">{t.directoryHelp}</h3>
           <ul className="mt-3 space-y-2.5">
             <li>
-              <Link href={`${base}/track`} className={link}>
+              <Link prefetch={false} href={`${base}/track`} className={link}>
                 {copy.nav.track}
               </Link>
             </li>
             <li>
-              <Link href={`${base}/bulk-orders`} className={link}>
+              <Link prefetch={false} href={`${base}/bulk-orders`} className={link}>
                 {t.bulkOrders}
               </Link>
             </li>
             <li>
-              <Link href={`${base}/faq`} className={link}>
+              <Link prefetch={false} href={`${base}/faq`} className={link}>
                 {copy.footer.faq}
               </Link>
             </li>
             <li>
-              <Link href={`${base}/contact`} className={link}>
+              <Link prefetch={false} href={`${base}/contact`} className={link}>
                 {copy.nav.contact}
               </Link>
             </li>
             <li>
-              <Link href={`${base}/about`} className={link}>
+              <Link prefetch={false} href={`${base}/about`} className={link}>
                 {copy.nav.about}
               </Link>
             </li>

@@ -47,18 +47,18 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
           <ul className="mt-4 space-y-3">
             {categories.slice(0, 6).map((category) => (
               <li key={category.key}>
-                <Link href={`${base}/shop?category=${category.key}`} className={link}>
+                <Link prefetch={false} href={`${base}/shop?category=${category.key}`} className={link}>
                   {categoryLabel(category.key)}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href={`${base}/shop?deals=1&sort=discount`} className={link}>
+              <Link prefetch={false} href={`${base}/shop?deals=1&sort=discount`} className={link}>
                 {t.deals}
               </Link>
             </li>
             <li>
-              <Link href={`${base}/shop`} className={link}>
+              <Link prefetch={false} href={`${base}/shop`} className={link}>
                 {copy.footer.allListings}
               </Link>
             </li>
@@ -69,32 +69,32 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
           <h3 className={heading}>{t.customerCare}</h3>
           <ul className="mt-4 space-y-3">
             <li>
-              <Link href={`${base}/track`} className={link}>
+              <Link prefetch={false} href={`${base}/track`} className={link}>
                 {copy.nav.track}
               </Link>
             </li>
             <li>
-              <Link href={`${base}/bulk-orders`} className={link}>
+              <Link prefetch={false} href={`${base}/bulk-orders`} className={link}>
                 {t.bulkOrders}
               </Link>
             </li>
             <li>
-              <Link href={`${base}/faq`} className={link}>
+              <Link prefetch={false} href={`${base}/faq`} className={link}>
                 {copy.footer.faq}
               </Link>
             </li>
             <li>
-              <Link href={`${base}/wishlist`} className={link}>
+              <Link prefetch={false} href={`${base}/wishlist`} className={link}>
                 {copy.nav.wishlist}
               </Link>
             </li>
             <li>
-              <Link href={`${base}/terms`} className={link}>
+              <Link prefetch={false} href={`${base}/terms`} className={link}>
                 {copy.footer.terms}
               </Link>
             </li>
             <li>
-              <Link href={`${base}/privacy`} className={link}>
+              <Link prefetch={false} href={`${base}/privacy`} className={link}>
                 {copy.footer.privacy}
               </Link>
             </li>
@@ -105,12 +105,12 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
           <h3 className={heading}>{copy.footer.company}</h3>
           <ul className="mt-4 space-y-3">
             <li>
-              <Link href={`${base}/about`} className={link}>
+              <Link prefetch={false} href={`${base}/about`} className={link}>
                 {copy.footer.aboutUs}
               </Link>
             </li>
             <li>
-              <Link href={`${base}/contact`} className={link}>
+              <Link prefetch={false} href={`${base}/contact`} className={link}>
                 {copy.footer.contact}
               </Link>
             </li>
@@ -120,7 +120,7 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
               </a>
             </li>
             <li>
-              <Link href={otherLanguagePath(pathname, copy.locale)} hrefLang={copy.locale === "ar" ? "en" : "ar"} className={link}>
+              <Link prefetch={false} href={otherLanguagePath(pathname, copy.locale)} hrefLang={copy.locale === "ar" ? "en" : "ar"} className={link}>
                 {copy.otherLanguageName}
               </Link>
             </li>
@@ -222,11 +222,11 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
           {t.copyright.replace("{year}", String(year))}
         </p>
         <p className="flex items-center gap-2 text-xs text-ink-soft">
-          <Link href={`${base}/terms`} className="hover:text-brand">
+          <Link prefetch={false} href={`${base}/terms`} className="hover:text-brand">
             {copy.footer.terms}
           </Link>
           <span aria-hidden="true">|</span>
-          <Link href={`${base}/privacy`} className="hover:text-brand">
+          <Link prefetch={false} href={`${base}/privacy`} className="hover:text-brand">
             {copy.footer.privacy}
           </Link>
         </p>

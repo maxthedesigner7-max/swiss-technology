@@ -189,11 +189,11 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
 
       <div className="container-page pt-4">
         <nav className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted" aria-label="Breadcrumb">
-          <Link href={`${base}/`} className="hover:text-brand">
+          <Link prefetch={false} href={`${base}/`} className="hover:text-brand">
             {l.home}
           </Link>
           <span aria-hidden="true">/</span>
-          <Link href={`${base}/shop?category=${product.category}`} className="hover:text-brand">
+          <Link prefetch={false} href={`${base}/shop?category=${product.category}`} className="hover:text-brand">
             {category}
           </Link>
           <span aria-hidden="true">/</span>
@@ -210,7 +210,7 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
         </div>
 
         <div className="min-w-0">
-          <Link
+          <Link prefetch={false}
             href={`${base}/shop?brand=${encodeURIComponent(product.brand)}`}
             className="text-xs font-extrabold uppercase tracking-[0.14em] text-ink underline underline-offset-4 hover:text-brand rtl:tracking-normal"
           >
@@ -318,7 +318,7 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
 
             <div className="space-y-3 border-t border-rule p-5">
               <WishlistButton slug={product.slug} name={product.name} variant="full" className="w-full" />
-              <Link
+              <Link prefetch={false}
                 href={`${base}/bulk-orders?product=${encodeURIComponent(product.name)}`}
                 className="flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
               >
@@ -396,7 +396,7 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
         <section data-reveal className="container-page pt-12">
           <div className="flex items-end justify-between gap-4">
             <h2 className="store-title">{l.mightLike}</h2>
-            <Link href={`${base}/shop?category=${product.category}`} className="text-sm font-semibold text-brand hover:underline">
+            <Link prefetch={false} href={`${base}/shop?category=${product.category}`} className="text-sm font-semibold text-brand hover:underline">
               {copy.store.viewAll}
             </Link>
           </div>

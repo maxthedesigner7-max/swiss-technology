@@ -108,7 +108,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
               <MenuIcon />
             </button>
 
-            <Link href={`${base}/`} className="shrink-0" aria-label={copy.header.homeLabel}>
+            <Link prefetch={false} href={`${base}/`} className="shrink-0" aria-label={copy.header.homeLabel}>
               <Image
                 src="/logo-wordmark-white.png"
                 alt="Swiss Technology"
@@ -123,7 +123,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
             <HeaderSearch menu={menu} className="min-w-0 flex-1 lg:max-w-[680px]" />
 
             <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:ms-auto lg:gap-6">
-              <Link
+              <Link prefetch={false}
                 href={otherLanguagePath(pathname, copy.locale)}
                 hrefLang={copy.locale === "ar" ? "en" : "ar"}
                 className="hidden items-center gap-1.5 text-sm font-bold hover:underline lg:flex"
@@ -131,7 +131,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
                 {copy.otherLanguageName}
               </Link>
 
-              <Link
+              <Link prefetch={false}
                 href={`${base}/track`}
                 className="hidden items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] hover:underline lg:flex rtl:tracking-normal"
               >
@@ -139,7 +139,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
                 {copy.nav.track}
               </Link>
 
-              <Link
+              <Link prefetch={false}
                 href={`${base}/wishlist`}
                 className="relative hidden h-10 w-10 place-items-center rounded-md hover:bg-white/10 sm:grid"
                 aria-label={copy.header.wishlistLabel}
@@ -152,7 +152,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
                 )}
               </Link>
 
-              <Link
+              <Link prefetch={false}
                 href={`${base}/cart`}
                 className="relative grid h-10 w-10 place-items-center rounded-md hover:bg-white/10"
                 aria-label={copy.header.cartLabel}
@@ -187,7 +187,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
           <ul className="flex items-center gap-7 ps-6">
             {quickLinks.map((link) => (
               <li key={link.href}>
-                <Link
+                <Link prefetch={false}
                   href={link.href}
                   className="link-grow pb-1 pt-1.5 text-[13px] font-semibold uppercase tracking-wide text-ink hover:text-brand rtl:tracking-normal"
                 >
@@ -233,7 +233,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
               </button>
             </div>
 
-            <Link
+            <Link prefetch={false}
               href={otherLanguagePath(pathname, copy.locale)}
               hrefLang={copy.locale === "ar" ? "en" : "ar"}
               className="flex items-center justify-between border-b border-rule px-4 py-3 text-sm font-semibold text-ink"
@@ -259,13 +259,13 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
                       </summary>
                       <ul className="anim-fade bg-surface/60 px-4 pb-3">
                         <li>
-                          <Link href={`${base}/shop?category=${category.key}`} className="block py-2 text-sm font-semibold text-brand">
+                          <Link prefetch={false} href={`${base}/shop?category=${category.key}`} className="block py-2 text-sm font-semibold text-brand">
                             {fill(t.shopAllIn, { category: categoryLabel(category.key) })}
                           </Link>
                         </li>
                         {category.brands.slice(0, 8).map((brand) => (
                           <li key={brand.name}>
-                            <Link
+                            <Link prefetch={false}
                               href={`${base}/shop?category=${category.key}&brand=${encodeURIComponent(brand.name)}`}
                               className="block py-1.5 text-sm text-ink-soft"
                             >
@@ -283,7 +283,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
               {[...quickLinks, { href: `${base}/wishlist`, label: copy.nav.wishlist }, { href: `${base}/faq`, label: copy.footer.faq }].map(
                 (link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="block px-4 py-2.5 text-sm font-medium text-ink">
+                    <Link prefetch={false} href={link.href} className="block px-4 py-2.5 text-sm font-medium text-ink">
                       {link.label}
                       {link.href.endsWith("/wishlist") && ready && count > 0 ? ` (${count})` : ""}
                     </Link>
