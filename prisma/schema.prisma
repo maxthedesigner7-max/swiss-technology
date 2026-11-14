@@ -1,6 +1,6 @@
 // Swiss Technology — Prisma schema (SQLite)
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
   // native for this machine and Docker; rhel-openssl-3.0.x for the cPanel
   // (CloudLinux 9) host, where the app runs without installing node_modules.
   binaryTargets = ["native", "rhel-openssl-3.0.x"]
@@ -12,47 +12,48 @@ datasource db {
 }
 
 model Product {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  name        String
-  brand       String
-  category    String
-  condition   String
-  price       Int
-  costPrice   Int      @default(0) // our buy-in / landed cost, for margin reporting
-  oldPrice    Int?
-  storage     String?
-  color       String?
-  battery     String?
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  name          String
+  brand         String
+  category      String
+  condition     String
+  price         Int
+  costPrice     Int      @default(0) // our buy-in / landed cost, for margin reporting
+  oldPrice      Int?
+  storage       String?
+  color         String?
+  battery       String?
   // Computer specs (optional; shown for laptops, desktops and the like)
-  processor   String? // e.g. "Intel Core i7-1165G7", "Apple M3 Pro"
-  ram         String? // e.g. "16GB"
-  graphics    String? // e.g. "NVIDIA RTX 3060 6GB"
-  screen      String? // e.g. "15.6\" FHD"
-  description String
+  processor     String? // e.g. "Intel Core i7-1165G7", "Apple M3 Pro"
+  ram           String? // e.g. "16GB"
+  graphics      String? // e.g. "NVIDIA RTX 3060 6GB"
+  screen        String? // e.g. "15.6\" FHD"
+  description   String
   // JSON-encoded arrays (SQLite has no array type)
-  features    String   @default("[]")
-  images      String   @default("[]")
+  features      String   @default("[]")
+  images        String   @default("[]")
   // Arabic storefront copy (optional — the storefront falls back to English)
   descriptionAr String?
-  featuresAr    String? @default("[]")
+  featuresAr    String?  @default("[]")
   colorAr       String?
   batteryAr     String?
-  stock       Int      @default(1)
-  trackUnits  Boolean  @default(false) // true when each physical device is tracked as a unit
-  status      String   @default("active") // active | draft | sold
-  featured    Boolean  @default(false)
-  views       Int      @default(0)
-  rating      Float?
-  reviewCount Int      @default(0)
-  stockedAt   DateTime @default(now()) // acquisition date of the current batch, for ageing
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  stock         Int      @default(1)
+  trackUnits    Boolean  @default(false) // true when each physical device is tracked as a unit
+  status        String   @default("active") // active | draft | sold
+  featured      Boolean  @default(false)
+  views         Int      @default(0)
+  rating        Float?
+  reviewCount   Int      @default(0)
+  stockedAt     DateTime @default(now()) // acquisition date of the current batch, for ageing
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   orderItems         OrderItem[]
   stockMovements     StockMovement[]
   purchaseOrderItems PurchaseOrderItem[]
   units              ProductUnit[]
+  wishlistedBy       WishlistItem[]
 
   @@index([category])
   @@index([status])
@@ -90,6 +91,10 @@ model Order {
   total            Int
   status           String    @default("pending") // pending | reserved | confirmed | completed | cancelled
   holdsStock       Boolean   @default(false)
+  // Shown in the customer's online account: placed while signed in, or added
+  // by the customer with the reference + mobile number. Guest orders matched
+  // to a customer by phone stay staff-only until then.
+  inAccount        Boolean   @default(false)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -107,19 +112,28 @@ model Order {
 }
 
 model Customer {
-  id               String   @id @default(cuid())
+  id               String    @id @default(cuid())
   name             String
   email            String
   phone            String
-  phoneKey         String   @default("") // digits only, country code/leading zero stripped, for matching
+  phoneKey         String    @default("") // digits only, country code/leading zero stripped, for matching
   emirate          String?
   address          String?
   notes            String?
-  marketingConsent Boolean  @default(false)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  marketingConsent Boolean   @default(false)
+  // Online account (null = a profile staff or guest checkout created, no login).
+  // Among accounts, email and phoneKey are unique (enforced in the app, since
+  // guest profiles may share them).
+  passwordHash     String?
+  accountCreatedAt DateTime?
+  lastLoginAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
-  orders Order[]
+  orders         Order[]
+  sessions       CustomerSession[]
+  wishlist       WishlistItem[]
+  passwordResets CustomerPasswordReset[]
 
   @@index([phoneKey])
   @@index([email])
@@ -186,8 +200,8 @@ model OrderItem {
   costPrice Int     @default(0) // snapshot of the product cost at time of sale
   qty       Int     @default(1)
 
-  order   Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product Product?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+  order   Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
   units   ProductUnit[]
 }
 
@@ -224,9 +238,9 @@ model AdminUser {
 // One row per signed-in browser. The cookie carries the (signed) id, so signing
 // out or resetting a password ends the session server-side, not just the cookie.
 model AdminSession {
-  id        String    @id // random token, generated by the app
+  id        String   @id // random token, generated by the app
   userId    String
-  createdAt DateTime  @default(now())
+  createdAt DateTime @default(now())
   expiresAt DateTime
 
   user AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -246,6 +260,7 @@ model StoreSetting {
   country             String   @default("United Arab Emirates")
   trn                 String   @default("")
   deliveryEnabled     Boolean  @default(true) // off = in-store pickup only
+  requireAccount      Boolean  @default(true) // shoppers sign in (or sign up) before checkout
   deliveryFee         Int      @default(25)
   freeDeliveryOver    Int      @default(1000)
   vatRate             Int      @default(500) // basis points: 500 = 5%
@@ -293,7 +308,7 @@ model StockMovement {
   unitSerial  String? // serial snapshot so history survives a device delete
   createdAt   DateTime @default(now())
 
-  product Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  product Product?     @relation(fields: [productId], references: [id], onDelete: SetNull)
   unit    ProductUnit? @relation(fields: [unitId], references: [id], onDelete: SetNull)
 
   @@index([productId, createdAt])
@@ -377,8 +392,8 @@ model ProductUnit {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  product   Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
-  orderItem OrderItem?     @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItem OrderItem?      @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
   movements StockMovement[]
 
   @@unique([productId, serial])
@@ -424,8 +439,8 @@ model PageView {
   product   String? // product slug on /products/<slug>
   landing   Boolean  @default(false) // first page of a visit
   source    String? // where a landing view came from (referrer site or utm_source)
-  device    String  @default("desktop") // mobile | tablet | desktop
-  locale    String  @default("en") // en | ar
+  device    String   @default("desktop") // mobile | tablet | desktop
+  locale    String   @default("en") // en | ar
 
   @@index([createdAt])
   @@index([visitor, createdAt])
@@ -457,4 +472,45 @@ model Banner {
   updatedAt     DateTime  @updatedAt
 
   @@index([sortOrder])
+}
+
+// A signed-in shopper's browser. Like AdminSession: the cookie carries the
+// signed id, so signing out or changing the password ends it server-side.
+model CustomerSession {
+  id         String   @id // random token, generated by the app
+  customerId String
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@index([expiresAt])
+}
+
+// A device saved to a customer account's wishlist (synced across their devices).
+model WishlistItem {
+  customerId String
+  productId  String
+  createdAt  DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([customerId, productId])
+  @@index([productId])
+}
+
+// One-time password-reset links emailed to customers. Only a hash of the token
+// is stored; a link works once and for one hour.
+model CustomerPasswordReset {
+  tokenHash  String    @id
+  customerId String
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
 }

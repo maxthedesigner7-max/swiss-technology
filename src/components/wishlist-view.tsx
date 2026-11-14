@@ -7,14 +7,15 @@ import { useProductsBySlugs } from "@/lib/use-products-by-slugs";
 import { useWishlist } from "@/lib/use-wishlist";
 import { useCopy } from "@/i18n/provider";
 
-export function WishlistView() {
+/** `embedded` drops the page container, for use inside My account. */
+export function WishlistView({ embedded = false }: { embedded?: boolean } = {}) {
   const copy = useCopy();
   const base = copy.base;
   const { slugs, ready, clear } = useWishlist();
   const { products, loading, error, retry } = useProductsBySlugs(slugs.join(","), ready);
 
   return (
-    <div className="container-page py-10">
+    <div className={embedded ? "pt-5" : "container-page py-10"}>
       {ready && slugs.length > 0 && (
         <div className="mb-6 flex items-center justify-between gap-4">
           <p className="text-sm text-muted">

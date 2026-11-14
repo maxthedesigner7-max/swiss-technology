@@ -49,6 +49,41 @@ product editor has Arabic fields so staff can correct or extend it, and the Arab
 English wherever a translation is missing. The admin panel stays English: it is a back office, not a
 shopfront.
 
+### Customer accounts (`/account`)
+
+Shoppers create an account with their **name, mobile number, email and a password**, and sign in
+with either the mobile number (any format: `050…`, `+971 50…`) or the email. By default an account
+is required to check out (**Admin → Settings → Customer accounts** switches guest checkout back on);
+the cart waits in the browser while they sign in, and checkout is then filled in from their profile.
+
+| Route | Description |
+| --- | --- |
+| `/account/login`, `/account/register` | Sign in / create an account (`?next=` returns to where they came from, e.g. checkout) |
+| `/account/forgot`, `/account/reset` | Emailed one-hour reset link (needs SMTP; otherwise staff help — see below) |
+| `/account` | Overview: order counts, total spent, saved devices, recent orders, details |
+| `/account/orders` | Every order with live status, receipt link, *Buy again*, and "Missing an order?" |
+| `/account/wishlist` | The wishlist, stored on the account and synced across devices |
+| `/account/profile` | Edit details and delivery address, change password, sign out |
+| `/ar/account/…` | The same in Arabic |
+
+How it is protected:
+
+- Sessions are server-side (`CustomerSession`) behind an HMAC-signed, httpOnly cookie separate from
+  the staff login; passwords use scrypt; sign-in, sign-up, reset and claim forms are rate-limited.
+- Phone numbers aren't verified by SMS, so an account only shows orders **placed while signed in**,
+  or older guest orders the customer adds with the order **reference + mobile number** (the same proof
+  the Track order page asks for). Signing up with a number that has a guest profile turns that profile
+  into the account but clears its saved address.
+- A guest checkout with an account holder's number is linked to them for staff but never edits the
+  account (so nobody can change its email and take it over via a reset link).
+- Staff see an *Online account* badge on customers, and a **Create a temporary password** button for
+  a customer who is locked out (it signs them out everywhere).
+- Hearts saved before signing in are merged into the account; signing out removes the account's list
+  from that browser.
+
+`npm run db:seed` (demo data) makes the busiest sample customer an account holder and prints their
+sign-in details; set `DEMO_CUSTOMER_PASSWORD` to choose the password.
+
 ### Admin panel (`/admin`)
 
 - **Dashboard** — date-range selector (7 / 30 / 90 days / all time) that drives every metric, KPI tiles

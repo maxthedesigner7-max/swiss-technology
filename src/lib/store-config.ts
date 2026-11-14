@@ -14,6 +14,7 @@ export type StoreSettings = {
   country: string;
   trn: string;
   deliveryEnabled: boolean; // false = in-store pickup only
+  requireAccount: boolean; // shoppers sign in or create an account before checkout
   deliveryFee: number;
   freeDeliveryOver: number;
   vatRate: number; // basis points, 500 = 5%
@@ -33,6 +34,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   country: "United Arab Emirates",
   trn: "",
   deliveryEnabled: true,
+  requireAccount: true,
   deliveryFee: 25,
   freeDeliveryOver: 1000,
   vatRate: 500,

@@ -3,22 +3,12 @@
 import { redirect } from "next/navigation";
 import { phoneKey } from "@/lib/customers";
 import { prisma } from "@/lib/db";
+import { referenceCandidates } from "@/lib/order-reference";
 import { minutesFromSeconds, rateLimit, requestIp } from "@/lib/rate-limit";
 import { receiptPath } from "@/lib/receipt";
 import { messageLocale, storefrontMessages } from "@/lib/storefront-messages";
 
 export type TrackState = { message: string; reference: string; phone: string } | null;
-
-/**
- * The references a customer might mean: "swt-7k3qxp", "SWT 7K3QXP" and
- * "7K3QXP" all mean SWT-7K3QXP. Older orders have shorter codes (SWT-1042).
- */
-function referenceCandidates(input: string): string[] {
-  const compact = input.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const codes = [compact];
-  if (compact.startsWith("SWT")) codes.push(compact.slice(3));
-  return [...new Set(codes.filter((code) => /^[A-Z0-9]{3,12}$/.test(code)).map((code) => `SWT-${code}`))];
-}
 
 /**
  * Finds a customer's order by reference + the mobile number on it and sends

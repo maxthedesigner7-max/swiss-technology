@@ -26,6 +26,7 @@ export const getStoreSettings = cache(async (): Promise<StoreSettings> => {
       country: row.country || DEFAULT_STORE_SETTINGS.country,
       trn: row.trn ?? "",
       deliveryEnabled: row.deliveryEnabled,
+      requireAccount: row.requireAccount,
       deliveryFee: Math.max(0, Math.round(row.deliveryFee)),
       freeDeliveryOver: Math.max(0, Math.round(row.freeDeliveryOver)),
       vatRate: Math.max(0, Math.min(10000, Math.round(row.vatRate))),

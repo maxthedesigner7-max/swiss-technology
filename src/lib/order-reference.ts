@@ -13,6 +13,17 @@ export function newOrderReference(): string {
   return `SWT-${code}`;
 }
 
+/**
+ * The references a customer might mean: "swt-7k3qxp", "SWT 7K3QXP" and
+ * "7K3QXP" all mean SWT-7K3QXP. Older orders have shorter codes (SWT-1042).
+ */
+export function referenceCandidates(input: string): string[] {
+  const compact = input.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const codes = [compact];
+  if (compact.startsWith("SWT")) codes.push(compact.slice(3));
+  return [...new Set(codes.filter((code) => /^[A-Z0-9]{3,12}$/.test(code)).map((code) => `SWT-${code}`))];
+}
+
 /** True when Prisma rejected a write because the order reference already exists. */
 export function isReferenceClash(error: unknown): boolean {
   return (

@@ -13,11 +13,14 @@ import {
   ShieldCheckIcon,
   StoreIcon,
   TruckIcon,
+  UserIcon,
   WhatsAppIcon,
 } from "@/components/icons";
+import { accountCopy, fillCopy } from "@/i18n/account-copy";
 import {
   placeOrder,
   type CheckoutState,
+  type CheckoutValues,
 } from "@/lib/actions/checkout";
 import { previewDiscount, type DiscountPreviewState } from "@/lib/actions/discounts";
 import { formatAED } from "@/lib/format";
@@ -126,7 +129,9 @@ function ChoiceCard({
   );
 }
 
-export function CheckoutForm({ settings }: { settings: StoreSettings }) {
+export type CheckoutAccount = { name: string; phone: string; email: string; emirate: string; address: string };
+
+export function CheckoutForm({ settings, account = null }: { settings: StoreSettings; account?: CheckoutAccount | null }) {
   const copy = useCopy();
   const base = copy.base;
   const { lines, ready, clear } = useCart();
@@ -150,7 +155,9 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
   const clearedRef = useRef<string | null>(null);
 
   const success = state?.ok ? state.order : null;
-  const values = state && !state.ok ? state.values : undefined;
+  // After a failed attempt, what the shopper typed; before that, their saved profile.
+  const values: Partial<CheckoutValues> | undefined = state && !state.ok ? state.values : (account ?? undefined);
+  const a = accountCopy(copy.locale);
 
   const { products, loading } = useProductsBySlugs(
     lines.map((line) => line.slug).join(","),
@@ -275,10 +282,17 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
               )}
               <p className="mt-0.5 text-xs leading-relaxed text-muted">{copy.checkout.keepLink}</p>
             </div>
-            <Link href={success.receiptPath} className="btn-cta shrink-0">
-              <ReceiptIcon className="h-4 w-4" />
-              {copy.checkout.viewReceipt}
-            </Link>
+            <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+              <Link href={success.receiptPath} className="btn-cta">
+                <ReceiptIcon className="h-4 w-4" />
+                {copy.checkout.viewReceipt}
+              </Link>
+              {account && (
+                <Link href={`${base}/account/orders`} className="text-xs font-semibold text-brand hover:underline">
+                  {a.myAccount} · {a.orders}
+                </Link>
+              )}
+            </div>
           </div>
 
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
@@ -390,6 +404,15 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
         <div className="space-y-4">
           <section className="card anim-fade-up p-5 sm:p-6">
             <StepHeading n={1}>{copy.checkout.contactDetails}</StepHeading>
+            {account && (
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                <UserIcon className="h-3.5 w-3.5 text-brand" />
+                {fillCopy(a.hello, { name: account.name.split(" ")[0] })} ·
+                <Link href={`${base}/account/profile`} className="font-semibold text-brand hover:underline">
+                  {a.edit}
+                </Link>
+              </p>
+            )}
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="checkout-name">

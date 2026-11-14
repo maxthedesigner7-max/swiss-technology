@@ -5,7 +5,7 @@ import { WishlistView } from "@/components/wishlist-view";
 
 export const metadata: Metadata = {
   title: "قائمة الأمنيات",
-  description: "الأجهزة التي حفظتها على هذا الجهاز.",
+  description: "الأجهزة التي حفظتها.",
   robots: { index: false },
 };
 
@@ -18,7 +18,7 @@ export default function ArabicWishlistPage() {
         icon={HeartIcon}
         title="قائمة"
         accent="الأمنيات"
-        subtitle={<>محفوظة على هذا الجهاز فقط — لا حاجة إلى حساب. راسلنا عبر واتساب للتحقق من التوفر.</>}
+        subtitle={<>سجّل الدخول لتبقى قائمة أمنياتك على كل أجهزتك — أو احفظ هنا دون حساب. راسلنا عبر واتساب للتحقق من التوفر.</>}
       />
 
       <WishlistView />

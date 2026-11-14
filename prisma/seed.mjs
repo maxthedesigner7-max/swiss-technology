@@ -534,6 +534,33 @@ async function main() {
   console.log(`  created ${orders.length} sample orders with payment, fulfilment and activity history`);
   console.log(`  created ${customersByKey.size} customer profiles (including repeat buyers)`);
 
+  // The busiest repeat buyer gets an online account, so My account can be
+  // tried straight away (sign in with their mobile number or email).
+  const [topBuyer] = await prisma.order.groupBy({
+    by: ['customerId'],
+    where: { customerId: { not: null } },
+    _count: { customerId: true },
+    orderBy: { _count: { customerId: 'desc' } },
+    take: 1,
+  });
+  if (topBuyer?.customerId) {
+    const shopperPassword = process.env.DEMO_CUSTOMER_PASSWORD?.trim() || randomBytes(9).toString('base64url');
+    const shopper = await prisma.customer.update({
+      where: { id: topBuyer.customerId },
+      data: {
+        passwordHash: hashPassword(shopperPassword),
+        accountCreatedAt: new Date(Date.now() - 40 * 86400000),
+        lastLoginAt: new Date(Date.now() - 2 * 86400000),
+      },
+    });
+    await prisma.order.updateMany({ where: { customerId: shopper.id }, data: { inAccount: true } });
+    const saved = await prisma.product.findMany({ where: { status: 'active' }, orderBy: { price: 'desc' }, take: 3, select: { id: true } });
+    for (const product of saved) {
+      await prisma.wishlistItem.create({ data: { customerId: shopper.id, productId: product.id } });
+    }
+    console.log(`  created demo shopper account ${shopper.phone} / ${shopper.email} with password: ${shopperPassword}`);
+  }
+
   // One hand-added profile with no orders yet, to exercise the empty state.
   const maya = await prisma.customer.create({
     data: {
