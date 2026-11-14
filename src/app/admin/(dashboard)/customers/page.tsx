@@ -236,6 +236,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
                             <p className="truncate text-xs text-faint">
                               Since {formatDate(customer.createdAt)}
                               {customer.marketingConsent ? " · marketing OK" : ""}
+                              {customer.passwordHash ? " · online account" : ""}
                             </p>
                           </div>
                         </div>

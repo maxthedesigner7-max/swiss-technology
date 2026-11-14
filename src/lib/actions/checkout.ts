@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { logActivity } from "@/lib/activity";
 import { getActiveSale, withSale } from "@/lib/banners";
+import { accountCopy } from "@/i18n/account-copy";
+import { getCustomer } from "@/lib/customer-auth";
 import { linkCustomer } from "@/lib/customers";
 import { prisma } from "@/lib/db";
 import { evaluateDiscount, normalizeDiscountCode } from "@/lib/discounts";
@@ -139,7 +141,10 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     };
   }
 
-  const settings = await getStoreSettings();
+  const [settings, account] = await Promise.all([getStoreSettings(), getCustomer()]);
+  if (settings.requireAccount && !account) {
+    return { ok: false, message: accountCopy(locale).msg.signInToCheckout, values };
+  }
 
   // Only what the store offers: with delivery off, every order is a pickup.
   const fulfillmentOptions = enabledFulfillmentOptions(settings);
@@ -299,15 +304,27 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
         include: { items: true },
       });
 
-      const customerId = await linkCustomer(tx, {
-        name: values.name,
-        email: values.email,
-        phone: values.phone,
-        emirate: values.emirate || null,
-        address: values.address || null,
-      });
-      if (customerId) {
-        await tx.order.update({ where: { id: order.id }, data: { customerId } });
+      if (account) {
+        // Signed in: the order belongs to the account and shows in My account.
+        await tx.order.update({ where: { id: order.id }, data: { customerId: account.id, inAccount: true } });
+        // Remember a first delivery address for next time.
+        if (fulfillment === "delivery" && !account.address && values.address) {
+          await tx.customer.update({
+            where: { id: account.id },
+            data: { address: values.address, emirate: values.emirate || account.emirate },
+          });
+        }
+      } else {
+        const customerId = await linkCustomer(tx, {
+          name: values.name,
+          email: values.email,
+          phone: values.phone,
+          emirate: values.emirate || null,
+          address: values.address || null,
+        });
+        if (customerId) {
+          await tx.order.update({ where: { id: order.id }, data: { customerId } });
+        }
       }
 
       for (const line of lines) {
@@ -382,6 +399,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   revalidatePath("/admin/orders");
   revalidatePath("/admin/inventory");
   revalidatePath("/admin/discounts");
+  if (account) revalidatePath(locale === "ar" ? "/ar/account" : "/account", "layout");
   for (const line of lines) revalidatePath(`/products/${line.slug}`);
 
   const placed: Omit<PlacedOrder, "receiptPath" | "receiptUrl" | "emailed"> = {

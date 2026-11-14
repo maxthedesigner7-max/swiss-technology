@@ -34,6 +34,7 @@ export async function saveSettings(
   const country = str(formData, "country");
   const trn = str(formData, "trn");
   const deliveryEnabled = formData.get("deliveryEnabled") === "on";
+  const requireAccount = formData.get("requireAccount") === "on";
   const deliveryFee = int(formData, "deliveryFee");
   const freeDeliveryOver = int(formData, "freeDeliveryOver");
   const vatPercent = Number(str(formData, "vatRate"));
@@ -72,6 +73,7 @@ export async function saveSettings(
     country,
     trn,
     deliveryEnabled,
+    requireAccount,
     deliveryFee,
     freeDeliveryOver,
     vatRate: Math.round(vatPercent * 100),
@@ -98,6 +100,7 @@ export async function saveSettings(
 
   revalidatePath("/admin/settings");
   revalidatePath("/checkout");
+  revalidatePath("/ar/checkout");
   revalidatePath("/admin/orders");
   return { ok: true };
 }

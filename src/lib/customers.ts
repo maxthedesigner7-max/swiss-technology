@@ -25,8 +25,9 @@ export function phoneKey(phone: string): string {
 
 /**
  * Finds or creates the customer behind an order and returns their id.
- * Matches on normalized phone first, then email. Existing records are
- * enriched with any newer details (name, address) but never erased.
+ * Matches on normalized phone first, then email. Guest profiles are
+ * enriched with any newer details (name, address) but never erased; online
+ * accounts are only linked, never edited.
  */
 export async function linkCustomer(db: Db, input: CustomerInput): Promise<string | null> {
   const name = input.name.trim();
@@ -47,6 +48,10 @@ export async function linkCustomer(db: Db, input: CustomerInput): Promise<string
   });
 
   if (existing) {
+    // An online account belongs to its owner: a guest checkout with the same
+    // mobile number is linked to it for staff, but never edits its details
+    // (otherwise anyone could change the account's email and reset its password).
+    if (existing.passwordHash) return existing.id;
     await db.customer.update({
       where: { id: existing.id },
       data: {

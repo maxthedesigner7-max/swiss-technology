@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CustomerPasswordReset } from "@/components/admin/customer-password-reset";
 import { ConfirmButton } from "@/components/admin/form-controls";
 import { ArrowLeftIcon, PhoneIcon, TrashIcon, WhatsAppIcon } from "@/components/icons";
 import { deleteCustomer, updateCustomer } from "@/lib/actions/customers";
@@ -71,6 +72,9 @@ export default async function AdminCustomerPage({
                 {customer.marketingConsent && (
                   <span className="badge bg-sky-50 text-sky-700 ring-1 ring-sky-200">Marketing OK</span>
                 )}
+                {customer.passwordHash && (
+                  <span className="badge bg-violet-50 text-violet-700 ring-1 ring-violet-200">Online account</span>
+                )}
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted">
                 {customer.email && (
@@ -109,7 +113,9 @@ export default async function AdminCustomerPage({
         )}
         {error && (
           <p className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700 ring-1 ring-red-200">
-            Please check the name, email and phone number, then save again.
+            {error === "account"
+              ? "Another online account already uses that email or mobile number — each account signs in with its own."
+              : "Please check the name, email and phone number, then save again."}
           </p>
         )}
 
@@ -275,6 +281,38 @@ export default async function AdminCustomerPage({
                   Save changes
                 </button>
               </form>
+            </section>
+
+            <section className="card p-5">
+              <h2 className="text-sm font-semibold text-ink">Online account</h2>
+              {customer.passwordHash ? (
+                <>
+                  <dl className="mt-2 space-y-1 text-xs text-muted">
+                    <div className="flex justify-between gap-3">
+                      <dt>Created</dt>
+                      <dd className="text-ink">{customer.accountCreatedAt ? formatDateTime(customer.accountCreatedAt) : "—"}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt>Last sign-in</dt>
+                      <dd className="text-ink">{customer.lastLoginAt ? formatDateTime(customer.lastLoginAt) : "—"}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt>Orders visible in the account</dt>
+                      <dd className="text-ink">{customer.orders.filter((order) => order.inAccount).length} of {customer.orders.length}</dd>
+                    </div>
+                  </dl>
+                  <p className="mt-3 text-xs text-muted">
+                    Guest orders matched by phone stay staff-only until the customer adds them with the order reference
+                    (My account → Orders). Locked out? Issue a temporary password — it signs them out everywhere.
+                  </p>
+                  <CustomerPasswordReset customerId={customer.id} />
+                </>
+              ) : (
+                <p className="mt-1.5 text-xs text-muted">
+                  No online account yet. When this customer signs up on the shop with the same mobile number or email,
+                  this profile becomes their account.
+                </p>
+              )}
             </section>
 
             <section className="card p-5">

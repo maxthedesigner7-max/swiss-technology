@@ -22,8 +22,11 @@ import {
   PhoneIcon,
   SparkleIcon,
   TruckIcon,
+  UserIcon,
   WhatsAppIcon,
 } from "@/components/icons";
+import { useAccount } from "@/components/account/account-provider";
+import { accountCopy, fillCopy } from "@/i18n/account-copy";
 import { useCategories } from "@/components/categories-provider";
 import { HeaderSearch } from "@/components/store/header-search";
 import { MegaMenu } from "@/components/store/mega-menu";
@@ -58,6 +61,9 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
   const [openFor, setOpenFor] = useState<string | null>(null);
   const open = openFor === pathname;
   const { count, ready } = useWishlist();
+  const account = useAccount();
+  const a = accountCopy(copy.locale);
+  const accountHref = account ? `${base}/account` : `${base}/account/login`;
   const { count: cartCount, ready: cartReady } = useCart();
   const [scrolled, setScrolled] = useState(false);
 
@@ -148,6 +154,20 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
               >
                 <PackageIcon className="h-6 w-6" />
                 {copy.nav.track}
+              </Link>
+
+              <Link prefetch={false}
+                href={accountHref}
+                className="hidden h-10 items-center gap-2 rounded-md px-1.5 hover:bg-white/10 sm:flex lg:px-0 lg:hover:bg-transparent"
+                aria-label={account ? a.myAccount : a.signIn}
+              >
+                <UserIcon className="h-6 w-6" />
+                <span className="hidden flex-col leading-tight xl:flex">
+                  <span className="max-w-[9rem] truncate text-[11px] font-medium opacity-80">
+                    {account ? fillCopy(a.hello, { name: account.firstName }) : a.helloGuest}
+                  </span>
+                  <span className="text-sm font-bold">{account ? a.myAccount : a.signIn}</span>
+                </span>
               </Link>
 
               <Link prefetch={false}
@@ -246,6 +266,22 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
                 <CloseIcon />
               </button>
             </div>
+
+            <Link prefetch={false}
+              href={accountHref}
+              className="flex items-center gap-3 border-b border-rule bg-surface px-4 py-3.5 text-sm font-semibold text-ink"
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-brand ring-1 ring-line">
+                <UserIcon className="h-[18px] w-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-xs font-medium text-muted">
+                  {account ? fillCopy(a.hello, { name: account.firstName }) : a.helloGuest}
+                </span>
+                <span className="block">{account ? a.myAccount : `${a.signIn} · ${a.createAccount}`}</span>
+              </span>
+              <ChevronRightIcon className="h-4 w-4 text-faint rtl:-scale-x-100" />
+            </Link>
 
             <Link prefetch={false}
               href={otherLanguagePath(pathname, copy.locale)}

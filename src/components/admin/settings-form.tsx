@@ -187,6 +187,26 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
 
         <div className="space-y-5">
           <section className="card p-5 sm:p-6">
+            <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-faint">Customer accounts</h2>
+            <label className="mt-4 flex items-start gap-3 rounded-xl border border-line p-3 transition hover:border-faint">
+              <input
+                type="checkbox"
+                name="requireAccount"
+                defaultChecked={settings.requireAccount}
+                className="mt-0.5 h-4 w-4 accent-[#f10e0e]"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-ink">Require an account to check out</span>
+                <span className="mt-0.5 block text-xs text-muted">
+                  On: shoppers sign in or create an account (name, mobile, email, password) before placing an order,
+                  and every order appears in their account. Off: guest checkout is allowed too — signed-in shoppers
+                  still get their details filled in and their orders saved.
+                </span>
+              </span>
+            </label>
+          </section>
+
+          <section className="card p-5 sm:p-6">
             <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-faint">Payment options</h2>
             <p className="mt-1 text-xs text-muted">Disabled methods disappear from checkout immediately.</p>
             <div className="mt-4 space-y-3">

@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logActivity } from "@/lib/activity";
 import { requirePermission } from "@/lib/auth";
+import { randomInt } from "node:crypto";
+import { accountConflict, endCustomerSessions, hashPassword } from "@/lib/customer-auth";
 import { linkCustomer, phoneKey } from "@/lib/customers";
 import { prisma } from "@/lib/db";
 
@@ -77,6 +79,10 @@ export async function updateCustomer(formData: FormData): Promise<void> {
 
   const existing = await prisma.customer.findUnique({ where: { id } });
   if (!existing) redirect("/admin/customers");
+  // Online accounts sign in with their email or mobile, so two can't share one.
+  if (existing.passwordHash && (await accountConflict(email, phone, id))) {
+    redirect(`/admin/customers/${id}?error=account`);
+  }
 
   await prisma.customer.update({
     where: { id },
@@ -127,4 +133,40 @@ export async function deleteCustomer(formData: FormData): Promise<void> {
   revalidatePath("/admin/customers");
   revalidatePath("/admin/orders");
   redirect("/admin/customers");
+}
+
+export type TemporaryPasswordState = { password: string } | { error: string } | null;
+
+// No 0/O or 1/l/I, so it can be read out over the phone or WhatsApp.
+const TEMP_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
+
+/**
+ * For a customer who can't get into their online account (e.g. no email for
+ * a reset link): sets a one-off password for staff to pass on, and signs the
+ * account out everywhere. The customer should change it under Profile.
+ */
+export async function setTemporaryCustomerPassword(
+  _prev: TemporaryPasswordState,
+  formData: FormData,
+): Promise<TemporaryPasswordState> {
+  const admin = await requirePermission("customers");
+  const id = str(formData, "id");
+  const customer = id ? await prisma.customer.findUnique({ where: { id } }) : null;
+  if (!customer?.passwordHash) return { error: "This customer has no online account." };
+
+  let password = "";
+  for (let i = 0; i < 10; i += 1) password += TEMP_ALPHABET[randomInt(TEMP_ALPHABET.length)];
+
+  await prisma.customer.update({ where: { id }, data: { passwordHash: hashPassword(password) } });
+  await endCustomerSessions(id);
+  await prisma.customerPasswordReset.deleteMany({ where: { customerId: id } });
+  await logActivity({
+    actor: admin,
+    action: "customer.password_reset",
+    entityType: "customer",
+    entityId: id,
+    summary: `Temporary account password issued — ${customer.name}`,
+  });
+  revalidatePath(`/admin/customers/${id}`);
+  return { password };
 }

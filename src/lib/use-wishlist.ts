@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useAccount } from "@/components/account/account-provider";
+import { clearWishlist, setWishlistItem } from "@/lib/actions/account";
 
 const KEY = "swt_wishlist";
 const EVENT = "swt:wishlist";
@@ -40,6 +42,16 @@ function read(): string[] {
   return parse(getSnapshot());
 }
 
+/** The wishlist saved in this browser (used by the account sync). */
+export function readWishlist(): string[] {
+  return read();
+}
+
+/** Replaces this browser's wishlist, e.g. with the signed-in account's list. */
+export function replaceWishlist(slugs: string[]) {
+  write(slugs);
+}
+
 function write(slugs: string[]) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(slugs));
@@ -61,16 +73,26 @@ export function useWishlist() {
   const slugs = useMemo(() => parse(raw), [raw]);
   const ready = useSyncExternalStore(subscribeNever, clientReady, serverReady);
 
+  // Signed in, every change is also saved to the account (the browser copy
+  // updates first, so the heart reacts instantly).
+  const accountId = useAccount()?.id ?? null;
+
   const toggle = useCallback((slug: string) => {
     const current = read();
-    write(current.includes(slug) ? current.filter((s) => s !== slug) : [...current, slug]);
-  }, []);
+    const saved = !current.includes(slug);
+    write(saved ? [...current, slug] : current.filter((s) => s !== slug));
+    if (accountId) setWishlistItem(slug, saved).catch(() => undefined);
+  }, [accountId]);
 
   const remove = useCallback((slug: string) => {
     write(read().filter((s) => s !== slug));
-  }, []);
+    if (accountId) setWishlistItem(slug, false).catch(() => undefined);
+  }, [accountId]);
 
-  const clear = useCallback(() => write([]), []);
+  const clear = useCallback(() => {
+    write([]);
+    if (accountId) clearWishlist().catch(() => undefined);
+  }, [accountId]);
 
   return {
     slugs,
