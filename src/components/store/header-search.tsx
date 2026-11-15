@@ -195,9 +195,9 @@ export function HeaderSearch({ menu, className = "" }: { menu: MenuCategory[]; c
           aria-activedescendant={active >= 0 ? optionId(active) : undefined}
           autoComplete="off"
           enterKeyHint="search"
-          className={`h-10 w-full bg-white ps-10 pe-10 text-sm text-ink outline-none placeholder:text-faint [&::-webkit-search-cancel-button]:hidden ${
-            showList ? "rounded-t-md" : "rounded-md"
-          }`}
+          className={`h-10 w-full bg-white ps-10 text-sm text-ink outline-none placeholder:text-faint [&::-webkit-search-cancel-button]:hidden ${
+            value ? "pe-10" : "pe-3"
+          } ${showList ? "rounded-t-md" : "rounded-md"}`}
         />
         {value && (
           <button

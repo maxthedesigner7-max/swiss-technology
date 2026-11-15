@@ -92,11 +92,15 @@ export function ProductCard({
             src={image}
             alt={product.name}
             fill
-            priority={priority}
+            // Top-of-page photos load first and show as soon as they arrive: hiding
+            // them until JavaScript reports the load (for the fade) held back the
+            // biggest thing on screen on phones. Photos further down still fade in.
+            loading={priority ? "eager" : undefined}
+            fetchPriority={priority ? "high" : undefined}
             onLoad={() => setLoaded(true)}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 240px"
             className={`object-cover transition-[opacity,transform] duration-700 ease-[var(--ease-out)] group-hover:scale-[1.05] ${
-              loaded ? "opacity-100" : "opacity-0"
+              loaded || priority ? "opacity-100" : "opacity-0"
             }`}
           />
         ) : (

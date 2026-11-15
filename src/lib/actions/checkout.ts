@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { logActivity } from "@/lib/activity";
 import { getActiveSale, withSale } from "@/lib/banners";
 import { accountCopy } from "@/i18n/account-copy";
+import { rememberCheckoutAddress } from "@/lib/account";
 import { getCustomer } from "@/lib/customer-auth";
 import { linkCustomer } from "@/lib/customers";
 import { prisma } from "@/lib/db";
@@ -307,13 +308,6 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       if (account) {
         // Signed in: the order belongs to the account and shows in My account.
         await tx.order.update({ where: { id: order.id }, data: { customerId: account.id, inAccount: true } });
-        // Remember a first delivery address for next time.
-        if (fulfillment === "delivery" && !account.address && values.address) {
-          await tx.customer.update({
-            where: { id: account.id },
-            data: { address: values.address, emirate: values.emirate || account.emirate },
-          });
-        }
       } else {
         const customerId = await linkCustomer(tx, {
           name: values.name,
@@ -383,6 +377,17 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
 
   const discountAmount = appliedDiscount.current?.amount ?? 0;
   const total = created.total;
+
+  // Signed in: a new delivery address goes into the address book when the
+  // shopper ticks "Save this address" (always for their first one).
+  if (
+    account &&
+    fulfillment === "delivery" &&
+    values.address &&
+    (formData.get("saveAddress") === "on" || !account.address)
+  ) {
+    await rememberCheckoutAddress(account, values.address, values.emirate).catch(() => undefined);
+  }
 
   await logActivity({
     actor: { name: values.name, email: values.email },

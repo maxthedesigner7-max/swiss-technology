@@ -35,6 +35,7 @@ export async function saveSettings(
   const trn = str(formData, "trn");
   const deliveryEnabled = formData.get("deliveryEnabled") === "on";
   const requireAccount = formData.get("requireAccount") === "on";
+  const returnWindowDays = int(formData, "returnWindowDays");
   const deliveryFee = int(formData, "deliveryFee");
   const freeDeliveryOver = int(formData, "freeDeliveryOver");
   const vatPercent = Number(str(formData, "vatRate"));
@@ -54,6 +55,9 @@ export async function saveSettings(
     return { error: "VAT rate must be between 0 and 100." };
   }
   if (deliveryFee < 0) return { error: "Delivery fee cannot be negative." };
+  if (returnWindowDays < 0 || returnWindowDays > 365) {
+    return { error: "Online return requests: enter 0 to 365 days (0 turns them off)." };
+  }
   if (freeDeliveryOver < 0) return { error: "Free-delivery threshold cannot be negative." };
   if (!(codEnabled && deliveryEnabled) && !payInStoreEnabled && !bankTransferEnabled) {
     return {
@@ -74,6 +78,7 @@ export async function saveSettings(
     trn,
     deliveryEnabled,
     requireAccount,
+    returnWindowDays,
     deliveryFee,
     freeDeliveryOver,
     vatRate: Math.round(vatPercent * 100),

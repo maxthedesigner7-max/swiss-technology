@@ -44,8 +44,8 @@ const nextConfig: NextConfig = {
   ...(process.env.NEXT_OUTPUT === "standalone" ? { output: "standalone" as const } : {}),
   // Dev server only: lets a phone on the same Wi-Fi open http://<this PC>:3000
   // with working buttons (Next blocks its dev scripts for non-localhost hosts).
-  // Update the address if the PC's local IP changes (`ipconfig`).
-  allowedDevOrigins: ["192.168.70.137"],
+  // Any home-network address, so it keeps working when the PC's IP changes.
+  allowedDevOrigins: ["192.168.*.*"],
   // No remote hosts: pasted https image URLs skip the optimizer and load
   // directly (see src/components/image.tsx), so it only ever resizes our files.
   images: {

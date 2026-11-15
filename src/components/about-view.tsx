@@ -240,7 +240,11 @@ const WHY_ICONS: Icon[] = [ClipboardIcon, BatteryIcon, ShieldCheckIcon, WhatsApp
 function HeroArt({ t }: { t: (typeof TEXT)[Locale]["art"] }) {
   return (
     <div className="relative mx-auto h-[330px] w-full max-w-[440px] sm:h-[400px]" aria-hidden="true">
-      <div className="absolute inset-4 rounded-full border border-dashed border-brand/25 motion-safe:animate-[spin_60s_linear_infinite]" />
+      {/* The turning ring: a true circle, clipped to the picture, so its
+          spinning box never pokes past a phone screen's edge. */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute left-1/2 top-1/2 aspect-square w-[min(100%_-_2rem,298px)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-brand/25 motion-safe:animate-[spin_60s_linear_infinite] sm:w-[min(100%_-_2rem,368px)]" />
+      </div>
       <div className="absolute inset-16 rounded-full bg-brand/10 blur-2xl" />
 
       {/* Laptop */}

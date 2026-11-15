@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ChevronRightIcon } from "@/components/icons";
 import { ProductCard } from "@/components/product-card";
 import { Rail } from "@/components/store/rail";
@@ -11,10 +11,12 @@ import type { ProductView } from "@/lib/queries";
 export type Collection = { key: string; label: string; href: string; products: ProductView[] };
 
 /**
- * Pill tabs over a product shelf ("Top Picks", "Best Deals", …). Every panel
- * is in the page from the start, so switching is instant and nothing is
- * hidden from search engines; only the chosen one is shown. Arrow keys move
- * between tabs, per the ARIA tabs pattern.
+ * Pill tabs over a product shelf ("Top Picks", "Best Deals", …). The page
+ * arrives with only the chosen shelf: rendering every hidden shelf up front
+ * doubled the home page's size and its start-up work on phones. The other
+ * shelves are rendered quietly once the browser is idle, so switching stays
+ * instant. (Their products are also in the category rows and the shop.)
+ * Arrow keys move between tabs, per the ARIA tabs pattern.
  */
 export function CollectionTabs({ collections }: { collections: Collection[] }) {
   const copy = useCopy();
@@ -24,6 +26,28 @@ export function CollectionTabs({ collections }: { collections: Collection[] }) {
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const indicator = useRef<HTMLSpanElement>(null);
   const placed = useRef(false);
+  // Shelves rendered so far: the first one, then the others one per idle
+  // moment (small pieces of work that never hold up a tap or a scroll).
+  const [ready, setReady] = useState<ReadonlySet<number>>(() => new Set([0]));
+  const markReady = (index: number) =>
+    setReady((current) => (current.has(index) ? current : new Set(current).add(index)));
+
+  useEffect(() => {
+    const next = collections.findIndex((_, index) => !ready.has(index));
+    if (next === -1) return;
+    const render = () => startTransition(() => markReady(next));
+    if (typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(render, { timeout: 4000 });
+      return () => window.cancelIdleCallback(handle);
+    }
+    const handle = window.setTimeout(render, 1500);
+    return () => window.clearTimeout(handle);
+  }, [collections, ready]);
+
+  const choose = (index: number) => {
+    setSelected(index);
+    markReady(index);
+  };
 
   // Slide the dark pill under the chosen tab. The first placement doesn't animate.
   useLayoutEffect(() => {
@@ -59,7 +83,7 @@ export function CollectionTabs({ collections }: { collections: Collection[] }) {
 
   const focusTab = (index: number) => {
     const next = (index + collections.length) % collections.length;
-    setSelected(next);
+    choose(next);
     tabs.current[next]?.focus();
   };
 
@@ -100,7 +124,7 @@ export function CollectionTabs({ collections }: { collections: Collection[] }) {
                 aria-selected={on}
                 aria-controls={`${id}-panel-${index}`}
                 tabIndex={on ? 0 : -1}
-                onClick={() => setSelected(index)}
+                onClick={() => choose(index)}
                 className={`relative z-10 shrink-0 rounded-xl border px-5 py-2.5 text-sm font-semibold transition-[color,border-color,box-shadow,scale] duration-300 ease-[var(--ease-out)] active:scale-[0.97] sm:px-6 sm:py-3 ${
                   on
                     ? "border-transparent bg-ink text-white delay-100 group-data-[pill=on]/tabs:bg-transparent"
@@ -127,11 +151,13 @@ export function CollectionTabs({ collections }: { collections: Collection[] }) {
           hidden={index !== selected}
           className="anim-fade-up mt-6"
         >
-          <Rail label={collection.label}>
-            {collection.products.map((product, position) => (
-              <ProductCard key={product.id} product={product} priority={index === 0 && position < 2} />
-            ))}
-          </Rail>
+          {(index === selected || ready.has(index)) && (
+            <Rail label={collection.label}>
+              {collection.products.map((product, position) => (
+                <ProductCard key={product.id} product={product} priority={index === 0 && position < 2} />
+              ))}
+            </Rail>
+          )}
         </div>
       ))}
     </section>

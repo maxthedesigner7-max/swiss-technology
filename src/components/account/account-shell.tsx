@@ -54,8 +54,10 @@ export function AccountShell({
         </div>
       </section>
 
-      <div className="container-page grid gap-6 py-6 sm:py-8 lg:grid-cols-[220px_1fr] lg:items-start lg:gap-10">
-        <div className="lg:sticky lg:top-28">
+      {/* minmax(0, …) and min-w-0 let the column shrink to the screen: the tab
+          strip scrolls sideways on phones instead of widening the page. */}
+      <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-6 py-6 sm:py-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-10">
+        <div className="min-w-0 lg:sticky lg:top-28">
           <AccountNav />
         </div>
         <div className="min-w-0">{children}</div>

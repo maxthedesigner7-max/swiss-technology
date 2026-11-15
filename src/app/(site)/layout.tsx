@@ -1,4 +1,3 @@
-import { ViewTransition } from "react";
 import { AccountProvider } from "@/components/account/account-provider";
 import { CategoriesProvider } from "@/components/categories-provider";
 import { SiteFooter } from "@/components/site-footer";
@@ -32,10 +31,8 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
     <CategoriesProvider categories={categories}>
       <div className="storefront flex min-h-full flex-1 flex-col">
         <SiteHeader menu={buildMenu(products, categories)} />
-        {/* Page changes cross-fade under the fixed header (see "Page transitions" in globals.css). */}
-        <ViewTransition default="page">
-          <main className="flex-1">{children}</main>
-        </ViewTransition>
+        {/* <main> and the page transition live in template.tsx. */}
+        {children}
         <SiteFooter payments={payments} />
         <FloatingActions />
         <CartToast />

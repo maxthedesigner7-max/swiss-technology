@@ -4,7 +4,7 @@ import { ProfileView } from "@/components/account/views";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "الملف الشخصي والأمان",
+  title: "الملف الشخصي",
   robots: { index: false, follow: false },
 };
 

@@ -7,6 +7,7 @@ import { requirePermission, requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { discountAmountForSnapshot } from "@/lib/discounts";
 import { logStockMovement } from "@/lib/inventory";
+import { applyOrderStatus, ORDER_STATUS_INCLUDE } from "@/lib/order-status";
 import { attachDevicesToLine, detachDevicesFromLine } from "@/lib/units";
 import {
   FULFILMENT_STATUSES,
@@ -57,73 +58,13 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
 
   const order = await prisma.order.findUnique({
     where: { id },
-    include: { items: { include: { product: { select: { trackUnits: true } } } } },
+    include: ORDER_STATUS_INCLUDE,
   });
   // Cancelling released the order's stock, so a cancelled order stays cancelled:
   // re-opening it would sell devices it no longer holds. Place a new order instead.
   if (!order || order.status === status || order.status === "cancelled") return;
 
-  const releaseDiscount = status === "cancelled" && Boolean(order.discountId) && !order.discountReleased;
-
-  const changed = await prisma.$transaction(async (tx) => {
-    // Claim the change first, against the status we read. If someone else
-    // (or a double-click) changed it meanwhile, nothing below runs, so the
-    // stock and coupon can't be released twice.
-    const claimed = await tx.order.updateMany({
-      where: { id, status: order.status, holdsStock: order.holdsStock },
-      data: {
-        status,
-        holdsStock: status === "cancelled" ? false : order.holdsStock,
-        discountReleased: releaseDiscount ? true : order.discountReleased,
-      },
-    });
-    if (claimed.count === 0) return false;
-
-    // Cancelling an order releases the stock it was holding.
-    if (status === "cancelled" && order.holdsStock) {
-      for (const item of order.items) {
-        if (!item.productId) continue;
-
-        if (item.product?.trackUnits) {
-          // The device goes back into the free pool for the next sale.
-          await detachDevicesFromLine(tx, {
-            product: { id: item.productId, name: item.name, costPrice: item.costPrice },
-            orderItemId: item.id,
-            qty: item.qty,
-            type: "release",
-            reference: order.reference,
-            note: "Order cancelled — device released",
-            actor,
-          });
-          continue;
-        }
-
-        await tx.product.updateMany({
-          where: { id: item.productId },
-          data: { stock: { increment: item.qty } },
-        });
-        await logStockMovement(tx, {
-          productId: item.productId,
-          productName: item.name,
-          type: "release",
-          qty: item.qty,
-          unitCost: item.costPrice,
-          reference: order.reference,
-          note: "Order cancelled — stock released",
-          actor,
-        });
-      }
-    }
-
-    // A cancelled order gives its coupon redemption back to the pool.
-    if (releaseDiscount && order.discountId) {
-      await tx.discount.updateMany({
-        where: { id: order.discountId, usedCount: { gt: 0 } },
-        data: { usedCount: { decrement: 1 } },
-      });
-    }
-    return true;
-  });
+  const changed = await applyOrderStatus(order, status, actor);
   if (!changed) return;
 
   await logActivity({

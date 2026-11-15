@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ViewTransition } from "react";
+import { Noto_Sans_Arabic } from "next/font/google";
 import { AccountProvider } from "@/components/account/account-provider";
 import { CategoriesProvider } from "@/components/categories-provider";
 import { SiteFooter } from "@/components/site-footer";
@@ -14,6 +14,13 @@ import { getAllActiveProducts } from "@/lib/queries";
 import { getStoreSettings } from "@/lib/settings";
 import { enabledPaymentOptions } from "@/lib/store-config";
 import { buildMenu } from "@/lib/store-menu";
+
+// The Arabic face is declared here rather than in the root layout, so only
+// Arabic pages preload it (it's the largest font file on the site).
+const storeArabic = Noto_Sans_Arabic({
+  variable: "--font-store-ar",
+  subsets: ["arabic"],
+});
 
 export const dynamic = "force-dynamic";
 
@@ -41,12 +48,10 @@ export default async function ArabicLayout({ children }: { children: React.React
     <CopyProvider locale="ar">
       <AccountProvider account={account}>
       <CategoriesProvider categories={categories}>
-      <div dir="rtl" lang="ar" className="storefront flex min-h-screen flex-col">
+      <div dir="rtl" lang="ar" className={`${storeArabic.variable} storefront flex min-h-screen flex-col`}>
         <SiteHeader menu={buildMenu(products, categories)} />
-        {/* Page changes cross-fade under the fixed header (see "Page transitions" in globals.css). */}
-        <ViewTransition default="page">
-          <main className="flex-1">{children}</main>
-        </ViewTransition>
+        {/* <main> and the page transition live in template.tsx. */}
+        {children}
         <SiteFooter payments={payments} />
         <FloatingActions />
         <CartToast />

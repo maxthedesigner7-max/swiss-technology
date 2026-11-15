@@ -54,3 +54,4 @@ next-env.d.ts
 
 # cPanel deploy bundles (deploy/cpanel/build.sh)
 /dist/
+.obsidian/

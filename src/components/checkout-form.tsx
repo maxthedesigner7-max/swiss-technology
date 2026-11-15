@@ -129,7 +129,19 @@ function ChoiceCard({
   );
 }
 
-export type CheckoutAccount = { name: string; phone: string; email: string; emirate: string; address: string };
+export type CheckoutAddress = { id: string; label: string; address: string; emirate: string; isDefault: boolean };
+
+export type CheckoutAccount = {
+  name: string;
+  phone: string;
+  email: string;
+  emirate: string;
+  address: string;
+  /** Saved addresses, default first. */
+  addresses?: CheckoutAddress[];
+};
+
+const NEW_ADDRESS = "new";
 
 export function CheckoutForm({ settings, account = null }: { settings: StoreSettings; account?: CheckoutAccount | null }) {
   const copy = useCopy();
@@ -158,6 +170,10 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
   // After a failed attempt, what the shopper typed; before that, their saved profile.
   const values: Partial<CheckoutValues> | undefined = state && !state.ok ? state.values : (account ?? undefined);
   const a = accountCopy(copy.locale);
+  // Signed in with saved addresses: pick one (the default to start with) or type a new one.
+  const savedAddresses = account?.addresses ?? [];
+  const [addressChoice, setAddressChoice] = useState<string>(() => savedAddresses[0]?.id ?? NEW_ADDRESS);
+  const chosenAddress = savedAddresses.find((entry) => entry.id === addressChoice) ?? null;
 
   const { products, loading } = useProductsBySlugs(
     lines.map((line) => line.slug).join(","),
@@ -493,37 +509,104 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
 
             {fulfillment === "delivery" ? (
               <div key="delivery" className="anim-fade-up mt-4 grid gap-4 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <label className="label" htmlFor="checkout-address">
-                    {copy.checkout.streetAddress}
-                  </label>
-                  <input
-                    id="checkout-address"
-                    maxLength={FIELD_LIMITS.address}
-                    name="address"
-                    className="field"
-                    autoComplete="street-address"
-                    placeholder={copy.checkout.addressPlaceholder}
-                    defaultValue={values?.address}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="label" htmlFor="checkout-emirate">
-                    {copy.checkout.cityEmirate}
-                  </label>
-                  <input
-                    id="checkout-emirate"
-                    maxLength={FIELD_LIMITS.emirate}
-                    name="emirate"
-                    className="field"
-                    autoComplete="address-level1"
-                    placeholder={copy.checkout.emiratePlaceholder}
-                    defaultValue={values?.emirate}
-                    required
-                  />
-                </div>
-                <div>
+                {savedAddresses.length > 0 && (
+                  <fieldset className="sm:col-span-2">
+                    <legend className="mb-2 flex w-full items-center justify-between gap-3">
+                      <span className="label mb-0">{a.savedAddresses}</span>
+                      <Link href={`${base}/account/addresses`} className="text-xs font-semibold text-brand hover:underline">
+                        {a.manageAddresses}
+                      </Link>
+                    </legend>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {[...savedAddresses, null].map((entry) => {
+                        const id = entry?.id ?? NEW_ADDRESS;
+                        const checked = addressChoice === id;
+                        return (
+                          <label
+                            key={id}
+                            className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm transition ${
+                              checked ? "border-brand bg-brand/5 ring-1 ring-brand/20" : "border-rule bg-white hover:border-ink"
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name="addressChoice"
+                              value={id}
+                              checked={checked}
+                              onChange={() => setAddressChoice(id)}
+                              className="mt-0.5 h-4 w-4 shrink-0 accent-[#e10c0c]"
+                            />
+                            {entry ? (
+                              <span className="min-w-0">
+                                <span className="flex items-center gap-2 font-semibold text-ink">
+                                  {entry.label || a.addressDefaultLabel}
+                                  {entry.isDefault && (
+                                    <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-muted ring-1 ring-line">
+                                      {a.defaultBadge}
+                                    </span>
+                                  )}
+                                </span>
+                                <span className="mt-0.5 block text-xs leading-relaxed text-muted [overflow-wrap:anywhere]">
+                                  {entry.address}
+                                  {entry.emirate ? `, ${entry.emirate}` : ""}
+                                </span>
+                              </span>
+                            ) : (
+                              <span className="font-semibold text-ink">{a.newAddress}</span>
+                            )}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                )}
+                {chosenAddress ? (
+                  <>
+                    <input type="hidden" name="address" value={chosenAddress.address} />
+                    <input type="hidden" name="emirate" value={chosenAddress.emirate} />
+                  </>
+                ) : (
+                  <>
+                    <div className="sm:col-span-2">
+                      <label className="label" htmlFor="checkout-address">
+                        {copy.checkout.streetAddress}
+                      </label>
+                      <input
+                        id="checkout-address"
+                        maxLength={FIELD_LIMITS.address}
+                        name="address"
+                        className="field"
+                        autoComplete="street-address"
+                        placeholder={copy.checkout.addressPlaceholder}
+                        // A fresh "New address" starts empty; after an error it keeps what was typed.
+                        defaultValue={savedAddresses.length > 0 && !(state && !state.ok) ? "" : values?.address}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="label" htmlFor="checkout-emirate">
+                        {copy.checkout.cityEmirate}
+                      </label>
+                      <input
+                        id="checkout-emirate"
+                        maxLength={FIELD_LIMITS.emirate}
+                        name="emirate"
+                        className="field"
+                        autoComplete="address-level1"
+                        placeholder={copy.checkout.emiratePlaceholder}
+                        defaultValue={savedAddresses.length > 0 && !(state && !state.ok) ? "" : values?.emirate}
+                        list="checkout-emirates"
+                        required
+                      />
+                      <datalist id="checkout-emirates">
+                        {a.emirates.map((name) => (
+                          <option key={name} value={name} />
+                        ))}
+                      </datalist>
+                    </div>
+                  </>
+                )}
+                <div className={chosenAddress ? "sm:col-span-2" : undefined}>
                   <label className="label" htmlFor="checkout-notes">
                     {copy.checkout.notes} <span className="font-normal text-faint">{copy.checkout.optional}</span>
                   </label>
@@ -536,6 +619,12 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
                     defaultValue={values?.notes}
                   />
                 </div>
+                {account && !chosenAddress && (
+                  <label className="flex items-center gap-2.5 text-sm text-ink-soft sm:col-span-2">
+                    <input type="checkbox" name="saveAddress" defaultChecked className="h-4 w-4 accent-[#e10c0c]" />
+                    {a.saveToAddressBook}
+                  </label>
+                )}
               </div>
             ) : (
               <div key="pickup" className="anim-fade-up mt-4 space-y-4">

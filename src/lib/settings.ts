@@ -27,6 +27,7 @@ export const getStoreSettings = cache(async (): Promise<StoreSettings> => {
       trn: row.trn ?? "",
       deliveryEnabled: row.deliveryEnabled,
       requireAccount: row.requireAccount,
+      returnWindowDays: Math.max(0, Math.min(365, Math.round(row.returnWindowDays ?? DEFAULT_STORE_SETTINGS.returnWindowDays))),
       deliveryFee: Math.max(0, Math.round(row.deliveryFee)),
       freeDeliveryOver: Math.max(0, Math.round(row.freeDeliveryOver)),
       vatRate: Math.max(0, Math.min(10000, Math.round(row.vatRate))),

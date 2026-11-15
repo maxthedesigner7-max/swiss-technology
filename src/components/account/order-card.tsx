@@ -1,15 +1,18 @@
 import Image from "@/components/image";
 import Link from "next/link";
-import { ArrowRightIcon, CheckIcon, StoreIcon, TruckIcon, WhatsAppIcon } from "@/components/icons";
+import { ArrowRightIcon, CheckIcon, ReceiptIcon, StoreIcon, TruckIcon, WhatsAppIcon } from "@/components/icons";
 import { BuyAgainButton } from "@/components/account/order-actions";
 import { formatAccountDate } from "@/components/account/account-shell";
 import { accountCopy, fillCopy } from "@/i18n/account-copy";
 import { dictionaries } from "@/i18n/copy";
 import type { AccountOrder } from "@/lib/account";
+import type { TrackingStep } from "@/lib/order-tracking";
 import { formatAED } from "@/lib/format";
 import { whatsappLink } from "@/lib/site";
 
-export function OrderStatusPill({ order, locale }: { order: AccountOrder; locale: "en" | "ar" }) {
+type PillOrder = Pick<AccountOrder, "cancelled" | "finished" | "stage">;
+
+export function OrderStatusPill({ order, locale }: { order: PillOrder; locale: "en" | "ar" }) {
   const a = accountCopy(locale);
   const steps = dictionaries[locale].receipt.steps as Record<string, string>;
   const [label, tone] = order.cancelled
@@ -29,6 +32,75 @@ export function OrderStatusPill({ order, locale }: { order: AccountOrder; locale
   );
 }
 
+/**
+ * The order's steps as a stepper: across on wider screens, down on phones
+ * when `vertical` is set (the order page), always across when compact.
+ */
+export function OrderTimeline({
+  steps,
+  locale,
+  vertical = false,
+}: {
+  steps: TrackingStep[];
+  locale: "en" | "ar";
+  vertical?: boolean;
+}) {
+  const labels = dictionaries[locale].receipt.steps as Record<string, string>;
+  return (
+    <ol className={vertical ? "flex flex-col gap-0 sm:flex-row" : "flex"}>
+      {steps.map((step, index) => {
+        const last = index === steps.length - 1;
+        const reached = step.done;
+        const nextDone = steps[index + 1]?.done ?? false;
+        return (
+          <li
+            key={step.key}
+            aria-current={step.current ? "step" : undefined}
+            className={`relative flex flex-1 ${vertical ? "gap-3 pb-5 last:pb-0 sm:flex-col sm:items-center sm:gap-2 sm:pb-0 sm:text-center" : "flex-col items-center gap-1.5 text-center"}`}
+          >
+            {!last && (
+              <span
+                aria-hidden="true"
+                className={`absolute ${
+                  vertical
+                    ? "start-[13px] top-7 h-[calc(100%-28px)] w-0.5 sm:start-[calc(50%+18px)] sm:top-[13px] sm:h-0.5 sm:w-[calc(100%-36px)]"
+                    : "start-[calc(50%+16px)] top-[13px] h-0.5 w-[calc(100%-32px)]"
+                } ${nextDone ? "bg-deal" : "bg-line"}`}
+              />
+            )}
+            <span
+              className={`relative grid h-7 w-7 shrink-0 place-items-center rounded-full ring-1 transition ${
+                reached
+                  ? step.current && !last
+                    ? "bg-brand text-white ring-brand"
+                    : "bg-deal text-white ring-deal"
+                  : "bg-white text-faint ring-line"
+              }`}
+            >
+              {reached ? (
+                step.current && !last ? (
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
+                ) : (
+                  <CheckIcon className="h-3.5 w-3.5" />
+                )
+              ) : (
+                <span className="h-1.5 w-1.5 rounded-full bg-line" />
+              )}
+            </span>
+            <span
+              className={`text-[11px] leading-tight sm:text-xs ${vertical ? "pt-1 sm:pt-0" : ""} ${
+                step.current ? "font-semibold text-ink" : reached ? "text-ink-soft" : "text-faint"
+              }`}
+            >
+              {labels[step.key]}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /** One order in My account: status, what was bought, total and what you can do next. */
 export function OrderCard({ order, locale, compact = false }: { order: AccountOrder; locale: "en" | "ar"; compact?: boolean }) {
   const a = accountCopy(locale);
@@ -42,9 +114,9 @@ export function OrderCard({ order, locale, compact = false }: { order: AccountOr
     <article className="card overflow-hidden">
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-surface/60 px-4 py-3 sm:px-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <span className="font-mono font-semibold text-ink" dir="ltr">
+          <Link href={order.detailPath} className="font-mono font-semibold text-ink hover:text-brand" dir="ltr">
             {order.reference}
-          </span>
+          </Link>
           <span className="text-faint">·</span>
           <span className="text-muted">{fillCopy(a.placedOn, { date: formatAccountDate(order.createdAt, locale) })}</span>
           <span className="inline-flex items-center gap-1 text-muted">
@@ -113,7 +185,13 @@ export function OrderCard({ order, locale, compact = false }: { order: AccountOr
             </a>
           )}
           {!compact && again.length > 0 && <BuyAgainButton lines={again} />}
-          <Link href={order.receiptPath} className="btn btn-primary h-9 px-3 text-[13px]">
+          {!compact && (
+            <Link href={order.receiptPath} className="btn btn-outline h-9 px-3 text-[13px]">
+              <ReceiptIcon className="h-4 w-4" />
+              {a.receipt}
+            </Link>
+          )}
+          <Link href={order.detailPath} className="btn btn-primary h-9 px-3 text-[13px]">
             {a.viewOrder}
             <ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />
           </Link>

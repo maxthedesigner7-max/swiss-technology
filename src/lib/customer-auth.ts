@@ -1,13 +1,14 @@
 import "server-only";
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { Prisma } from "@prisma/client";
 import { hashPassword, signingSecret, verifyPassword } from "@/lib/auth";
 import { phoneKey } from "@/lib/customers";
 import { prisma } from "@/lib/db";
+import { PATH_HEADER } from "@/lib/locale-header";
 
 /**
  * Shopper accounts: sign up with name, mobile number, email and a password;
@@ -24,6 +25,7 @@ const MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days, like most shops
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 128; // scrypt work grows with length; cap it
 const RESET_TTL_MS = 60 * 60 * 1000;
+const SEEN_EVERY_MS = 60 * 60 * 1000; // refresh a session's "last active" at most hourly
 
 export type AccountLocale = "en" | "ar";
 
@@ -80,8 +82,15 @@ export function normalizeEmail(email: string): string {
 
 export async function createCustomerSession(customerId: string): Promise<void> {
   const id = randomBytes(24).toString("base64url");
+  const userAgent = ((await headers()).get("user-agent") ?? "").slice(0, 300) || null;
   await prisma.customerSession.create({
-    data: { id, customerId, expiresAt: new Date(Date.now() + MAX_AGE_SECONDS * 1000) },
+    data: {
+      id,
+      customerId,
+      userAgent,
+      lastSeenAt: new Date(),
+      expiresAt: new Date(Date.now() + MAX_AGE_SECONDS * 1000),
+    },
   });
   await prisma.customerSession
     .deleteMany({ where: { customerId, expiresAt: { lt: new Date() } } })
@@ -96,7 +105,8 @@ export async function createCustomerSession(customerId: string): Promise<void> {
   });
 }
 
-async function sessionIdFromCookie(): Promise<string | null> {
+/** The signed-in browser's session id (from its signed cookie), or null. */
+export async function sessionIdFromCookie(): Promise<string | null> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (!token) return null;
   const [id, signature] = token.split(".");
@@ -132,16 +142,66 @@ export const getCustomer = cache(async (): Promise<CustomerAccount | null> => {
   try {
     const session = await prisma.customerSession.findUnique({
       where: { id },
-      select: { expiresAt: true, customer: { select: ACCOUNT_SELECT } },
+      select: { expiresAt: true, lastSeenAt: true, customer: { select: ACCOUNT_SELECT } },
     });
     if (!session || session.expiresAt.getTime() < Date.now()) return null;
     if (!session.customer.passwordHash) return null;
+    // "Last active" for My account → Security; best effort, never blocks the page.
+    if (!session.lastSeenAt || Date.now() - session.lastSeenAt.getTime() > SEEN_EVERY_MS) {
+      prisma.customerSession
+        .updateMany({ where: { id }, data: { lastSeenAt: new Date() } })
+        .catch(() => undefined);
+    }
     return toAccount(session.customer);
   } catch {
     // The storefront still renders if the database is briefly unavailable.
     return null;
   }
 });
+
+export type AccountSession = {
+  /** Stands in for the session id on the page (the id itself is half of the cookie). */
+  handle: string;
+  userAgent: string | null;
+  createdAt: Date;
+  lastSeenAt: Date;
+  current: boolean;
+};
+
+export function sessionHandle(id: string): string {
+  return createHash("sha256").update(`customer-session-handle\n${id}`).digest("base64url").slice(0, 22);
+}
+
+/** Signs one of the account's other browsers out, by its handle. */
+export async function endCustomerSessionByHandle(customerId: string, handle: string): Promise<boolean> {
+  if (!handle || handle.length > 40) return false;
+  const current = await sessionIdFromCookie();
+  const rows = await prisma.customerSession.findMany({ where: { customerId }, select: { id: true } });
+  const match = rows.find((row) => row.id !== current && sessionHandle(row.id) === handle);
+  if (!match) return false;
+  await prisma.customerSession.deleteMany({ where: { id: match.id, customerId } });
+  return true;
+}
+
+/** The browsers signed in to an account, most recently active first. */
+export async function customerSessions(customerId: string): Promise<AccountSession[]> {
+  const [rows, currentId] = await Promise.all([
+    prisma.customerSession.findMany({
+      where: { customerId, expiresAt: { gt: new Date() } },
+      select: { id: true, userAgent: true, createdAt: true, lastSeenAt: true },
+    }),
+    sessionIdFromCookie(),
+  ]);
+  return rows
+    .map((row) => ({
+      handle: sessionHandle(row.id),
+      userAgent: row.userAgent,
+      createdAt: row.createdAt,
+      lastSeenAt: row.lastSeenAt ?? row.createdAt,
+      current: row.id === currentId,
+    }))
+    .sort((a, b) => Number(b.current) - Number(a.current) || b.lastSeenAt.getTime() - a.lastSeenAt.getTime());
+}
 
 export function accountBase(locale: AccountLocale): string {
   return `${locale === "ar" ? "/ar" : ""}/account`;
@@ -170,6 +230,17 @@ export function loginPath(locale: AccountLocale, next?: string): string {
 export async function requireCustomer(locale: AccountLocale, returnTo: string): Promise<CustomerAccount> {
   const customer = await getCustomer();
   if (!customer) redirect(loginPath(locale, returnTo));
+  return customer;
+}
+
+/**
+ * For the account layout: the shopper, or a redirect to sign in that comes
+ * back to the page that was asked for. Checking in the layout (above the
+ * loading screen) makes it a real redirect before anything streams.
+ */
+export async function requireCustomerInLayout(locale: AccountLocale): Promise<CustomerAccount> {
+  const customer = await getCustomer();
+  if (!customer) redirect(loginPath(locale, safeNext((await headers()).get(PATH_HEADER), locale)));
   return customer;
 }
 

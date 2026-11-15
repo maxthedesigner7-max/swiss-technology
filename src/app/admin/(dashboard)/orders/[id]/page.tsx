@@ -265,6 +265,9 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                         <span className={`badge ${RETURN_STATUS_STYLES[entry.status] ?? ""}`}>
                           {returnStatusLabel(entry.status)}
                         </span>
+                        {entry.source === "customer" && (
+                          <span className="badge bg-violet-50 text-violet-700 ring-1 ring-violet-200">Asked online</span>
+                        )}
                         <span className="text-xs text-faint">{formatDateTime(entry.createdAt)}</span>
                       </div>
                       <span className="text-sm font-semibold text-ink">{formatAED(entry.refundAmount || amount)}</span>
@@ -279,7 +282,12 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                         </li>
                       ))}
                     </ul>
-                    {entry.notes && <p className="mt-1.5 text-xs text-muted">{entry.notes}</p>}
+                    {entry.notes && (
+                      <p className="mt-1.5 whitespace-pre-line text-xs text-muted">
+                        {entry.source === "customer" && <span className="font-semibold text-ink-soft">Customer&apos;s note: </span>}
+                        {entry.notes}
+                      </p>
+                    )}
 
                     {entry.status !== "refunded" && entry.status !== "rejected" && (
                       <div className="mt-3 flex flex-wrap items-end gap-2">

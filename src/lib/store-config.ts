@@ -15,6 +15,7 @@ export type StoreSettings = {
   trn: string;
   deliveryEnabled: boolean; // false = in-store pickup only
   requireAccount: boolean; // shoppers sign in or create an account before checkout
+  returnWindowDays: number; // days after delivery a return can be requested from My account; 0 = off
   deliveryFee: number;
   freeDeliveryOver: number;
   vatRate: number; // basis points, 500 = 5%
@@ -35,6 +36,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   trn: "",
   deliveryEnabled: true,
   requireAccount: true,
+  returnWindowDays: 7,
   deliveryFee: 25,
   freeDeliveryOver: 1000,
   vatRate: 500,

@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { DashboardIcon, HeartIcon, LogOutIcon, PackageIcon, UserIcon } from "@/components/icons";
+import {
+  DashboardIcon,
+  HeartIcon,
+  LockIcon,
+  LogOutIcon,
+  MapPinIcon,
+  PackageIcon,
+  SmartphoneIcon,
+  UserIcon,
+} from "@/components/icons";
 import { accountCopy } from "@/i18n/account-copy";
 import { useCopy } from "@/i18n/provider";
 import { logoutAction } from "@/lib/actions/account";
@@ -16,12 +25,15 @@ export function AccountNav() {
   const tabs = [
     { href: root, label: a.overview, icon: DashboardIcon, exact: true },
     { href: `${root}/orders`, label: a.orders, icon: PackageIcon },
+    { href: `${root}/devices`, label: a.devices, icon: SmartphoneIcon },
     { href: `${root}/wishlist`, label: a.wishlist, icon: HeartIcon },
+    { href: `${root}/addresses`, label: a.addresses, icon: MapPinIcon },
     { href: `${root}/profile`, label: a.profile, icon: UserIcon },
+    { href: `${root}/security`, label: a.security, icon: LockIcon },
   ];
 
   return (
-    <nav aria-label={a.myAccount} className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0">
+    <nav aria-label={a.myAccount} className="no-scrollbar -mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0">
       <ul className="flex gap-2 lg:flex-col lg:gap-1">
         {tabs.map((tab) => {
           const active = tab.exact ? pathname === tab.href : pathname.startsWith(tab.href);

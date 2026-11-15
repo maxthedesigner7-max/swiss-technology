@@ -182,9 +182,11 @@
     font-size: 0.875rem;
     line-height: 1.45;
   }
+  /* The Arabic face is defined by the Arabic layout only; elsewhere (an
+     Arabic word on an English page, the 404 page) the fallback applies. */
   .storefront:lang(ar),
   .storefront [lang="ar"] {
-    font-family: var(--font-store-ar), var(--font-store), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-store-ar, var(--font-store)), var(--font-store), ui-sans-serif, system-ui, sans-serif;
   }
 
   .storefront .container-page {
@@ -650,9 +652,11 @@
 }
 
 /* ------------------------------------------------------------------
- * Page transitions (React <ViewTransition>, see the storefront layouts):
- * the page body cross-fades and settles upward while the header bar
- * stays put. Browsers without the View Transitions API just swap.
+ * Page transitions (React <ViewTransition>, see the storefront
+ * template.tsx files): moving to another part of the shop cross-fades
+ * the page body while the header bar stays put. Kept short: the page
+ * ignores taps while it plays. Browsers without the View Transitions API
+ * just swap.
  * ------------------------------------------------------------------ */
 ::view-transition {
   pointer-events: none;
@@ -671,10 +675,20 @@
   animation-duration: 0s;
 }
 ::view-transition-old(.page) {
-  animation: 140ms ease-out both vt-out;
+  animation: 110ms ease-out both vt-out;
 }
 ::view-transition-new(.page) {
-  animation: 300ms var(--ease-out) 60ms both vt-in;
+  animation: 200ms var(--ease-out) 40ms both vt-in;
+}
+/* Touch screens and phones swap pages at once: there a fade reads as lag.
+   Every layer, including the browser's default cross-fade of the rest of the
+   page (footer, floating buttons). */
+@media (hover: none), (max-width: 767px) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 @keyframes vt-out {
   to { opacity: 0; }
@@ -688,6 +702,29 @@
   ::view-transition-group(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Phones. These two rules sit outside any layer so they win over the
+ * component and utility classes.
+ * ------------------------------------------------------------------ */
+/* Nothing may push the shop sideways: one decoration poking past the
+   screen edge lets the whole page slide left and right under a thumb.
+   `clip`, unlike `hidden`, keeps the sticky header working. */
+.storefront {
+  overflow-x: clip;
+}
+/* iPhones zoom the whole page in when a text box set smaller than 16px
+   gets focus, and leave it zoomed afterwards, so everything looks big and
+   wide until the shopper pinches out. On touch screens the shop's fields
+   use 16px, so tapping one (the header search, sign-in, checkout) never
+   zooms. A hint too long for a narrow box ends in "…" instead of being cut
+   mid-letter. */
+@media (pointer: coarse) {
+  .storefront :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea) {
+    font-size: 1rem;
+    text-overflow: ellipsis;
   }
 }
 

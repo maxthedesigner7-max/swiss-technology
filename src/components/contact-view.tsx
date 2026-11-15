@@ -58,7 +58,11 @@ const TEXT = {
 function ChatArt({ t }: { t: (typeof TEXT)[Locale]["art"] }) {
   return (
     <div className="relative mx-auto h-[300px] w-full max-w-[420px]" aria-hidden="true">
-      <div className="absolute inset-4 rounded-full border border-dashed border-brand/25 motion-safe:animate-[spin_60s_linear_infinite]" />
+      {/* The turning ring: a true circle, clipped to the picture, so its
+          spinning box never pokes past a phone screen's edge. */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute left-1/2 top-1/2 aspect-square w-[min(100%_-_2rem,268px)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-brand/25 motion-safe:animate-[spin_60s_linear_infinite]" />
+      </div>
       <div className="absolute inset-16 rounded-full bg-wa/15 blur-2xl" />
 
       <div className="animate-float absolute inset-x-4 top-6 rounded-3xl bg-white p-4 shadow-2xl shadow-ink/15 ring-1 ring-line sm:inset-x-8">

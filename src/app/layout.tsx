@@ -1,30 +1,30 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Geist, Geist_Mono, Noto_Sans_Arabic, Nunito_Sans } from "next/font/google";
+import { Geist, Geist_Mono, Nunito_Sans } from "next/font/google";
 import "./globals.css";
 import { LOCALE_HEADER } from "@/lib/locale-header";
 import { SITE } from "@/lib/site";
 
+// A font file is only downloaded where text uses it; `preload: false` also
+// keeps it from being fetched up front on pages that don't. Geist is the
+// admin panel's face; the mono face only shows in order and serial numbers.
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
-// Storefront type: a rounded, friendly retail sans, with a matching Arabic
-// face for the /ar pages. The admin panel keeps Geist.
+// Storefront type: a rounded, friendly retail sans. Its Arabic partner is
+// declared in the Arabic layout, so English pages don't download it.
 const storeSans = Nunito_Sans({
   variable: "--font-store",
   subsets: ["latin"],
-});
-
-const storeArabic = Noto_Sans_Arabic({
-  variable: "--font-store-ar",
-  subsets: ["arabic"],
 });
 
 export const metadata: Metadata = {
@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html
       lang={lang}
-      className={`${geistSans.variable} ${geistMono.variable} ${storeSans.variable} ${storeArabic.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${storeSans.variable} h-full antialiased`}
       data-scroll-behavior="smooth"
     >
       <body className="flex min-h-full flex-col">{children}</body>

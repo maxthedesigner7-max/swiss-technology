@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_GATE_COOKIE, ADMIN_HIDDEN_HEADER } from "@/lib/admin-gate";
-import { LOCALE_HEADER } from "@/lib/locale-header";
+import { LOCALE_HEADER, PATH_HEADER } from "@/lib/locale-header";
 
 /**
  * Hides the back office from everyone but staff, in front of the app's own
@@ -67,6 +67,10 @@ function withLocale(request: NextRequest, headers = new Headers(request.headers)
   const { pathname } = request.nextUrl;
   const arabic = pathname === "/ar" || pathname.startsWith("/ar/");
   headers.set(LOCALE_HEADER, arabic ? "ar" : "en");
+  const search = new URLSearchParams(request.nextUrl.search);
+  search.delete("_rsc");
+  const query = search.toString();
+  headers.set(PATH_HEADER, query ? `${pathname}?${query}` : pathname);
   return NextResponse.next({ request: { headers } });
 }
 

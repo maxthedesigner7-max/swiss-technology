@@ -204,6 +204,28 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
                 </span>
               </span>
             </label>
+            <div className="mt-4">
+              <label className="label" htmlFor="returnWindowDays">
+                Online return requests (days after delivery)
+              </label>
+              <input
+                id="returnWindowDays"
+                name="returnWindowDays"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={365}
+                step={1}
+                className="field max-w-[140px]"
+                defaultValue={settings.returnWindowDays}
+              />
+              <p className="mt-1.5 text-xs text-muted">
+                For this many days after an order is delivered or collected, customers can ask for a return from
+                My account. Requests land under Orders → Returns awaiting inspection; nothing is refunded until you
+                accept it. Customers can always cancel an order themselves until you confirm it. 0 turns online
+                return requests off.
+              </p>
+            </div>
           </section>
 
           <section className="card p-5 sm:p-6">

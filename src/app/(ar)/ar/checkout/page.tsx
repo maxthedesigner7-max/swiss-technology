@@ -3,6 +3,7 @@ import { ShieldCheckIcon } from "@/components/icons";
 import { PageHero } from "@/components/premium";
 import { CheckoutForm } from "@/components/checkout-form";
 import { redirect } from "next/navigation";
+import { checkoutAccountFor } from "@/lib/account";
 import { getCustomer, loginPath } from "@/lib/customer-auth";
 import { getStoreSettings } from "@/lib/settings";
 
@@ -18,15 +19,7 @@ export default async function ArabicCheckoutPage() {
   const [settings, customer] = await Promise.all([getStoreSettings(), getCustomer()]);
   // Shoppers sign in (or create an account) first; the cart waits in the browser.
   if (settings.requireAccount && !customer) redirect(loginPath("ar", "/ar/checkout"));
-  const account = customer
-    ? {
-        name: customer.name,
-        phone: customer.phone,
-        email: customer.email,
-        emirate: customer.emirate ?? "",
-        address: customer.address ?? "",
-      }
-    : null;
+  const account = await checkoutAccountFor(customer);
 
   return (
     <>

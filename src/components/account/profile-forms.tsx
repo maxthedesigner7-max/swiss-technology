@@ -17,8 +17,6 @@ export type ProfileDefaults = {
   name: string;
   phone: string;
   email: string;
-  emirate: string;
-  address: string;
   marketingConsent: boolean;
 };
 
@@ -75,42 +73,17 @@ export function ProfileForm({ defaults }: { defaults: ProfileDefaults }) {
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="label" htmlFor="profile-address">
-            {a.address} <span className="font-normal text-faint">{a.optional}</span>
+          <p className="label">{a.communicationTitle}</p>
+          <label className="flex items-start gap-3 rounded-lg border border-line p-3 text-sm text-ink-soft transition hover:border-faint">
+            <input
+              type="checkbox"
+              name="marketingConsent"
+              defaultChecked={defaults.marketingConsent}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#f10e0e]"
+            />
+            {a.marketing}
           </label>
-          <input
-            id="profile-address"
-            name="address"
-            className="field"
-            autoComplete="street-address"
-            placeholder={a.addressPlaceholder}
-            defaultValue={value("address")}
-            maxLength={FIELD_LIMITS.address}
-          />
         </div>
-        <div>
-          <label className="label" htmlFor="profile-emirate">
-            {a.emirate} <span className="font-normal text-faint">{a.optional}</span>
-          </label>
-          <input
-            id="profile-emirate"
-            name="emirate"
-            className="field"
-            autoComplete="address-level1"
-            placeholder={a.emiratePlaceholder}
-            defaultValue={value("emirate")}
-            maxLength={FIELD_LIMITS.emirate}
-          />
-        </div>
-        <label className="flex items-start gap-3 self-end rounded-lg border border-line p-3 text-sm text-ink-soft transition hover:border-faint">
-          <input
-            type="checkbox"
-            name="marketingConsent"
-            defaultChecked={defaults.marketingConsent}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-[#f10e0e]"
-          />
-          {a.marketing}
-        </label>
       </div>
 
       <div className="mt-5 space-y-3">

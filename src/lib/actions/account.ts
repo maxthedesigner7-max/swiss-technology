@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { accountCopy, type AccountCopy } from "@/i18n/account-copy";
+import { accountOrderDetail, ADDRESS_MAX, syncDefaultAddress } from "@/lib/account";
 import { logActivity } from "@/lib/activity";
+import { getActiveSale, salePrice } from "@/lib/banners";
 import {
   accountBase,
   accountConflict,
@@ -14,6 +16,7 @@ import {
   createPasswordResetToken,
   customerForResetToken,
   destroyCustomerSession,
+  endCustomerSessionByHandle,
   endCustomerSessions,
   findAccountByEmail,
   getCustomer,
@@ -31,8 +34,11 @@ import { prisma } from "@/lib/db";
 import { FIELD_LIMITS, tooLongMessage } from "@/lib/form-limits";
 import { mailConfigured, sendMail } from "@/lib/mailer";
 import { referenceCandidates } from "@/lib/order-reference";
+import { applyOrderStatus, ORDER_STATUS_INCLUDE } from "@/lib/order-status";
 import { clearRateLimit, minutesFromSeconds, rateLimit, requestIp } from "@/lib/rate-limit";
 import { absoluteUrl } from "@/lib/receipt";
+import { getStoreSettings } from "@/lib/settings";
+import { ORDER_OPEN_STATUSES, RETURN_REASONS } from "@/lib/site";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const WISHLIST_MAX = 200;
@@ -191,13 +197,12 @@ export async function updateProfileAction(_prev: AccountFormState, formData: For
   const m = accountCopy(locale).msg;
   const customer = await signedInOrRedirect(locale);
 
+  // Addresses are kept in the address book (My account → Addresses).
   const name = str(formData, "name");
   const phone = str(formData, "phone");
   const email = normalizeEmail(str(formData, "email"));
-  const emirate = str(formData, "emirate");
-  const address = str(formData, "address");
   const marketingConsent = formData.get("marketingConsent") === "on";
-  const values = { name, phone, email, emirate, address };
+  const values = { name, phone, email };
   const fail = (error: string): AccountFormState => ({ error, values });
 
   if (name.length < 2) return fail(m.nameRequired);
@@ -210,8 +215,6 @@ export async function updateProfileAction(_prev: AccountFormState, formData: For
       [m.fields.name, name, FIELD_LIMITS.name],
       [m.fields.email, email, FIELD_LIMITS.email],
       [m.fields.phone, phone, FIELD_LIMITS.phone],
-      [m.fields.emirate, emirate, FIELD_LIMITS.emirate],
-      [m.fields.address, address, FIELD_LIMITS.address],
     ],
     m.tooLong,
   );
@@ -228,8 +231,6 @@ export async function updateProfileAction(_prev: AccountFormState, formData: For
       phone,
       phoneKey: phoneKey(phone),
       email,
-      emirate: emirate || null,
-      address: address || null,
       marketingConsent,
     },
   });
@@ -400,6 +401,13 @@ export async function claimOrderAction(_prev: AccountFormState, formData: FormDa
 
 // ── Wishlist sync ──────────────────────────────────────────────────────────
 
+const PRICE_SELECT = { id: true, price: true, stock: true } as const;
+
+/** The price the shopper sees right now (the sale price while a store-wide sale runs). */
+function shownPrice(product: { price: number; stock: number }, sale: { percent: number } | null): number {
+  return sale && product.stock > 0 ? salePrice(product.price, sale.percent) : product.price;
+}
+
 function cleanSlugs(input: unknown): string[] {
   if (!Array.isArray(input)) return [];
   return [...new Set(input.filter((slug): slug is string => typeof slug === "string" && slug.length > 0 && slug.length <= 200))].slice(
@@ -427,16 +435,21 @@ export async function syncWishlist(localSlugs: unknown, merge: boolean): Promise
 
   const slugs = merge ? cleanSlugs(localSlugs) : [];
   if (slugs.length > 0) {
-    const [products, existing] = await Promise.all([
-      prisma.product.findMany({ where: { slug: { in: slugs } }, select: { id: true } }),
+    const [products, existing, sale] = await Promise.all([
+      prisma.product.findMany({ where: { slug: { in: slugs } }, select: PRICE_SELECT }),
       prisma.wishlistItem.findMany({ where: { customerId: customer.id }, select: { productId: true } }),
+      getActiveSale(),
     ]);
     const have = new Set(existing.map((item) => item.productId));
     const room = Math.max(0, WISHLIST_MAX - have.size);
     const fresh = products.filter((product) => !have.has(product.id)).slice(0, room);
     if (fresh.length > 0) {
       await prisma.wishlistItem.createMany({
-        data: fresh.map((product) => ({ customerId: customer.id, productId: product.id })),
+        data: fresh.map((product) => ({
+          customerId: customer.id,
+          productId: product.id,
+          savedPrice: shownPrice(product, sale),
+        })),
       });
     }
   }
@@ -447,14 +460,19 @@ export async function syncWishlist(localSlugs: unknown, merge: boolean): Promise
 export async function setWishlistItem(slug: unknown, saved: boolean): Promise<boolean> {
   const customer = await getCustomer();
   if (!customer || typeof slug !== "string" || !slug || slug.length > 200) return false;
-  const product = await prisma.product.findUnique({ where: { slug }, select: { id: true } });
+  const product = await prisma.product.findUnique({ where: { slug }, select: PRICE_SELECT });
   if (!product) return false;
 
   const where = { customerId_productId: { customerId: customer.id, productId: product.id } };
   if (saved) {
     const count = await prisma.wishlistItem.count({ where: { customerId: customer.id } });
     if (count >= WISHLIST_MAX) return false;
-    await prisma.wishlistItem.upsert({ where, create: { customerId: customer.id, productId: product.id }, update: {} });
+    const savedPrice = shownPrice(product, await getActiveSale());
+    await prisma.wishlistItem.upsert({
+      where,
+      create: { customerId: customer.id, productId: product.id, savedPrice },
+      update: {},
+    });
   } else {
     await prisma.wishlistItem.deleteMany({ where: { customerId: customer.id, productId: product.id } });
   }
@@ -465,4 +483,323 @@ export async function setWishlistItem(slug: unknown, saved: boolean): Promise<bo
 export async function clearWishlist(): Promise<void> {
   const customer = await getCustomer();
   if (customer) await prisma.wishlistItem.deleteMany({ where: { customerId: customer.id } });
+}
+
+// ── Cancel an order ────────────────────────────────────────────────────────
+
+const PAID_STATUSES = ["paid", "partially-refunded", "refunded"];
+
+function refreshOrderPages(locale: AccountLocale) {
+  revalidatePath(accountBase(locale), "layout");
+  revalidatePath("/admin");
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin/inventory");
+  revalidatePath("/shop");
+}
+
+/**
+ * Cancels the shopper's own order while the store hasn't confirmed it yet
+ * (still open, nothing packed, nothing paid). Held stock and any coupon use
+ * are released exactly as when staff cancel.
+ */
+export async function cancelOrderAction(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  const locale = localeOf(formData);
+  const m = accountCopy(locale).msg;
+  const customer = await signedInOrRedirect(locale);
+  const reference = str(formData, "reference").slice(0, 40);
+
+  const order = reference
+    ? await prisma.order.findFirst({
+        where: { reference, customerId: customer.id, inAccount: true },
+        include: ORDER_STATUS_INCLUDE,
+      })
+    : null;
+  if (!order) return { error: m.orderNotFound };
+  if (order.status === "cancelled") return { success: m.orderCancelled(order.reference) };
+
+  const stillOpen = { fulfilmentStatus: "unfulfilled", paymentStatus: { notIn: PAID_STATUSES } };
+  const open =
+    (ORDER_OPEN_STATUSES as readonly string[]).includes(order.status) &&
+    order.fulfilmentStatus === stillOpen.fulfilmentStatus &&
+    !PAID_STATUSES.includes(order.paymentStatus);
+  if (!open) return { error: m.cancelTooLate };
+
+  const actor = { name: customer.name, email: customer.email };
+  // The guard re-checks "nothing packed or paid" inside the transaction, in
+  // case staff changed the order since it was read.
+  const changed = await applyOrderStatus(order, "cancelled", actor, stillOpen);
+  if (!changed) return { error: m.cancelTooLate };
+
+  await logActivity({
+    actor,
+    action: "order.status",
+    entityType: "order",
+    entityId: order.id,
+    orderId: order.id,
+    summary: `Cancelled by the customer from My account (was ${order.status})`,
+  }).catch(() => undefined);
+
+  refreshOrderPages(locale);
+  return { success: m.orderCancelled(order.reference) };
+}
+
+// ── Ask for a return ───────────────────────────────────────────────────────
+
+const RETURN_NOTES_MIN = 10;
+
+/**
+ * Records a return request from My account. It lands with the store as a
+ * "requested" return (Admin → Orders → Returns awaiting inspection); staff
+ * receive, refund or reject it as with any other return.
+ */
+export async function requestReturnAction(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  const locale = localeOf(formData);
+  const m = accountCopy(locale).msg;
+  const customer = await signedInOrRedirect(locale);
+  const reference = str(formData, "reference").slice(0, 40);
+  const rawReason = str(formData, "reason");
+  const notes = str(formData, "notes").slice(0, FIELD_LIMITS.notes);
+  const values = { reason: rawReason, notes };
+
+  const ip = await requestIp();
+  const limit = await rateLimit(`return:${customer.id}:${ip}`, 10, 60 * 60 * 1000);
+  if (!limit.allowed) return { error: m.tooMany(minutesFromSeconds(limit.retryAfterSeconds)), values };
+
+  const settings = await getStoreSettings();
+  const order = await accountOrderDetail(customer.id, reference, locale, settings.returnWindowDays);
+  if (!order) return { error: m.orderNotFound, values };
+  if (!order.canRequestReturn) return { error: m.returnClosed, values };
+
+  const picks = order.items
+    .map((item) => {
+      const qty = Math.floor(Number(formData.get(`qty-${item.id}`) ?? 0));
+      return { item, qty: Number.isFinite(qty) ? Math.min(Math.max(0, qty), item.returnable) : 0 };
+    })
+    .filter((pick) => pick.qty > 0);
+  if (picks.length === 0) return { error: m.returnNoItems, values };
+  if (!(RETURN_REASONS as readonly string[]).includes(rawReason)) return { error: m.returnReasonRequired, values };
+  if (notes.length < RETURN_NOTES_MIN) return { error: m.returnNotesRequired, values };
+
+  const reason = rawReason;
+  const lines = await prisma.orderItem.findMany({
+    where: { orderId: order.id, id: { in: picks.map((pick) => pick.item.id) } },
+    select: { id: true, productId: true },
+  });
+  const productOf = new Map(lines.map((line) => [line.id, line.productId]));
+
+  const created = await prisma.orderReturn.create({
+    data: {
+      orderId: order.id,
+      reason,
+      notes,
+      source: "customer",
+      refundAmount: picks.reduce((sum, pick) => sum + pick.item.price * pick.qty, 0),
+      items: {
+        create: picks.map((pick) => ({
+          orderItemId: pick.item.id,
+          productId: productOf.get(pick.item.id) ?? null,
+          name: pick.item.name,
+          price: pick.item.price,
+          qty: pick.qty,
+        })),
+      },
+    },
+  });
+
+  const itemList = picks.map((pick) => `${pick.item.name} ×${pick.qty}`).join(", ");
+  await logActivity({
+    actor: { name: customer.name, email: customer.email },
+    action: "return.created",
+    entityType: "order",
+    entityId: order.id,
+    orderId: order.id,
+    summary: `Return requested by the customer from My account — ${itemList} (${reason})`,
+    meta: { returnId: created.id, source: "customer" },
+  }).catch(() => undefined);
+
+  if (mailConfigured()) {
+    after(async () => {
+      await sendMail({
+        to: settings.email,
+        subject: `Return request — ${order.reference}`,
+        text: [
+          `${customer.name} asked for a return from My account.`,
+          "",
+          `Order: ${order.reference}`,
+          `Items: ${itemList}`,
+          `Reason: ${reason}`,
+          `Customer's note: ${notes}`,
+          `Phone: ${customer.phone}`,
+          "",
+          "Review it in Admin → Orders → Returns awaiting inspection.",
+        ].join("\n"),
+      });
+    });
+  }
+
+  refreshOrderPages(locale);
+  return { success: m.returnRequested };
+}
+
+// ── Address book ───────────────────────────────────────────────────────────
+
+const LABEL_MAX = 40;
+
+function refreshAddresses(locale: AccountLocale) {
+  revalidatePath(accountBase(locale), "layout");
+  revalidatePath(locale === "ar" ? "/ar/checkout" : "/checkout");
+}
+
+/** Adds an address, or edits one when `id` is sent. */
+export async function saveAddressAction(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  const locale = localeOf(formData);
+  const m = accountCopy(locale).msg;
+  const customer = await signedInOrRedirect(locale);
+  const id = str(formData, "id");
+  const label = str(formData, "label").slice(0, LABEL_MAX);
+  const address = str(formData, "address");
+  const emirate = str(formData, "emirate");
+  const makeDefault = formData.get("isDefault") === "on";
+  const values = { label, address, emirate, isDefault: makeDefault ? "on" : "" };
+  const fail = (error: string): AccountFormState => ({ error, values });
+
+  if (address.length < 6) return fail(m.addressRequired);
+  if (!emirate) return fail(m.emirateRequired);
+  const tooLong = tooLongMessage(
+    [
+      [m.fields.address, address, FIELD_LIMITS.address],
+      [m.fields.emirate, emirate, FIELD_LIMITS.emirate],
+    ],
+    m.tooLong,
+  );
+  if (tooLong) return fail(tooLong);
+
+  if (id) {
+    const updated = await prisma.customerAddress.updateMany({
+      where: { id, customerId: customer.id },
+      data: { label, address, emirate, ...(makeDefault ? { isDefault: true } : {}) },
+    });
+    if (updated.count === 0) return fail(m.addressNotFound);
+    if (makeDefault) {
+      await prisma.customerAddress.updateMany({
+        where: { customerId: customer.id, id: { not: id } },
+        data: { isDefault: false },
+      });
+    }
+  } else {
+    const count = await prisma.customerAddress.count({ where: { customerId: customer.id } });
+    if (count >= ADDRESS_MAX) return fail(m.addressLimit(ADDRESS_MAX));
+    const created = await prisma.customerAddress.create({
+      data: { customerId: customer.id, label, address, emirate, isDefault: makeDefault || count === 0 },
+    });
+    if (created.isDefault) {
+      await prisma.customerAddress.updateMany({
+        where: { customerId: customer.id, id: { not: created.id } },
+        data: { isDefault: false },
+      });
+    }
+  }
+
+  await syncDefaultAddress(customer.id);
+  refreshAddresses(locale);
+  return { success: m.addressSaved };
+}
+
+export async function deleteAddressAction(formData: FormData): Promise<void> {
+  const locale = localeOf(formData);
+  const customer = await signedInOrRedirect(locale);
+  const id = str(formData, "id");
+  if (!id) return;
+  await prisma.customerAddress.deleteMany({ where: { id, customerId: customer.id } });
+  await syncDefaultAddress(customer.id);
+  refreshAddresses(locale);
+}
+
+export async function setDefaultAddressAction(formData: FormData): Promise<void> {
+  const locale = localeOf(formData);
+  const customer = await signedInOrRedirect(locale);
+  const id = str(formData, "id");
+  if (!id) return;
+  const found = await prisma.customerAddress.updateMany({
+    where: { id, customerId: customer.id },
+    data: { isDefault: true },
+  });
+  if (found.count === 0) return;
+  await prisma.customerAddress.updateMany({
+    where: { customerId: customer.id, id: { not: id } },
+    data: { isDefault: false },
+  });
+  await syncDefaultAddress(customer.id);
+  refreshAddresses(locale);
+}
+
+// ── Signed-in devices ──────────────────────────────────────────────────────
+
+/** Signs out one other browser (`intent=one` + `handle`) or every other browser (`intent=others`). */
+export async function endSessionAction(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  const locale = localeOf(formData);
+  const m = accountCopy(locale).msg;
+  const customer = await signedInOrRedirect(locale);
+
+  if (formData.get("intent") === "others") {
+    await endCustomerSessions(customer.id, { keepCurrent: true });
+    revalidatePath(`${accountBase(locale)}/security`);
+    return { success: m.othersEnded };
+  }
+  await endCustomerSessionByHandle(customer.id, str(formData, "handle"));
+  revalidatePath(`${accountBase(locale)}/security`);
+  return { success: m.sessionEnded };
+}
+
+// ── Close the account ──────────────────────────────────────────────────────
+
+/**
+ * Closes the online account: the sign-in, saved addresses, wishlist and
+ * sessions are deleted. The staff-side customer profile and its orders stay
+ * (warranty and tax records); the orders simply leave the account. Signing up
+ * again later with the same mobile number works like a first sign-up.
+ */
+export async function closeAccountAction(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  const locale = localeOf(formData);
+  const m = accountCopy(locale).msg;
+  const customer = await signedInOrRedirect(locale);
+  const password = String(formData.get("password") ?? "");
+
+  if (formData.get("confirm") !== "on") return { error: m.closeConfirmRequired };
+
+  const ip = await requestIp();
+  const limit = await rateLimit(`customer-close:${customer.id}:${ip}`, 5, 15 * 60 * 1000);
+  if (!limit.allowed) return { error: m.tooMany(minutesFromSeconds(limit.retryAfterSeconds)) };
+  if (!(await passwordMatches(customer.id, password))) return { error: m.currentWrong };
+
+  await prisma.$transaction([
+    prisma.customerSession.deleteMany({ where: { customerId: customer.id } }),
+    prisma.wishlistItem.deleteMany({ where: { customerId: customer.id } }),
+    prisma.customerAddress.deleteMany({ where: { customerId: customer.id } }),
+    prisma.customerPasswordReset.deleteMany({ where: { customerId: customer.id } }),
+    prisma.order.updateMany({ where: { customerId: customer.id }, data: { inAccount: false } }),
+    prisma.customer.update({
+      where: { id: customer.id },
+      data: {
+        passwordHash: null,
+        accountCreatedAt: null,
+        lastLoginAt: null,
+        marketingConsent: false,
+        address: null,
+        emirate: null,
+      },
+    }),
+  ]);
+
+  await logActivity({
+    actor: { name: customer.name, email: customer.email },
+    action: "customer.closed",
+    entityType: "customer",
+    entityId: customer.id,
+    summary: `Online account closed by the customer — ${customer.name}. Orders stay on the customer profile.`,
+  }).catch(() => undefined);
+
+  await destroyCustomerSession();
+  refreshStorefront();
+  redirect(locale === "ar" ? "/ar" : "/");
 }
