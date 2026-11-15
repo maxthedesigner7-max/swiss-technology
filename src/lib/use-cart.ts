@@ -64,6 +64,21 @@ function normalizeQty(qty: number): number {
   return Math.max(1, Math.min(MAX_QTY, Math.floor(qty)));
 }
 
+/**
+ * Puts a device in the cart (or adds to its quantity). For buttons that only
+ * add, such as the cards' quick add: unlike `useCart`, it doesn't subscribe the
+ * component to the cart, so a page of cards doesn't re-read it once per card.
+ */
+export function addToCart(slug: string, qty = 1) {
+  const current = read();
+  const existing = current.find((line) => line.slug === slug);
+  if (existing) {
+    write(current.map((line) => (line.slug === slug ? { ...line, qty: normalizeQty(line.qty + qty) } : line)));
+  } else {
+    write([...current, { slug, qty: normalizeQty(qty) }]);
+  }
+}
+
 function subscribeNever() {
   return () => {};
 }
@@ -75,19 +90,7 @@ export function useCart() {
   const lines = useMemo(() => parse(raw), [raw]);
   const ready = useSyncExternalStore(subscribeNever, clientReady, serverReady);
 
-  const add = useCallback((slug: string, qty = 1) => {
-    const current = read();
-    const existing = current.find((line) => line.slug === slug);
-    if (existing) {
-      write(
-        current.map((line) =>
-          line.slug === slug ? { ...line, qty: normalizeQty(line.qty + qty) } : line,
-        ),
-      );
-    } else {
-      write([...current, { slug, qty: normalizeQty(qty) }]);
-    }
-  }, []);
+  const add = useCallback((slug: string, qty = 1) => addToCart(slug, qty), []);
 
   const setQty = useCallback((slug: string, qty: number) => {
     if (qty < 1) {

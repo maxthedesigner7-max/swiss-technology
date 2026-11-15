@@ -29,7 +29,9 @@ const PAYMENT_ICONS = { "cash-on-delivery": WalletIcon, "pay-in-store": StoreIco
  * The storefront footer in the big-retailer layout: dense link columns with
  * the ways to pay (only those switched on in Settings, as at checkout) and
  * where to find us, a grey "more from us" strip, and a
- * slim copyright bar with the logo.
+ * slim copyright bar with the logo. On phones the link columns fold into
+ * groups that open on tap; where to find us stays open. The four promises
+ * along the top are left off the home page, which has its own block of them.
  */
 export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[] }) {
   const year = new Date().getFullYear();
@@ -43,10 +45,12 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
   const heading = "text-sm font-bold text-ink";
   const link = "text-sm text-ink-soft transition hover:text-brand";
   const moreHrefs = [`${base}/bulk-orders`, `${base}/track`, MAPS_DIRECTIONS_URL];
+  const onHome = pathname === `${base}/` || pathname === base || pathname === "/";
 
   return (
     <footer className="mt-16 border-t border-rule bg-white print:hidden">
       {/* Why shop with us: the four promises, each with its icon. */}
+      {!onHome && (
       <div className="border-b border-rule bg-surface">
         <ul className="container-page grid grid-cols-2 gap-x-4 gap-y-6 py-7 lg:grid-cols-4" aria-label={t.whyShop}>
           {t.usps.map((usp, index) => {
@@ -65,11 +69,11 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
           })}
         </ul>
       </div>
+      )}
 
-      <div className="container-page grid grid-cols-2 gap-x-6 gap-y-10 py-10 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1.15fr_1.35fr]">
-        <div>
-          <h3 className={heading}>{copy.footer.shop}</h3>
-          <ul className="mt-4 space-y-3">
+      <div className="container-page grid grid-cols-1 py-4 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 sm:py-10 lg:grid-cols-[1fr_1fr_1fr_1.15fr_1.35fr]">
+        <FooterGroup title={copy.footer.shop}>
+          <ul className="space-y-3">
             {categories.slice(0, 6).map((category) => (
               <li key={category.key}>
                 <Link prefetch={false} href={`${base}/shop?category=${category.key}`} className={link}>
@@ -88,11 +92,10 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
               </Link>
             </li>
           </ul>
-        </div>
+        </FooterGroup>
 
-        <div>
-          <h3 className={heading}>{t.customerCare}</h3>
-          <ul className="mt-4 space-y-3">
+        <FooterGroup title={t.customerCare}>
+          <ul className="space-y-3">
             <li>
               <Link prefetch={false} href={`${base}/track`} className={link}>
                 {copy.nav.track}
@@ -124,11 +127,10 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
               </Link>
             </li>
           </ul>
-        </div>
+        </FooterGroup>
 
-        <div>
-          <h3 className={heading}>{copy.footer.company}</h3>
-          <ul className="mt-4 space-y-3">
+        <FooterGroup title={copy.footer.company}>
+          <ul className="space-y-3">
             <li>
               <Link prefetch={false} href={`${base}/about`} className={link}>
                 {copy.footer.aboutUs}
@@ -150,11 +152,10 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
               </Link>
             </li>
           </ul>
-        </div>
+        </FooterGroup>
 
-        <div>
-          <h3 className={heading}>{t.paymentTitle}</h3>
-          <ul className="mt-4 grid gap-2">
+        <FooterGroup title={t.paymentTitle}>
+          <ul className="grid gap-2">
             {(payments.filter((method) => method in PAYMENT_ICONS) as (keyof typeof PAYMENT_ICONS)[]).map((method) => {
               const Icon = PAYMENT_ICONS[method];
               return (
@@ -165,9 +166,9 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
               );
             })}
           </ul>
-        </div>
+        </FooterGroup>
 
-        <div className="col-span-2 sm:col-span-1">
+        <div className="pt-6 sm:pt-0">
           <h3 className={heading}>{t.findUs}</h3>
           <ul className="mt-4 space-y-3 text-sm text-ink-soft">
             <li>
@@ -257,5 +258,24 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
         </p>
       </div>
     </footer>
+  );
+}
+
+/** A footer column: its heading over its links, or on phones a group that opens on tap. */
+function FooterGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <>
+      <details className="group border-b border-rule sm:hidden [&_summary::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 text-sm font-bold text-ink">
+          {title}
+          <ChevronRightIcon className="h-4 w-4 rotate-90 text-faint transition-transform group-open:-rotate-90" />
+        </summary>
+        <div className="pb-4">{children}</div>
+      </details>
+      <div className="max-sm:hidden">
+        <h3 className="text-sm font-bold text-ink">{title}</h3>
+        <div className="mt-4">{children}</div>
+      </div>
+    </>
   );
 }

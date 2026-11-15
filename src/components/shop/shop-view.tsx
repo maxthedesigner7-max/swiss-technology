@@ -164,7 +164,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
             ) : (
               <div className="stagger-in mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-10 xl:grid-cols-4">
                 {products.map((product, index) => (
-                  <ProductCard key={product.id} product={product} priority={index < 6} index={index} />
+                  <ProductCard key={product.id} product={product} copy={copy} priority={index < 6} index={index} />
                 ))}
               </div>
             )}

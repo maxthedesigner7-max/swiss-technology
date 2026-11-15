@@ -47,7 +47,9 @@ function fill(template: string, values: Record<string, string | number>): string
  *  2. a white category strip — "Shop by Category" mega menu, quick links and
  *     the store location (desktop);
  *  3. a slim notice under it.
- * Phones get the bar with a menu button that opens a side drawer.
+ * Phones get the bar with a menu button that opens a side drawer, and the
+ * search on its own full-width row under the logo (the header is 100px tall
+ * there; header-search.tsx places its suggestions to match).
  */
 export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
   const pathname = usePathname();
@@ -114,7 +116,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
             scrolled ? "shadow-[0_6px_24px_-8px_rgba(80,0,0,0.45)]" : ""
           }`}
         >
-          <div className="container-page flex h-14 items-center gap-2.5 sm:gap-4 lg:h-[70px] lg:gap-8">
+          <div className="container-page flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pb-2 pt-1.5 sm:h-14 sm:flex-nowrap sm:gap-4 sm:py-0 lg:h-[70px] lg:gap-8">
             <button
               type="button"
               onClick={() => setOpenFor(pathname)}
@@ -137,9 +139,9 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
               />
             </Link>
 
-            <HeaderSearch menu={menu} className="min-w-0 flex-1 lg:max-w-[680px]" />
+            <HeaderSearch menu={menu} className="order-last w-full sm:order-none sm:w-auto sm:min-w-0 sm:flex-1 lg:max-w-[680px]" />
 
-            <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:ms-auto lg:gap-6">
+            <div className="ms-auto flex shrink-0 items-center gap-1 sm:ms-0 sm:gap-2 lg:ms-auto lg:gap-6">
               <Link prefetch={false}
                 href={otherLanguagePath(pathname, copy.locale)}
                 hrefLang={copy.locale === "ar" ? "en" : "ar"}
@@ -158,7 +160,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
 
               <Link prefetch={false}
                 href={accountHref}
-                className="hidden h-10 items-center gap-2 rounded-md px-1.5 hover:bg-white/10 sm:flex lg:px-0 lg:hover:bg-transparent"
+                className="flex h-10 items-center gap-2 rounded-md px-1.5 hover:bg-white/10 lg:px-0 lg:hover:bg-transparent"
                 aria-label={account ? a.myAccount : a.signIn}
               >
                 <UserIcon className="h-6 w-6" />
@@ -199,17 +201,6 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
           </div>
         </div>
       </header>
-
-      {/* Phones: where to find us, under the bar. */}
-      <a
-        href={MAPS_PLACE_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center justify-center gap-1.5 border-b border-rule bg-white py-2 text-[13px] font-semibold text-ink print:hidden lg:hidden"
-      >
-        <MapPinIcon className="h-4 w-4" />
-        {t.visitUs} {t.storeShort}
-      </a>
 
       {/* Desktop category strip. */}
       <nav className="relative z-40 hidden border-b border-rule bg-strip print:hidden lg:block" aria-label={t.categories}>
@@ -355,6 +346,18 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
                   </li>
                 ),
               )}
+              <li>
+                <a
+                  href={MAPS_PLACE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-ink"
+                >
+                  <MapPinIcon className="h-[18px] w-[18px] text-ink-soft" />
+                  {copy.home.visitTitle}
+                  <span className="text-xs text-faint">· {t.storeShort}</span>
+                </a>
+              </li>
             </ul>
 
             <div className="mt-auto grid gap-2 border-t border-rule p-4">
@@ -377,12 +380,13 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
   );
 }
 
-/** The slim promise strip under the header, with the key term in a dashed chip. */
+/** The slim promise strip under the header: one short line on phones, the key term in a dashed chip on larger screens. */
 function NoticeBar() {
   const t = useCopy().store;
   return (
     <div className="container-page pt-2 print:hidden">
-      <p className="rounded-md bg-notice px-3 py-2 text-center text-[13px] leading-relaxed text-ink sm:text-[15px]">
+      <p className="rounded-md bg-notice px-3 py-1.5 text-center text-xs font-semibold leading-snug text-ink sm:hidden">{t.noticeShort}</p>
+      <p className="hidden rounded-md bg-notice px-3 py-2 text-center text-[13px] leading-relaxed text-ink sm:block sm:text-[15px]">
         <span aria-hidden="true">👋 </span>
         {t.noticeStart}{" "}
         <span className="mx-0.5 inline-block rounded border border-dashed border-notice-ink px-1.5 font-bold text-notice-ink">

@@ -147,8 +147,9 @@ export function HeaderSearch({ menu, className = "" }: { menu: MenuCategory[]; c
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close();
       }}
     >
-      {/* Dims the page while the suggestions are open, like the big stores. */}
-      {showList && <div className="anim-fade fixed inset-0 top-14 z-0 bg-black/40 lg:top-[70px]" aria-hidden="true" onMouseDown={close} />}
+      {/* Dims the page while the suggestions are open, like the big stores. Phones have the search on
+          its own row, so their header is 100px tall (see site-header.tsx). */}
+      {showList && <div className="anim-fade fixed inset-0 top-[100px] z-0 bg-black/40 sm:top-14 lg:top-[70px]" aria-hidden="true" onMouseDown={close} />}
 
       <form
         role="search"
@@ -195,7 +196,7 @@ export function HeaderSearch({ menu, className = "" }: { menu: MenuCategory[]; c
           aria-activedescendant={active >= 0 ? optionId(active) : undefined}
           autoComplete="off"
           enterKeyHint="search"
-          className={`h-10 w-full bg-white ps-10 text-sm text-ink outline-none placeholder:text-faint [&::-webkit-search-cancel-button]:hidden ${
+          className={`h-10 w-full bg-white ps-10 text-base text-ink outline-none sm:text-sm placeholder:text-faint [&::-webkit-search-cancel-button]:hidden ${
             value ? "pe-10" : "pe-3"
           } ${showList ? "rounded-t-md" : "rounded-md"}`}
         />
@@ -216,7 +217,7 @@ export function HeaderSearch({ menu, className = "" }: { menu: MenuCategory[]; c
 
       {showList && (
         <div
-          className="anim-drop fixed inset-x-0 top-14 z-10 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-rule bg-white text-ink shadow-2xl sm:absolute sm:inset-x-0 sm:top-full sm:max-h-[70vh] sm:rounded-b-md sm:border-t"
+          className="anim-drop fixed inset-x-0 top-[100px] z-10 max-h-[calc(100dvh-100px)] overflow-y-auto border-t border-rule bg-white text-ink shadow-2xl sm:absolute sm:inset-x-0 sm:top-full sm:max-h-[70vh] sm:rounded-b-md sm:border-t"
           onMouseDown={(event) => event.preventDefault() /* keep focus in the input */}
         >
           {q.length < 2 && options.length > 0 && (
@@ -290,7 +291,7 @@ export function HeaderSearch({ menu, className = "" }: { menu: MenuCategory[]; c
                           );
                         })()}
                         <span className="min-w-0 flex-1 truncate text-ink-soft">{categoryLabel(option.category.key)}</span>
-                        <span className="shrink-0 text-xs text-faint">{fill(t.devices, { n: option.category.count })}</span>
+                        <span className="shrink-0 text-xs text-faint">{fill(option.category.count === 1 ? t.device : t.devices, { n: option.category.count })}</span>
                       </>
                     )}
                     {option.kind === "product" && (

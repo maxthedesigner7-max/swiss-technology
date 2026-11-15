@@ -4,7 +4,7 @@ import Image from "@/components/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCategoryLabel } from "@/components/categories-provider";
-import { ArrowRightIcon, ChevronRightIcon, FlameIcon, PauseIcon, PlayIcon, SparkleIcon } from "@/components/icons";
+import { ArrowRightIcon, BatteryIcon, ChevronRightIcon, FlameIcon, PauseIcon, PlayIcon, SparkleIcon } from "@/components/icons";
 import { CampaignSlideBody, campaignSurface } from "@/components/campaign-slide";
 import { useCopy } from "@/i18n/provider";
 import type { CampaignBanner } from "@/lib/banner-config";
@@ -22,6 +22,8 @@ export type ProductSlide = {
   price: number;
   oldPrice: number | null;
   stock: number;
+  /** Battery health as a percentage ("96%"), for phones and watches. */
+  battery: string | null;
   image: string;
 };
 
@@ -51,9 +53,10 @@ const TINTS = ["#fdeceb", "#eef2f7", "#f7f0e4", "#e9f4ee", "#f0ecf8", "#e8f2fa"]
  * stops for good once the visitor navigates it themselves, and never moves
  * for reduced-motion visitors.
  *
- * On phones it becomes a row of swipeable cards with the next one peeking in
- * and never moves on its own (rotating banners on mobile send people on
- * detours they didn't choose). Mirrored for Arabic throughout.
+ * On phones it becomes a row of swipeable cards with the next one peeking in,
+ * text beside the photo so each card stays short, and never moves on its own
+ * (rotating banners on mobile send people on detours they didn't choose).
+ * Mirrored for Arabic throughout.
  */
 export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
   const copy = useCopy();
@@ -195,8 +198,8 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
                 aria-label={`${t.slideOf.replace("{n}", String(slideIndex + 1)).replace("{total}", String(count))}: ${slideName(slide)}`}
                 aria-hidden={!live}
                 inert={!live}
-                className={`flex flex-col overflow-hidden rounded-lg sm:absolute sm:inset-0 sm:grid sm:rounded-none sm:transition-opacity sm:duration-700 sm:ease-out ${
-                  campaign && !campaign.image ? "sm:grid-cols-1" : "sm:grid-cols-[1fr_1.1fr]"
+                className={`grid overflow-hidden rounded-lg sm:absolute sm:inset-0 sm:rounded-none sm:transition-opacity sm:duration-700 sm:ease-out ${
+                  campaign && !campaign.image ? "grid-cols-1" : "grid-cols-[minmax(0,1fr)_36%] sm:grid-cols-[1fr_1.1fr]"
                 } ${active ? "sm:z-10 sm:opacity-100" : "sm:z-0 sm:opacity-0"}`}
                 style={surface}
               >
@@ -347,13 +350,13 @@ function ProductSlideBody({
   const saving = slide.oldPrice && slide.oldPrice > slide.price ? slide.oldPrice - slide.price : 0;
   return (
     <>
-      <div className="relative h-[170px] shrink-0 overflow-hidden sm:order-last sm:h-auto">
+      <div className="relative order-last min-h-[180px] overflow-hidden sm:min-h-0">
         <Image
           src={slide.image}
           alt={slide.name}
           fill
           priority={priority}
-          sizes="(max-width: 640px) 86vw, (max-width: 1024px) 55vw, 520px"
+          sizes="(max-width: 640px) 34vw, (max-width: 1024px) 55vw, 520px"
           className={`object-cover ${zoom ? "ken-burns" : ""}`}
         />
       </div>
@@ -363,7 +366,7 @@ function ProductSlideBody({
           {slide.brand} · {categoryLabel(slide.category)}
         </p>
         <h2
-          className={`${rise} mt-1.5 line-clamp-2 text-xl font-extrabold leading-tight text-ink [--delay:70ms] [overflow-wrap:anywhere] rtl:text-right sm:mt-2 sm:text-3xl lg:text-[38px]`}
+          className={`${rise} mt-1.5 line-clamp-3 text-lg font-extrabold leading-tight text-ink [--delay:70ms] [overflow-wrap:anywhere] rtl:text-right sm:mt-2 sm:line-clamp-2 sm:text-3xl lg:text-[38px]`}
           dir="auto"
         >
           {slide.name}
@@ -376,6 +379,13 @@ function ProductSlideBody({
           >
             {conditions[slide.condition] ?? slide.condition}
           </span>
+          {slide.battery && (
+            <span className="inline-flex items-center gap-1 rounded-sm bg-white/80 px-1.5 py-0.5 text-[11px] font-bold text-ink">
+              <BatteryIcon className="h-3.5 w-3.5" />
+              <span className="sr-only">{copy.store.battery.replace("{pct}", "")}</span>
+              <span dir="ltr">{slide.battery}</span>
+            </span>
+          )}
           {slide.stock <= LOW_STOCK && (
             <span className="inline-flex items-center gap-1 rounded-sm bg-white/80 px-1.5 py-0.5 text-[11px] font-bold text-brand">
               <FlameIcon className="h-3 w-3" />

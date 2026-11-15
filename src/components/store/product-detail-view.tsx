@@ -28,7 +28,7 @@ import { StickyBuyBar } from "@/components/sticky-buy-bar";
 import { Rail } from "@/components/store/rail";
 import { BatteryMeter, ConditionNote } from "@/components/storefront-sections";
 import { WishlistButton } from "@/components/wishlist-button";
-import { dictionaries, type Locale } from "@/i18n/copy";
+import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
 import { categoryLabeler } from "@/lib/categories";
 import { formatAED } from "@/lib/format";
 import { serializeJsonLd } from "@/lib/json-ld";
@@ -445,7 +445,7 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
           </div>
           <Rail label={l.mightLike} className="mt-6">
             {related.map((item) => (
-              <ProductCard key={item.id} product={{ ...item, description: "", descriptionAr: null, features: [], featuresAr: [] }} />
+              <ProductCard key={item.id} product={{ ...item, description: "", descriptionAr: null, features: [], featuresAr: [] }} copy={copy as unknown as Copy} />
             ))}
           </Rail>
         </section>

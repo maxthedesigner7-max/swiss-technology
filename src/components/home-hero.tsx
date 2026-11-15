@@ -1,11 +1,11 @@
 import Image from "@/components/image";
 import Link from "next/link";
 import { HeroBanner, type HeroSlide, type ProductSlide } from "@/components/hero-banner";
-import { ArrowRightIcon, ChevronRightIcon, ShieldCheckIcon } from "@/components/icons";
+import { ArrowRightIcon, ChevronRightIcon, StoreIcon } from "@/components/icons";
+import { batteryPercent } from "@/components/product-card";
 import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
 import { getLiveBanners } from "@/lib/banners";
 import type { ProductView } from "@/lib/queries";
-import { CONDITION_STYLES, CONDITIONS } from "@/lib/site";
 import { discountOf } from "@/lib/store-menu";
 
 const MAX_SLIDES = 6;
@@ -35,6 +35,7 @@ export function heroSlides(products: ProductView[]): ProductSlide[] {
     price: product.price,
     oldPrice: product.oldPrice,
     stock: product.stock,
+    battery: batteryPercent(product.battery),
     image: product.images[0],
   }));
 }
@@ -45,8 +46,10 @@ function fill(template: string, values: Record<string, string | number>): string
 
 /**
  * The top of the home page: the banner slider with two tiles that never
- * rotate beside it (under it on smaller screens), so the deals and the
- * grading promise are always in view rather than waiting on slide three.
+ * rotate beside it (under it on tablets), so the deals and "see it before you
+ * pay" are always in view rather than waiting on slide three. Phones skip the
+ * tiles: the price drops and the promises have their own sections lower down,
+ * which leaves room for the categories on the first screen.
  */
 export async function HomeHero({ locale, products }: { locale: Locale; products: ProductView[] }) {
   const copy = dictionaries[locale] as unknown as Copy;
@@ -73,7 +76,7 @@ export async function HomeHero({ locale, products }: { locale: Locale; products:
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_300px]">
         <HeroBanner slides={slides} />
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:h-[380px] lg:grid-cols-1 lg:grid-rows-2">
+        <div className="grid grid-cols-2 gap-3 max-sm:hidden sm:gap-4 lg:h-[380px] lg:grid-cols-1 lg:grid-rows-2">
           {deals.length > 0 ? (
             <Link
               prefetch={false}
@@ -120,28 +123,18 @@ export async function HomeHero({ locale, products }: { locale: Locale; products:
 
           <Link
             prefetch={false}
-            href={`${base}/faq`}
+            href={`${base}/shop`}
             className={`${tile} border border-rule bg-white bg-[radial-gradient(110%_80%_at_100%_0%,rgb(225_12_12/0.06),transparent_60%)] transition-colors hover:border-ink rtl:bg-[radial-gradient(110%_80%_at_0%_0%,rgb(225_12_12/0.06),transparent_60%)]`}
           >
             <span>
               <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand rtl:tracking-normal">
-                <ShieldCheckIcon className="h-4 w-4" />
-                {t.gradeEyebrow}
+                <StoreIcon className="h-4 w-4" />
+                {t.seeEyebrow}
               </span>
-              <span className="mt-1.5 block text-base font-extrabold leading-snug text-ink sm:text-lg">{t.gradeTitle}</span>
-              <span className="mt-2.5 hidden flex-wrap gap-1 sm:flex">
-                {CONDITIONS.map((condition) => (
-                  <span
-                    key={condition}
-                    className={`rounded-sm px-1.5 py-0.5 text-[10px] font-extrabold uppercase rtl:tracking-normal ${CONDITION_STYLES[condition]?.replace(/ring-1 ring-\S+/g, "") ?? ""}`}
-                  >
-                    {copy.conditions[condition] ?? condition}
-                  </span>
-                ))}
-              </span>
+              <span className="mt-1.5 block text-base font-extrabold leading-snug text-ink sm:text-lg">{t.seeTitle}</span>
             </span>
             <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-brand">
-              {t.gradeCta}
+              {t.seeCta}
               <ChevronRightIcon className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
             </span>
           </Link>

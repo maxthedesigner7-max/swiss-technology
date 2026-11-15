@@ -76,15 +76,15 @@ export function Countdown({ to, labels, dark, className = "" }: { to: string; la
 
   return (
     <div className={`flex flex-wrap items-center gap-1.5 ${now === null ? "invisible" : ""} ${className}`}>
-      <span className={`me-1 text-[11px] font-bold uppercase tracking-[0.12em] rtl:tracking-normal ${dark ? "text-white/80" : "text-muted"}`}>
+      <span className={`me-1 text-[11px] font-bold uppercase tracking-[0.12em] rtl:tracking-normal max-sm:w-full ${dark ? "text-white/80" : "text-muted"}`}>
         {labels.endsIn}
       </span>
       {units.map((unit) => (
         <span
           key={unit.label}
-          className={`grid min-w-[42px] place-items-center rounded-md px-1.5 py-1 ${dark ? "bg-white/15 text-white ring-1 ring-white/20" : "bg-white text-ink ring-1 ring-rule"}`}
+          className={`grid min-w-[34px] place-items-center rounded-md px-1 py-1 sm:min-w-[42px] sm:px-1.5 ${dark ? "bg-white/15 text-white ring-1 ring-white/20" : "bg-white text-ink ring-1 ring-rule"}`}
         >
-          <span className="text-base font-extrabold leading-none tabular-nums sm:text-lg">{String(unit.value).padStart(2, "0")}</span>
+          <span className="text-sm font-extrabold leading-none tabular-nums sm:text-lg">{String(unit.value).padStart(2, "0")}</span>
           <span className={`mt-0.5 text-[9px] font-semibold uppercase leading-none rtl:tracking-normal ${dark ? "text-white/75" : "text-muted"}`}>
             {unit.label}
           </span>
@@ -125,13 +125,14 @@ export function CampaignSlideBody({
   return (
     <>
       {banner.image && (
-        <div className="relative h-[170px] shrink-0 overflow-hidden sm:order-last sm:h-auto">
+        // Beside the text on every screen (on the end side), so phone cards stay short.
+        <div className="relative order-last min-h-[180px] overflow-hidden sm:min-h-0">
           <Image
             src={banner.image}
             alt=""
             fill
             priority={priority}
-            sizes="(max-width: 640px) 86vw, (max-width: 1024px) 55vw, 520px"
+            sizes="(max-width: 640px) 34vw, (max-width: 1024px) 55vw, 520px"
             className={`object-cover ${zoom ? "ken-burns" : ""}`}
           />
         </div>
@@ -149,11 +150,11 @@ export function CampaignSlideBody({
             {banner.eyebrow}
           </p>
         )}
-        <h2 className={`${rise} relative mt-1.5 line-clamp-3 text-xl font-extrabold leading-tight [--delay:70ms] [overflow-wrap:anywhere] sm:mt-2 sm:text-3xl lg:text-[38px]`}>
+        <h2 className={`${rise} relative mt-1.5 line-clamp-3 text-lg font-extrabold leading-tight [--delay:70ms] [overflow-wrap:anywhere] sm:mt-2 sm:text-3xl lg:text-[38px]`}>
           {banner.title}
         </h2>
         {banner.subtitle && (
-          <p className={`${rise} relative mt-2 line-clamp-3 max-w-lg text-sm leading-relaxed [--delay:140ms] sm:text-base ${dark ? "text-white/85" : "text-ink-soft"}`}>
+          <p className={`${rise} relative mt-2 line-clamp-2 max-w-lg text-[13px] leading-relaxed [--delay:140ms] sm:line-clamp-3 sm:text-base ${dark ? "text-white/85" : "text-ink-soft"}`}>
             {banner.subtitle}
           </p>
         )}
