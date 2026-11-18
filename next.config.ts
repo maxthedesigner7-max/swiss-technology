@@ -52,7 +52,23 @@ const nextConfig: NextConfig = {
     remotePatterns: [],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Catalogue photos (public/products/<slug>/…) are never replaced in
+      // place; new photos are uploaded under new names. Files in public/
+      // default to max-age=0, so browsers rechecked every photo on every
+      // visit, and the image optimizer kept its resized copies for only
+      // 4 hours (it uses the longer of its own TTL and this header).
+      {
+        source: "/products/:slug/:file(.+\\.(?:jpg|jpeg|png|webp|avif))",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }],
+      },
+      // Icons, logos and the link-preview picture: a day, then refreshed in the background.
+      {
+        source: "/:file(icon\\.png|apple-icon\\.png|logo-wordmark\\.png|logo-wordmark-white\\.png|og-image\\.jpg)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+    ];
   },
   // The store no longer buys devices from customers; old "Sell your device"
   // links land on the shop instead of a 404.

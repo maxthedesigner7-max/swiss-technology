@@ -353,7 +353,7 @@ async function main() {
   // Customer records, matched on the normalized phone so repeat buyers collapse
   // into one profile (same rule as src/lib/customers.ts). Profiles are backdated
   // to just before each customer's first order.
-  const phoneKey = (value) => value.replace(/\D/g, '').replace(/^971/, '').replace(/^0/, '');
+  const phoneKey = (value) => value.replace(/\D/g, '').replace(/^00/, '').replace(/^971/, '').replace(/^0/, ''); // as src/lib/customers.ts
   const customerGroups = new Map();
   for (const o of orders) {
     const key = phoneKey(o.phone);

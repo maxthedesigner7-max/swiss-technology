@@ -1,0 +1,62 @@
+# Checks every push to main and every pull request: lint, types, the unit
+# tests, then a production build started on a freshly seeded SQLite database
+# and walked through by the smoke test (scripts/smoke.mjs). Nothing here
+# touches the live site or its database.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # A throwaway database and test-only settings; no real secrets.
+      DATABASE_URL: file:./ci.db
+      SESSION_SECRET: ci-only-session-secret-not-used-anywhere-else-0123456789
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22 # the live server's version
+          cache: npm
+
+      - run: npm ci
+      - run: npx prisma generate
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: |
+          npx next typegen
+          npx tsc --noEmit
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Seed a test database
+        run: |
+          npx prisma db push --skip-generate
+          npm run db:seed
+
+      - name: Build
+        run: npm run build
+
+      - name: Smoke test the build
+        run: |
+          npm start -- -p 3000 > server.log 2>&1 &
+          node scripts/smoke.mjs http://localhost:3000 || (cat server.log; exit 1)

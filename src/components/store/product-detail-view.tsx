@@ -21,7 +21,7 @@ import {
 } from "@/components/icons";
 import { AddToCartButton, BuyNowButton } from "@/components/add-to-cart";
 import { InquiryForm } from "@/components/inquiry-form";
-import { ProductCard, RatingStars } from "@/components/product-card";
+import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product-gallery";
 import { ReserveForm } from "@/components/reserve-form";
 import { StickyBuyBar } from "@/components/sticky-buy-bar";
@@ -33,8 +33,10 @@ import { categoryLabeler } from "@/lib/categories";
 import { formatAED } from "@/lib/format";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { getRelatedProducts, type ProductView } from "@/lib/queries";
+import { absoluteUrl } from "@/lib/seo";
 import { getStoreSettings } from "@/lib/settings";
 import { cityName, CONDITION_STYLES, productWhatsAppMessage, SITE, whatsappLink } from "@/lib/site";
+import { deliveryFeeForStore } from "@/lib/store-config";
 
 /** Product-page wording in each language (as the two pages used before they were merged). */
 const LABELS = {
@@ -181,19 +183,46 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
     ([l.spec.processor, l.spec.ram, l.spec.storage, l.spec.screen, l.spec.battery, l.spec.color] as string[]).includes(label),
   ).slice(0, 4);
 
+  // What Google reads for price, stock and delivery results. Photos and
+  // addresses must be absolute. The delivery fee is the one checkout charges.
+  // No return policy here yet: it waits for the shop's confirmed policy.
+  const productUrl = absoluteUrl(`${base}/products/${product.slug}`);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
+    sku: product.slug,
+    url: productUrl,
     brand: { "@type": "Brand", name: product.brand },
-    description: product.description,
-    image: product.images,
+    description,
+    image: product.images.map(absoluteUrl),
     itemCondition: "https://schema.org/UsedCondition",
     offers: {
       "@type": "Offer",
+      url: productUrl,
       priceCurrency: "AED",
       price: product.price,
-      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/UsedCondition",
+      availability:
+        product.status === "sold"
+          ? "https://schema.org/SoldOut"
+          : product.stock > 0
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+      seller: { "@type": "Organization", name: settings.storeName, url: absoluteUrl(`${base}/`) },
+      ...(settings.deliveryEnabled
+        ? {
+            shippingDetails: {
+              "@type": "OfferShippingDetails",
+              shippingRate: {
+                "@type": "MonetaryAmount",
+                value: deliveryFeeForStore(product.price, "delivery", settings),
+                currency: "AED",
+              },
+              shippingDestination: { "@type": "DefinedRegion", addressCountry: "AE" },
+            },
+          }
+        : {}),
     },
   };
 
@@ -236,14 +265,9 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
             {product.name}
           </h1>
 
+          {/* No star rating until there are verified buyer reviews (the
+              catalogue's came over from the old website). */}
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
-            {product.rating != null && product.reviewCount > 0 && (
-              <span className="flex items-center gap-1.5">
-                <RatingStars rating={product.rating} />
-                <span className="font-semibold text-ink">{product.rating.toFixed(1)}</span>
-                <span>{product.reviewCount === 1 ? l.reviewsOne : fill(l.reviews, { n: product.reviewCount })}</span>
-              </span>
-            )}
             <span>{category}</span>
             <span className="ms-auto text-faint">{fill(l.viewed, { n: product.views })}</span>
           </div>

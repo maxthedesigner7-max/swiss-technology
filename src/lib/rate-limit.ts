@@ -1,5 +1,6 @@
 import "server-only";
 
+import { BlockList, isIP } from "node:net";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/db";
 
@@ -71,21 +72,64 @@ export async function clearRateLimit(key: string): Promise<void> {
 }
 
 /**
- * Client IP used as the rate-limit key.
+ * Cloudflare's edge addresses, from https://www.cloudflare.com/ips/ (checked
+ * 18 November 2026; the list rarely changes). Behind Cloudflare, the nearest
+ * proxy is always one of these servers, so on its own it would put every
+ * visitor under a handful of shared addresses.
+ */
+const CLOUDFLARE_RANGES = [
+  "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22",
+  "141.101.64.0/18", "108.162.192.0/18", "190.93.240.0/20", "188.114.96.0/20",
+  "197.234.240.0/22", "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13",
+  "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
+  "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32",
+  "2405:8100::/32", "2a06:98c0::/29", "2c0f:f248::/32",
+];
+
+const cloudflare = new BlockList();
+for (const range of CLOUDFLARE_RANGES) {
+  const [network, bits] = range.split("/");
+  cloudflare.addSubnet(network, Number(bits), network.includes(":") ? "ipv6" : "ipv4");
+}
+
+function cleanIp(value: string | null | undefined): string | null {
+  const ip = value?.trim().replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/i, "");
+  return ip && isIP(ip) ? ip : null;
+}
+
+/** True when `ip` is one of Cloudflare's servers. */
+export function isCloudflareIp(ip: string): boolean {
+  const clean = cleanIp(ip);
+  return clean !== null && cloudflare.check(clean, isIP(clean) === 6 ? "ipv6" : "ipv4");
+}
+
+/**
+ * The visitor's address from the request headers.
  *
  * Only the right-most `X-Forwarded-For` entry is trusted: it is the address
  * the nearest proxy (nginx's `$proxy_add_x_forwarded_for`) saw, or the socket
  * address Next.js fills in when no proxy is involved. Entries to its left come
  * from the client and can be anything, so reading the first one would let a
  * caller pick a fresh IP per request and skip the login limits.
+ *
+ * When that nearest address is a Cloudflare server, Cloudflare's own
+ * `CF-Connecting-IP` header names the visitor. It is believed only then, so
+ * someone reaching the host directly can't choose their address with it.
  */
+export function clientIpFrom(get: (name: string) => string | null): string {
+  const nearest = get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  if (nearest) {
+    if (isCloudflareIp(nearest)) return cleanIp(get("cf-connecting-ip")) ?? nearest;
+    return nearest;
+  }
+  return get("x-real-ip")?.trim() || "unknown";
+}
+
+/** Client IP used as the rate-limit key (see clientIpFrom). */
 export async function requestIp(): Promise<string> {
   try {
     const store = await headers();
-    const forwarded = store.get("x-forwarded-for");
-    const nearest = forwarded?.split(",").at(-1)?.trim();
-    if (nearest) return nearest;
-    return store.get("x-real-ip")?.trim() || "unknown";
+    return clientIpFrom((name) => store.get(name));
   } catch {
     return "unknown";
   }

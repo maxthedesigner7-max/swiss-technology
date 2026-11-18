@@ -12,6 +12,8 @@ import { getVisibleCategories } from "@/lib/categories";
 import { getCustomer } from "@/lib/customer-auth";
 import { getAllActiveProducts } from "@/lib/queries";
 import { getStoreSettings } from "@/lib/settings";
+import { DEFAULT_SHARE_IMAGE } from "@/lib/seo";
+import { SITE } from "@/lib/site";
 import { enabledPaymentOptions } from "@/lib/store-config";
 import { buildMenu } from "@/lib/store-menu";
 
@@ -24,13 +26,27 @@ const storeArabic = Noto_Sans_Arabic({
 
 export const dynamic = "force-dynamic";
 
+const DESCRIPTION_AR =
+  "اشترِ أجهزة آيفون وآيباد ولابتوب مستعملة ومفحوصة الجودة في الإمارات. يتم فحص كل جهاز وتقييمه قبل عرضه.";
+
 export const metadata: Metadata = {
   title: {
-    default: "آيفون وآيباد وأجهزة لابتوب مستعملة ومعتمدة | Swiss Technology",
+    // `absolute`, not `default`: the root layout's English template would
+    // otherwise add "— Swiss Technology" a second time on the Arabic home page.
+    absolute: "آيفون وآيباد وأجهزة لابتوب مستعملة ومعتمدة | Swiss Technology",
     template: "%s | Swiss Technology",
   },
-  description:
-    "اشترِ أجهزة آيفون وآيباد ولابتوب مستعملة ومفحوصة الجودة في الإمارات. يتم فحص كل جهاز وتقييمه قبل عرضه.",
+  description: DESCRIPTION_AR,
+  // Arabic link previews; replaces the root layout's English openGraph.
+  openGraph: {
+    title: "Swiss Technology — أجهزة مستعملة معتمدة",
+    description: DESCRIPTION_AR,
+    type: "website",
+    locale: "ar_AE",
+    siteName: SITE.name,
+    images: [DEFAULT_SHARE_IMAGE],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function ArabicLayout({ children }: { children: React.ReactNode }) {

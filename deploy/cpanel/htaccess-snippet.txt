@@ -18,4 +18,8 @@ RewriteRule ^ https://swisstechnology.ae%{REQUEST_URI} [L,R=301]
 # app's Cache-Control: no-store and serves stale pages.
 <IfModule mod_headers.c>
 Header always set X-Accel-Expires "0"
+# Don't announce the server software's version in every response. Check after
+# applying: curl -sI -A "Mozilla/5.0" https://swisstechnology.ae | grep -i powered
+Header always unset X-Powered-By
+Header unset X-Powered-By
 </IfModule>

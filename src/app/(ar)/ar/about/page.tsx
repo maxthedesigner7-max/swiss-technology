@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AboutView } from "@/components/about-view";
+import { StoreJsonLd } from "@/components/store-json-ld";
 import { getInStockUnits } from "@/lib/queries";
 import { getStoreSettings } from "@/lib/settings";
 import { alternatesFor } from "@/lib/seo";
@@ -15,5 +16,10 @@ export default async function ArabicAboutPage() {
     getStoreSettings(),
     getInStockUnits().catch(() => 0),
   ]);
-  return <AboutView locale="ar" deliveryEnabled={deliveryEnabled} inStock={inStock} />;
+  return (
+    <>
+      <StoreJsonLd locale="ar" />
+      <AboutView locale="ar" deliveryEnabled={deliveryEnabled} inStock={inStock} />
+    </>
+  );
 }

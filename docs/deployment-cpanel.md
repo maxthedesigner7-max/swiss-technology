@@ -90,3 +90,74 @@ bundle will serve (`https://swisstechnology.ae`).
    `23.235.219.244`; `www` is a CNAME to the apex. TTL 900.
 4. The account's AutoSSL certificate already covers `swisstechnology.ae` and
    `*.swisstechnology.ae` and renews automatically.
+
+## After a release
+
+Run the smoke test from your machine against the live site. It only reads
+pages (no orders, no sign-ins) and its visits don't count as product views:
+
+```bash
+node scripts/smoke.mjs https://swisstechnology.ae
+```
+
+The 18 November 2026 release needs one data fix: run
+`deploy/cpanel/migrations/2026-11-18-phone-keys.sql` with `psql`. Customers
+saved with a mobile number typed as 00971… get the matching key the app now
+uses, so they can sign in and track orders with that number.
+
+## Keeping the app awake
+
+The host stops the app after a few minutes without visitors, and the next
+visitor waits while it starts: 3.2 s instead of 1.1 s on 18 November, and up
+to 19 s before that. A request every 4 minutes keeps it running. In cPanel →
+Cron Jobs, add:
+
+```
+*/4 * * * * curl -s -o /dev/null -m 30 -A "Mozilla/5.0 (compatible; SwissTechnology-keepwarm-monitor)" https://swisstechnology.ae/api/health
+```
+
+The browser-style name gets past ModSecurity. `/api/health` only checks the
+database and isn't counted in Admin → Visitors. An uptime service checking the
+same address every few minutes (UptimeRobot, Better Stack) does the same job
+and also emails you when the shop is down.
+
+## Off-site backup copy
+
+`backup.sh` keeps 14 nights of backups in `~/swisstech/backups/`, on the same
+account as the shop. Keep a second copy somewhere else, so losing the hosting
+account can't take the orders and customers with it. Either:
+
+- **Your computer:** `deploy/cpanel/pull-backups.sh` copies new backups over
+  SSH. Run it daily (a cron job or systemd timer). The files hold customer
+  details, so keep them on an encrypted disk.
+- **Google Drive:** put `rclone` in `~/bin` on the server, connect it to the
+  shop's Google account once (`rclone config`, authorizing in a browser on
+  your computer), and end `backup.sh` with
+  `~/bin/rclone copy ~/swisstech/backups gdrive:SwissTechnology-backups`.
+
+Once a month, restore one copy into a scratch database to prove it works.
+
+## Cloudflare (optional)
+
+Most of each request's wait is the trip to the US host and setting up the
+secure connection: about 0.3 s and 0.5 s of a 1.1 s response from the UAE.
+Cloudflare's free plan sets up the secure connection in the UAE and keeps
+photos, scripts and styles there. To switch:
+
+1. Add the site to Cloudflare (free plan). Check that every DNS record it
+   imports matches cPanel → Zone Editor, mail records (MX, SPF, DKIM)
+   included. Keep the apex `A` record (23.235.219.244) and the `www` CNAME
+   proxied (orange cloud). SSH and deploys keep using the IP address.
+2. At the domain registrar, change the nameservers to the two Cloudflare gives.
+3. SSL/TLS → **Full (strict)**: the AutoSSL certificate stays on the server. If
+   its renewals start failing behind Cloudflare, install a Cloudflare Origin
+   Certificate in cPanel instead. Turn on Always Use HTTPS. Caching → Browser
+   Cache TTL → **Respect existing headers**. Leave pages uncached (the
+   default), since prices and stock are live.
+4. Nothing changes in the app. Behind Cloudflare it reads the visitor's
+   address from `CF-Connecting-IP`, but only when the request came from a
+   Cloudflare server (`src/lib/rate-limit.ts` lists Cloudflare's ranges;
+   refresh them from <https://www.cloudflare.com/ips/> once a year). Without
+   that, every visitor would share a few Cloudflare addresses and run into the
+   login and checkout limits together.
+5. Browse the shop, then run the smoke test.

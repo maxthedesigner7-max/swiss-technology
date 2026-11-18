@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { Geist, Geist_Mono, Nunito_Sans } from "next/font/google";
 import "./globals.css";
 import { LOCALE_HEADER } from "@/lib/locale-header";
+import { DEFAULT_SHARE_IMAGE } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
 // A font file is only downloaded where text uses it; `preload: false` also
@@ -34,12 +35,17 @@ export const metadata: Metadata = {
     template: `%s — ${SITE.name}`,
   },
   description: SITE.description,
+  // Link previews (WhatsApp, Instagram, Facebook). Pages that set their own
+  // openGraph replace this whole object, so they repeat siteName and images.
   openGraph: {
     title: `${SITE.name} — Certified pre-owned devices`,
     description: SITE.description,
     type: "website",
     locale: "en_AE",
+    siteName: SITE.name,
+    images: [DEFAULT_SHARE_IMAGE],
   },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: "/icon.png",
     apple: "/apple-icon.png",

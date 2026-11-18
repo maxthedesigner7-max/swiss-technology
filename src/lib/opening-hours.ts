@@ -5,8 +5,8 @@
 
 type Hours = { open: string; close: string };
 
-/** By day of the week, Sunday = 0 … Saturday = 6. */
-const WEEK: Record<number, Hours> = {
+/** By day of the week, Sunday = 0 … Saturday = 6. Also feeds the store's structured data for Google. */
+export const WEEK: Record<number, Hours> = {
   0: { open: "10:00", close: "21:00" },
   1: { open: "10:00", close: "21:00" },
   2: { open: "10:00", close: "21:00" },

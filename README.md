@@ -210,10 +210,10 @@ deactivated or demoted. Admin URLs are disallowed in `robots.txt`.
 
 ---
 
-## Quick start (Windows PowerShell)
+## Quick start
 
-```powershell
-cd "C:\Users\swiss\OneDrive\Desktop\Swiss_technology_with_adminpaneland_userinterface"
+```bash
+cd swiss-technology   # this project's folder
 
 npm install
 npm run db:generate   # generate the Prisma client
@@ -221,6 +221,8 @@ npm run db:push       # create prisma/dev.db from the schema
 npm run db:seed       # load 33 products, 6 suppliers/POs, a demo admin, orders, customers and the ledger
 npm run dev
 ```
+
+`npm test` runs the unit tests (prices, discounts, delivery, VAT, references, visitor addresses).
 
 Then open:
 
@@ -237,14 +239,10 @@ prints it once in the terminal — note it down. Seeding a production database r
 > Databases seeded before this change may still have the old demo password `admin123` —
 > change it under **Admin → Staff**. Also set a long random `SESSION_SECRET` in `.env`.
 
-### Node.js on this machine
+### Node.js
 
-Node is installed **portably** at `C:\Users\swiss\AppData\Local\nodejs` (v24) and added to the user
-`PATH`. If a new terminal still cannot find `node`, run this once in the session:
-
-```powershell
-$env:Path = "C:\Users\swiss\AppData\Local\nodejs;" + $env:Path
-```
+Use Node.js 22 or newer. The live server runs Node 22, so `@types/node` is kept at 22: code that
+type-checks here only uses what the server has.
 
 ---
 
@@ -332,8 +330,9 @@ npm run db:reset
 ```
 
 Copy, contact details, opening hours and the logo were reused from the live site so the rebuild feels
-like the original. Reviews/ratings and the in-stock counter are driven by real data in the database
-rather than hard-coded marketing numbers.
+like the original. The in-stock counter is driven by real data in the database rather than
+hard-coded marketing numbers. The old site's star ratings were imported too, but the storefront hides
+them until there are verified buyer reviews.
 
 ---
 
@@ -493,10 +492,9 @@ _reference/
   `src/lib/actions/checkout.ts` if you want card payments.
 - **Reservations do not hold stock.** The 24-hour reserve form creates a `reserved` order without
   touching inventory; full checkouts hold stock and release it if the order is cancelled or deleted.
-- **Ageing is per product batch, not per unit.** `Product.stockedAt` tracks when the current batch was
-  received, so a listing holding units from several purchases is aged as one lot. For a shop where most
-  pre-owned devices are single units this is accurate; add serial/IMEI-level units if you need
-  per-device age and warranty tracking.
+- **Ageing is per device only for tracked products.** A product flagged *Track each device* shows each
+  unit's own days in stock (`ProductUnit.stockedAt`). Other listings are aged as one batch from
+  `Product.stockedAt`, so a listing holding units from several purchases is aged as one lot.
 - **Serial tracking is opt-in.** A product flagged *Track each device* keeps a device record per
   physical unit (serial, condition, cost, age) and its stock count and ledger are device-level, but a
   product that is not flagged still counts stock as a single number. IMEIs that were never captured
@@ -523,16 +521,12 @@ _reference/
   the notification bell) is the inbox, and the order desk has ready-made **customer message templates**
   (English + Arabic) that open in WhatsApp or email. Sending them *for* you needs a provider, which is
   part of the deployment round.
-- **Roles are role-wide, not per-user grants.** Owners, managers and staff get a fixed set of modules;
-  per-user permissions and a cross-record audit viewer are still open. Account changes are logged in the
-  dashboard activity feed, and deactivation/demotion applies on the next request.
+- **Permissions are per module.** Owners, managers and staff get default modules from their role, and
+  the owner can grant extra modules to a staff account (Admin → Staff). Changes are logged in
+  Admin → Activity, and deactivation or demotion applies on the next request.
 - **VAT invoice.** Prices are treated as VAT-inclusive at the rate in **Admin → Settings** (5% by
   default) and split into net + VAT on the printed invoice. Enter the store TRN in Settings; until then
   the invoice prints a blank TRN line.
-- **OneDrive caveat.** This folder is synced by OneDrive. The live database and uploads already point at
-  `C:\Users\swiss\AppData\Local\SwissTechnology\` (see `.env`), but keep the folder itself out of the
-  sync if you can — pause syncing while running `npm install` or `next build` if you see file-lock or
-  `EPERM` errors, and exclude `node_modules` / `.next` from sync for best performance.
 
 ---
 

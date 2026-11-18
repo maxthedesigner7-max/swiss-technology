@@ -132,17 +132,12 @@ export function ProductCard({
           </Link>
         </h3>
 
+        {/* Star ratings stay hidden until there are verified buyer reviews: the
+            ones in the catalogue came over from the old website. */}
         <div className="mt-2 flex h-4 items-center gap-1.5 text-xs text-muted">
-          {product.rating != null && product.reviewCount > 0 ? (
-            <>
-              <RatingStars rating={product.rating} className="h-3 w-3" />
-              <span className="font-semibold text-ink-soft">{product.rating.toFixed(1)}</span>
-            </>
-          ) : (
-            <span className="truncate" dir="auto">
-              {spec || copy.product.certifiedPreOwned}
-            </span>
-          )}
+          <span className="truncate" dir="auto">
+            {spec || copy.product.certifiedPreOwned}
+          </span>
         </div>
 
         <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { StoreJsonLd } from "@/components/store-json-ld";
 import { HomeView } from "@/components/store/home-view";
 import { alternatesFor } from "@/lib/seo";
 
@@ -9,5 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <HomeView locale="en" />;
+  return (
+    <>
+      <StoreJsonLd locale="en" />
+      <HomeView locale="en" />
+    </>
+  );
 }

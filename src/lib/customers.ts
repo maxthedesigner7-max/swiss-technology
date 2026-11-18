@@ -12,13 +12,15 @@ export type CustomerInput = {
 };
 
 /**
- * Normalizes a phone number for matching: digits only, then strip the UAE
- * country code (971) and any leading zero, so "+971 52 299 2877" and
- * "0522992877" both collapse to "522992877".
+ * Normalizes a phone number for matching: digits only, then strip the
+ * international dialling prefix (00), the UAE country code (971) and any
+ * leading zero, so "+971 52 299 2877", "00971 52 299 2877" and "0522992877"
+ * all collapse to "522992877".
  */
 export function phoneKey(phone: string): string {
   return phone
     .replace(/\D/g, "")
+    .replace(/^00/, "")
     .replace(/^971/, "")
     .replace(/^0/, "");
 }
@@ -82,7 +84,7 @@ export async function linkCustomer(db: Db, input: CustomerInput): Promise<string
 
 /** Digits-only helper used for wa.me links (needs the country code). */
 export function whatsappNumber(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
+  const digits = phone.replace(/\D/g, "").replace(/^00/, "");
   if (digits.startsWith("971")) return digits;
   if (digits.startsWith("0")) return `971${digits.slice(1)}`;
   return digits.length > 9 ? digits : `971${digits}`;
