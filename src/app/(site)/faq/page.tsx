@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MessageIcon, WhatsAppIcon } from "@/components/icons";
 import { GlowBackdrop, PageHero } from "@/components/premium";
+import { formatAED } from "@/lib/format";
 import { getStoreSettings } from "@/lib/settings";
 import { MAPS_PLACE_URL, SITE, whatsappLink } from "@/lib/site";
 import { alternatesFor } from "@/lib/seo";
@@ -39,7 +40,7 @@ const FAQS: { section: string; items: { q: string; a: string }[] }[] = [
     items: [
       {
         q: "How do I pay?",
-        a: "Cash or card in store. You can also pay in four interest-free instalments with Tabby or Tamara, subject to approval.",
+        a: "Cash or card at our store, or bank transfer. Orders we deliver can also be paid in cash on delivery.",
       },
       {
         q: "Can I reserve a device?",
@@ -53,6 +54,16 @@ const FAQS: { section: string; items: { q: string; a: string }[] }[] = [
   },
 ];
 
+/** The delivery answer, with the fee and free-delivery amount from Admin → Settings. */
+function deliveryAnswer({ deliveryFee, freeDeliveryOver }: { deliveryFee: number; freeDeliveryOver: number }): string {
+  const days = SITE.deliveryDays;
+  if (deliveryFee <= 0) {
+    return `Pickup from our Sharjah store is free, and so is delivery across the UAE, which takes up to ${days} days.`;
+  }
+  const free = freeDeliveryOver > 0 ? `, free on orders of ${formatAED(freeDeliveryOver)} or more` : "";
+  return `Pickup from our Sharjah store is free. Delivery across the UAE takes up to ${days} days and costs ${formatAED(deliveryFee)}${free}.`;
+}
+
 // Answers that change while home delivery is switched off in Admin → Settings.
 const PICKUP_ONLY_ANSWERS: Record<string, string> = {
   "Do you deliver?":
@@ -60,12 +71,14 @@ const PICKUP_ONLY_ANSWERS: Record<string, string> = {
 };
 
 export default async function FaqPage() {
-  const { deliveryEnabled } = await getStoreSettings();
+  const settings = await getStoreSettings();
   const faqs = FAQS.map((group) => ({
     ...group,
-    items: group.items.map((item) =>
-      !deliveryEnabled && PICKUP_ONLY_ANSWERS[item.q] ? { ...item, a: PICKUP_ONLY_ANSWERS[item.q] } : item,
-    ),
+    items: group.items.map((item) => {
+      if (!settings.deliveryEnabled && PICKUP_ONLY_ANSWERS[item.q]) return { ...item, a: PICKUP_ONLY_ANSWERS[item.q] };
+      if (item.q === "Do you deliver?") return { ...item, a: deliveryAnswer(settings) };
+      return item;
+    }),
   }));
 
   return (

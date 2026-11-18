@@ -313,6 +313,8 @@ export const en = {
     showResults: "Show {n} results",
     resetFilters: "Reset filters",
     closeFilters: "Close filters",
+    recentlySold: "Recently sold",
+    recentlySoldHint: "These have found new owners. Message us on WhatsApp and we'll tell you when a similar one comes in.",
     colors: {
       black: "Black",
       gray: "Grey",
@@ -897,6 +899,8 @@ export const ar = {
     showResults: "عرض {n} نتيجة",
     resetFilters: "إعادة ضبط الفلاتر",
     closeFilters: "إغلاق الفلاتر",
+    recentlySold: "بيعت مؤخرًا",
+    recentlySoldHint: "وجدت هذه الأجهزة أصحابها الجدد. راسلنا عبر واتساب وسنخبرك عندما يصل جهاز مشابه.",
     colors: {
       black: "أسود",
       gray: "رمادي",

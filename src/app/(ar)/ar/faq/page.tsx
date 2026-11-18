@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { MessageIcon, WhatsAppIcon } from "@/components/icons";
 import { GlowBackdrop, PageHero } from "@/components/premium";
+import { formatAED } from "@/lib/format";
 import { getStoreSettings } from "@/lib/settings";
-import { whatsappLink } from "@/lib/site";
+import { SITE, whatsappLink } from "@/lib/site";
 import { alternatesFor } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -30,7 +31,7 @@ const FAQS = [
   },
   {
     q: "ما طرق الدفع المتاحة؟",
-    a: "نقبل الدفع نقدًا أو بالبطاقة أو تحويلًا بنكيًا في المتجر. معظم الأجهزة مؤهلة أيضًا للتقسيط بدون فوائد على 4 دفعات عبر Tabby أو Tamara عند الدفع.",
+    a: "نقبل الدفع نقدًا أو بالبطاقة في المتجر، أو بتحويل بنكي، ويمكن دفع الطلبات التي نوصلها نقدًا عند التوصيل.",
   },
   {
     q: "كيف أتأكد أن الجهاز غير مسروق أو محظور؟",
@@ -42,6 +43,19 @@ const FAQS = [
   },
 ];
 
+const DELIVERY_Q = "كيف يتم التوصيل والاستلام؟";
+
+/** The delivery answer, with the fee and free-delivery amount from Admin → Settings. */
+function deliveryAnswer({ deliveryFee, freeDeliveryOver }: { deliveryFee: number; freeDeliveryOver: number }): string {
+  const days = SITE.deliveryDays;
+  const check = "يتم فحص كل جهاز مرة أخيرة قبل مغادرته المتجر.";
+  if (deliveryFee <= 0) {
+    return `الاستلام من متجرنا في الشارقة مجاني، والتوصيل داخل الإمارات مجاني أيضًا ويصل خلال ${days} أيام كحد أقصى. ${check}`;
+  }
+  const free = freeDeliveryOver > 0 ? `، ومجاني للطلبات من ${formatAED(freeDeliveryOver)} فأكثر` : "";
+  return `الاستلام من متجرنا في الشارقة مجاني. يصل التوصيل داخل الإمارات خلال ${days} أيام كحد أقصى برسوم ${formatAED(deliveryFee)}${free}. ${check}`;
+}
+
 // Answers that change while home delivery is switched off in Admin → Settings.
 const PICKUP_ONLY_ANSWERS: Record<string, string> = {
   "كيف يتم التوصيل والاستلام؟":
@@ -49,10 +63,12 @@ const PICKUP_ONLY_ANSWERS: Record<string, string> = {
 };
 
 export default async function ArabicFaqPage() {
-  const { deliveryEnabled } = await getStoreSettings();
-  const faqs = FAQS.map((faq) =>
-    !deliveryEnabled && PICKUP_ONLY_ANSWERS[faq.q] ? { ...faq, a: PICKUP_ONLY_ANSWERS[faq.q] } : faq,
-  );
+  const settings = await getStoreSettings();
+  const faqs = FAQS.map((faq) => {
+    if (!settings.deliveryEnabled && PICKUP_ONLY_ANSWERS[faq.q]) return { ...faq, a: PICKUP_ONLY_ANSWERS[faq.q] };
+    if (faq.q === DELIVERY_Q) return { ...faq, a: deliveryAnswer(settings) };
+    return faq;
+  });
 
   return (
     <>

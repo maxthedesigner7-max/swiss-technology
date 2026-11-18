@@ -11,6 +11,9 @@ export const SITE = {
   city: "Sharjah",
   country: "United Arab Emirates",
   currency: "AED",
+  // The longest a delivery takes, as promised on product pages, in the FAQ
+  // and in the structured data Google reads. The fee lives in Admin → Settings.
+  deliveryDays: 3,
   trn: "", // VAT registration number — shown on invoices once issued
   hours: [
     { days: "Saturday – Thursday", time: "10:00 – 21:00" },

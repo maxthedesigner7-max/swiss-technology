@@ -38,8 +38,7 @@ export default function TermsPage() {
           <h2 className="flex items-center gap-2.5 text-base font-semibold text-ink"><span className="h-4 w-1 rounded-full bg-gradient-to-b from-brand to-orange-500" aria-hidden="true" />Prices</h2>
           <p className="mt-3 text-muted">
             Prices are in UAE dirhams and include VAT. Listed prices may change without notice, but the price on
-            your order once we&apos;ve confirmed it is the price you pay. Instalment plans offered through third
-            parties are subject to the provider&apos;s own approval and terms.
+            your order once we&apos;ve confirmed it is the price you pay.
           </p>
         </section>
 

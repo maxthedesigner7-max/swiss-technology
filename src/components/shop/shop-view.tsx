@@ -14,6 +14,7 @@ import {
   parseShopParams,
   shopHref,
   sortProducts,
+  splitByStock,
   type ShopSearchParams,
 } from "@/lib/shop-filters";
 import { getVisibleCategories } from "@/lib/categories";
@@ -29,13 +30,16 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
   const [all, categories] = await Promise.all([getAllActiveProducts(), getVisibleCategories()]);
   const facets = buildFacets(all, filters, categories.map((category) => category.key));
   const products = sortProducts(filterProducts(all, filters), filters.sort);
+  // Devices that can be bought come first and are the ones counted; sold-out
+  // listings follow under "Recently sold", whatever the sort.
+  const { available, sold } = splitByStock(products);
 
   const active = activeFilterCount(filters);
   const chips = activeChips(copy, filters);
   const clearHref = shopHref(base, clearedFilters(filters));
   const categoryLabel = (key: string) => categoryLabelIn(categories, key, locale);
   const heading = filters.category ? categoryLabel(filters.category) : t.allDevices;
-  const [countBefore, countAfter = ""] = (products.length === 1 ? t.countOne : t.countMany).split("{n}");
+  const [countBefore, countAfter = ""] = (available.length === 1 ? t.countOne : t.countMany).split("{n}");
   const allCount = facets.categories.reduce((sum, c) => sum + c.count, 0);
 
   return (
@@ -57,7 +61,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
           )}
         </nav>
         <h1 className="mt-3 text-2xl font-normal text-ink sm:text-[28px]">
-          {heading} <span className="text-faint">({products.length})</span>
+          {heading} <span className="text-faint">({available.length})</span>
         </h1>
         <p className="mt-1 hidden max-w-3xl text-sm text-muted sm:block">{t.subtitle}</p>
       </div>
@@ -118,7 +122,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
                 closeLabel={t.closeFilters}
                 clearLabel={t.clearAll}
                 clearHref={clearHref}
-                showLabel={t.showResults.replace("{n}", String(products.length))}
+                showLabel={t.showResults.replace("{n}", String(available.length))}
                 activeCount={active}
               >
                 <FilterPanel copy={copy} filters={filters} facets={facets} />
@@ -129,7 +133,7 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <p className="me-2 text-xs text-muted">
                 {countBefore}
-                <strong className="font-semibold text-ink">{products.length}</strong>
+                <strong className="font-semibold text-ink">{available.length}</strong>
                 {countAfter}
               </p>
               {chips.map((chip) => (
@@ -162,11 +166,28 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
                 </Link>
               </div>
             ) : (
-              <div className="stagger-in mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-10 xl:grid-cols-4">
-                {products.map((product, index) => (
-                  <ProductCard key={product.id} product={product} copy={copy} priority={index < 6} index={index} />
-                ))}
-              </div>
+              <>
+                {available.length > 0 && (
+                  <div className="stagger-in mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-10 xl:grid-cols-4">
+                    {available.map((product, index) => (
+                      <ProductCard key={product.id} product={product} copy={copy} priority={index < 6} index={index} />
+                    ))}
+                  </div>
+                )}
+                {sold.length > 0 && (
+                  <section aria-labelledby="recently-sold" className={available.length > 0 ? "mt-14 border-t border-rule pt-8" : "mt-6"}>
+                    <h2 id="recently-sold" className="text-lg font-semibold text-ink">
+                      {t.recentlySold} <span className="font-normal text-faint">({sold.length})</span>
+                    </h2>
+                    <p className="mt-1 max-w-2xl text-sm text-muted">{t.recentlySoldHint}</p>
+                    <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-10 xl:grid-cols-4">
+                      {sold.map((product, index) => (
+                        <ProductCard key={product.id} product={product} copy={copy} priority={available.length === 0 && index < 6} index={index} />
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </>
             )}
           </div>
         </div>

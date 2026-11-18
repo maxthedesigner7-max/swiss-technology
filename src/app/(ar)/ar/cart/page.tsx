@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CartIcon } from "@/components/icons";
 import { PageHero } from "@/components/premium";
 import { CartView } from "@/components/cart-view";
+import { getCustomer } from "@/lib/customer-auth";
 import { getStoreSettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
@@ -11,17 +12,23 @@ export const metadata: Metadata = {
 };
 
 export default async function ArabicCartPage() {
-  const settings = await getStoreSettings();
+  const [settings, customer] = await Promise.all([getStoreSettings(), getCustomer()]);
+  // Follows Admin → Settings → "Require an account", like the English cart.
+  const account = !settings.requireAccount
+    ? { eyebrow: "بدون حساب", note: " لا حاجة إلى حساب." }
+    : customer
+      ? { eyebrow: "جاهز لإتمام الطلب", note: "" }
+      : { eyebrow: "حساب مجاني عند الطلب", note: " ستسجّل الدخول أو تنشئ حسابًا مجانيًا لإتمام طلبك." };
 
   return (
     <>
       <PageHero
         compact
-        eyebrow="بدون حساب"
+        eyebrow={account.eyebrow}
         icon={CartIcon}
         title="سلة"
         accent="التسوق"
-        subtitle={<>تحقق من أجهزتك، عدّل الكميات، ثم أكمل الطلب. لا حاجة إلى حساب.</>}
+        subtitle={<>تحقق من أجهزتك، عدّل الكميات، ثم أكمل الطلب.{account.note}</>}
       />
 
       <CartView settings={settings} />

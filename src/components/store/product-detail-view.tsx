@@ -49,15 +49,15 @@ const LABELS = {
     reviewsOne: "1 review",
     save: "Save {n}%",
     saveAmount: "You save {amount}",
-    bnplTitle: "Buy now, pay later",
-    installments: "4 interest-free payments of {amount} with Tabby or Tamara",
     chat: "Chat on WhatsApp",
     outOfStock: "Out of stock",
     bulk: "Buying 5 or more? Request a bulk quote",
     orCall: "or call {phone}",
     warranty: "Up to 6 months hardware & software warranty",
     pickup: "Free pickup at our store in {city}",
-    delivery: "Delivery available — message us for details and fees",
+    deliveryFee: "Delivery within {days} days: {fee}, free on orders from {threshold}",
+    deliveryFeeOnly: "Delivery within {days} days: {fee}",
+    deliveryFree: "Free delivery within {days} days",
     highlights: "Highlights",
     details: "Details",
     description: "Description",
@@ -92,15 +92,15 @@ const LABELS = {
     reviewsOne: "تقييم واحد",
     save: "وفّر {n}%",
     saveAmount: "توفّر {amount}",
-    bnplTitle: "اشترِ الآن وادفع لاحقًا",
-    installments: "4 دفعات بدون فوائد بقيمة {amount} مع Tabby أو Tamara",
     chat: "تواصل عبر واتساب",
     outOfStock: "غير متوفر",
     bulk: "تشتري 5 قطع أو أكثر؟ اطلب عرض سعر للجملة",
     orCall: "أو اتصل على {phone}",
     warranty: "ضمان حتى 6 أشهر على الأجهزة والبرمجيات",
     pickup: "استلام مجاني من متجرنا في {city}",
-    delivery: "التوصيل متاح — راسلنا للتفاصيل والرسوم",
+    deliveryFee: "توصيل خلال {days} أيام: {fee}، ومجاني للطلبات من {threshold}",
+    deliveryFeeOnly: "توصيل خلال {days} أيام: {fee}",
+    deliveryFree: "توصيل مجاني خلال {days} أيام",
     highlights: "أبرز المزايا",
     details: "التفاصيل",
     description: "الوصف",
@@ -183,6 +183,20 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
     ([l.spec.processor, l.spec.ram, l.spec.storage, l.spec.screen, l.spec.battery, l.spec.color] as string[]).includes(label),
   ).slice(0, 4);
 
+  // Delivery as checkout charges it for this device on its own: the fee, or
+  // free once the price reaches the free-delivery amount (Admin → Settings).
+  const productDeliveryFee = deliveryFeeForStore(product.price, "delivery", settings);
+  const deliveryLine =
+    productDeliveryFee === 0
+      ? fill(l.deliveryFree, { days: SITE.deliveryDays })
+      : settings.freeDeliveryOver > 0
+        ? fill(l.deliveryFee, {
+            days: SITE.deliveryDays,
+            fee: formatAED(productDeliveryFee),
+            threshold: formatAED(settings.freeDeliveryOver),
+          })
+        : fill(l.deliveryFeeOnly, { days: SITE.deliveryDays, fee: formatAED(productDeliveryFee) });
+
   // What Google reads for price, stock and delivery results. Photos and
   // addresses must be absolute. The delivery fee is the one checkout charges.
   // No return policy here yet: it waits for the shop's confirmed policy.
@@ -216,10 +230,15 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
               "@type": "OfferShippingDetails",
               shippingRate: {
                 "@type": "MonetaryAmount",
-                value: deliveryFeeForStore(product.price, "delivery", settings),
+                value: productDeliveryFee,
                 currency: "AED",
               },
               shippingDestination: { "@type": "DefinedRegion", addressCountry: "AE" },
+              deliveryTime: {
+                "@type": "ShippingDeliveryTime",
+                handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+                transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: SITE.deliveryDays - 1, unitCode: "DAY" },
+              },
             },
           }
         : {}),
@@ -305,13 +324,6 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
             </ul>
           )}
 
-          {product.stock > 0 && (
-            <div className="mt-5 rounded-md border border-sky-200 bg-sky-50/50 px-4 py-3">
-              <p className="text-[15px] font-bold text-ink">{l.bnplTitle}</p>
-              <p className="mt-0.5 text-xs text-ink-soft">{fill(l.installments, { amount: formatAED(Math.round(product.price / 4)) })}</p>
-            </div>
-          )}
-
           {features.length > 0 && (
             <ul className="mt-5 list-disc space-y-1.5 ps-5 text-sm text-ink-soft marker:text-faint">
               {features.slice(0, 6).map((feature) => (
@@ -361,7 +373,7 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
               {settings.deliveryEnabled && (
                 <li className={service}>
                   <span className="icon-tile h-9 w-9"><TruckIcon className="h-[18px] w-[18px]" /></span>
-                  {l.delivery}
+                  {deliveryLine}
                 </li>
               )}
             </ul>

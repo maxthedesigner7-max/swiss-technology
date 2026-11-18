@@ -262,6 +262,18 @@ export function sortProducts(products: ProductView[], sort: ShopSort): ProductVi
   return sorted;
 }
 
+/**
+ * Splits results into devices that can be bought and sold-out ones, each
+ * keeping the chosen sort. The shop lists sold devices last, under their own
+ * heading, and counts only the available ones.
+ */
+export function splitByStock(products: ProductView[]): { available: ProductView[]; sold: ProductView[] } {
+  return {
+    available: products.filter((product) => product.stock > 0),
+    sold: products.filter((product) => product.stock <= 0),
+  };
+}
+
 export type FacetCount<K extends string = string> = { key: K; count: number };
 
 export type ShopFacets = {
@@ -291,7 +303,9 @@ function tally(items: (string | null)[]): Map<string, number> {
  * do, so ticking a second brand shows how many that brand adds.
  */
 export function buildFacets(all: ProductView[], f: ShopFilters, categoryKeys: string[]): ShopFacets {
-  const pool = (skip: Facet) => all.filter((product) => matches(product, f, skip));
+  // Counts cover devices that can be bought, like the shop's heading; sold-out
+  // listings are still shown, last, under "Recently sold".
+  const pool = (skip: Facet) => all.filter((product) => product.stock > 0 && matches(product, f, skip));
 
   const categoryCounts = tally(pool("category").map((p) => p.category));
   const brandCounts = tally(pool("brand").map((p) => p.brand));

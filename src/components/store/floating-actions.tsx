@@ -7,24 +7,40 @@ import { useCopy } from "@/i18n/provider";
 import { whatsappLink } from "@/lib/site";
 
 const SHOW_TOP_AFTER = 900;
+// On phones the buttons slip away while the visitor scrolls down past this
+// point, so they don't sit on the prices being read, and come back on any
+// scroll up. Movements under TUCK_STEP px are ignored to avoid flicker.
+const TUCK_AFTER = 160;
+const TUCK_STEP = 8;
 
 /**
  * The buttons floating in the page corner: WhatsApp (with a slow pulse ring
  * and a label that slides out on hover) and, once the visitor has scrolled a
  * good way down, a back-to-top button. Product pages on phones already have
  * WhatsApp in their sticky buy bar, so it steps aside there; checkout keeps
- * the screen clear.
+ * the screen clear. On phones the WhatsApp button is smaller, and both hide
+ * while scrolling down.
  */
 export function FloatingActions() {
   const copy = useCopy();
   const pathname = usePathname();
   const [showTop, setShowTop] = useState(false);
+  const [tucked, setTucked] = useState(false);
 
   useEffect(() => {
     let frame = 0;
+    let lastY = window.scrollY;
     const measure = () => {
       frame = 0;
-      setShowTop(window.scrollY > SHOW_TOP_AFTER);
+      const y = window.scrollY;
+      setShowTop(y > SHOW_TOP_AFTER);
+      if (y < TUCK_AFTER) {
+        setTucked(false);
+        lastY = y;
+      } else if (Math.abs(y - lastY) > TUCK_STEP) {
+        setTucked(y > lastY);
+        lastY = y;
+      }
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -42,8 +58,12 @@ export function FloatingActions() {
 
   return (
     <div
-      className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] end-4 z-40 flex flex-col items-end gap-3 print:hidden sm:end-6 ${
+      className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] end-4 z-40 flex flex-col items-end gap-3 transition duration-300 ease-[var(--ease-out)] print:hidden sm:end-6 ${
         productPage ? "max-lg:bottom-24" : ""
+      } ${
+        tucked
+          ? "max-sm:pointer-events-none max-sm:translate-y-[calc(100%+2rem)] max-sm:opacity-0 max-sm:focus-within:pointer-events-auto max-sm:focus-within:translate-y-0 max-sm:focus-within:opacity-100"
+          : ""
       }`}
     >
       <button
@@ -64,14 +84,14 @@ export function FloatingActions() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={copy.store.floatingWhatsapp}
-        className={`group relative flex h-14 items-center rounded-full bg-wa text-white shadow-[0_10px_28px_-8px_rgba(0,0,0,0.45)] ring-4 ring-white transition-colors hover:bg-wa-dark ${
+        className={`group relative flex h-12 items-center rounded-full bg-wa text-white shadow-[0_10px_28px_-8px_rgba(0,0,0,0.45)] ring-2 ring-white transition-colors hover:bg-wa-dark sm:h-14 sm:ring-4 ${
           productPage ? "max-lg:hidden" : ""
         }`}
       >
         {/* Slow pulse ring, skipped for reduced motion. */}
         <span className="absolute inset-0 rounded-full bg-wa opacity-40 motion-safe:animate-ping [animation-duration:2.8s]" aria-hidden="true" />
-        <span className="relative grid h-14 w-14 place-items-center">
-          <WhatsAppIcon className="h-8 w-8" />
+        <span className="relative grid h-12 w-12 place-items-center sm:h-14 sm:w-14">
+          <WhatsAppIcon className="h-7 w-7 sm:h-8 sm:w-8" />
         </span>
         <span className="relative max-w-0 overflow-hidden whitespace-nowrap text-sm font-bold transition-[max-width,padding] duration-500 ease-[var(--ease-out)] group-hover:max-w-56 group-hover:pe-5 group-focus-visible:max-w-56 group-focus-visible:pe-5">
           {copy.store.floatingWhatsapp}
