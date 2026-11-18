@@ -5,6 +5,7 @@ import { ArrowRightIcon, ChevronRightIcon, StoreIcon } from "@/components/icons"
 import { batteryPercent } from "@/components/product-card";
 import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
 import { getLiveBanners } from "@/lib/banners";
+import { imageRatio } from "@/lib/image-ratio";
 import type { ProductView } from "@/lib/queries";
 import { discountOf } from "@/lib/store-menu";
 
@@ -56,7 +57,11 @@ export async function HomeHero({ locale, products }: { locale: Locale; products:
   const campaigns: HeroSlide[] = (await getLiveBanners(locale))
     .slice(0, MAX_CAMPAIGNS)
     .map(({ id, ...banner }) => ({ kind: "campaign" as const, key: id, ...banner }));
-  const slides: HeroSlide[] = [...campaigns, ...heroSlides(products)].slice(0, MAX_SLIDES);
+  const picked: HeroSlide[] = [...campaigns, ...heroSlides(products)].slice(0, MAX_SLIDES);
+  // Each photo's shape is read here, so the banner knows before it is drawn whether the photo fills its box.
+  const slides: HeroSlide[] = await Promise.all(
+    picked.map(async (slide) => ({ ...slide, imageRatio: slide.image ? await imageRatio(slide.image) : null })),
+  );
   const t = copy.hero;
   const base = copy.base;
 

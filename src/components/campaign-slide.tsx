@@ -121,7 +121,7 @@ export function CampaignSlideBody({
   preload = false,
   preview = false,
 }: {
-  banner: Omit<CampaignBanner, "id">;
+  banner: Omit<CampaignBanner, "id"> & { imageRatio?: number | null };
   ctaFallback: string;
   labels: CountdownLabels;
   /** Entrance animation class for the text lines. */
@@ -140,7 +140,7 @@ export function CampaignSlideBody({
   return (
     <>
       {banner.image && (
-        <HeroPhoto src={banner.image} alt="" sizes={HERO_PHOTO_SIZES} preload={preload} zoom={zoom} className={HERO_PHOTO_BOX} />
+        <HeroPhoto src={banner.image} alt="" sizes={HERO_PHOTO_SIZES} ratio={banner.imageRatio} preload={preload} zoom={zoom} className={HERO_PHOTO_BOX} />
       )}
       <div className={`relative flex flex-1 flex-col justify-center px-4 py-4 sm:px-12 sm:py-6 lg:px-14 ${dark ? "text-white" : "text-ink"}`}>
         {!banner.image && (

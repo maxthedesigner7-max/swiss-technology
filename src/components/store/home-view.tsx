@@ -115,7 +115,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
     <>
       <HomeHero locale={locale} products={products} />
 
-      {homeCategories.length > 0 && <CategoryTiles copy={copy} categories={homeCategories} total={products.length} label={label} />}
+      {homeCategories.length > 0 && <CategoryTiles copy={copy} categories={homeCategories} label={label} />}
 
       {deals.length > 0 && <PriceDrops copy={copy} deals={deals.slice(0, DEALS).map(forCard)} total={deals.length} top={Math.round(discountOf(deals[0]) * 100)} />}
 
@@ -150,18 +150,16 @@ export async function HomeView({ locale }: { locale: Locale }) {
 function CategoryTiles({
   copy,
   categories,
-  total,
   label,
 }: {
   copy: Copy;
   categories: MenuCategory[];
-  total: number;
   label: (key: string) => string;
 }) {
   const t = copy.store;
   return (
     <section className="container-page pt-6 sm:pt-10" aria-labelledby="home-categories">
-      <SectionTitle id="home-categories" title={t.shopByCategory} href={`${copy.base}/shop`} linkLabel={fill(t.allDevicesLink, { n: total })} />
+      <SectionTitle id="home-categories" title={t.shopByCategory} />
       <ul className="mt-3 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-4 lg:grid-cols-6">
         {categories.map((category) => (
           <li key={category.key} className="min-w-0">

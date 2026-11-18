@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useState, type ChangeEvent } from "react";
+import { startTransition, useActionState, useEffect, useState, type ChangeEvent } from "react";
 import { CategoryImageField } from "@/components/admin/category-image-field";
 import { CampaignSlideBody, campaignSurface, heroSlideLayout } from "@/components/campaign-slide";
 import Image from "@/components/image";
@@ -50,6 +50,19 @@ export function BannerForm({ initial, cancelHref }: { initial: BannerFormValues;
   const surface = campaignSurface(theme, ar);
   const endsAt = parseUaeDateTime(values.endsAt);
   const pick = (en: string, arabic: string) => (ar && arabic.trim() ? arabic : en).trim() || null;
+  // The storefront reads the shape of our own photos on the server; the preview measures the same files in the browser.
+  const [measured, setMeasured] = useState<{ src: string; ratio: number } | null>(null);
+  useEffect(() => {
+    const src = values.image;
+    if (!src.startsWith("/") || src.startsWith("//")) return;
+    const probe = new window.Image();
+    probe.onload = () => setMeasured({ src, ratio: probe.naturalWidth / probe.naturalHeight });
+    probe.src = src;
+    return () => {
+      probe.onload = null;
+    };
+  }, [values.image]);
+
   const preview = {
     eyebrow: pick(values.eyebrow, values.eyebrowAr),
     title: pick(values.title, values.titleAr) ?? "Your headline",
@@ -57,6 +70,7 @@ export function BannerForm({ initial, cancelHref }: { initial: BannerFormValues;
     ctaLabel: pick(values.ctaLabel, values.ctaLabelAr),
     href: values.href,
     image: values.image || null,
+    imageRatio: measured && measured.src === values.image ? measured.ratio : null,
     theme,
     countdownTo: values.showCountdown && endsAt ? endsAt.toISOString() : null,
   };

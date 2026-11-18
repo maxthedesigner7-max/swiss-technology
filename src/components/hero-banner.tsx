@@ -26,10 +26,12 @@ export type ProductSlide = {
   /** Battery health as a percentage ("96%"), for phones and watches. */
   battery: string | null;
   image: string;
+  /** Width ÷ height of the photo when known (see `heroPhotoFit`). */
+  imageRatio?: number | null;
 };
 
 /** A campaign banner from Admin → Banners. */
-export type CampaignSlide = { kind: "campaign"; key: string } & Omit<CampaignBanner, "id">;
+export type CampaignSlide = { kind: "campaign"; key: string; imageRatio?: number | null } & Omit<CampaignBanner, "id">;
 
 export type HeroSlide = ProductSlide | CampaignSlide;
 
@@ -89,7 +91,8 @@ function focusVisible(element: EventTarget): boolean {
  * tint, photo beside it) that cross-fades, with a labelled thumbnail per slide
  * and Pause / Play underneath. On phones it is a row of swipeable cards with
  * the next one peeking in, photo on top, and dots with Pause / Play underneath.
- * Photos always show whole, whatever their shape (see HeroPhoto). Mirrored
+ * Landscape photos fill their box and tall ones show whole on a plain panel,
+ * never blurred or cut in half (see heroPhotoFit). Mirrored
  * for Arabic throughout.
  */
 export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
@@ -464,7 +467,7 @@ function ProductSlideBody({
 
   return (
     <>
-      <HeroPhoto src={slide.image} alt={slide.name} sizes={HERO_PHOTO_SIZES} preload={preload} zoom={zoom} className={HERO_PHOTO_BOX}>
+      <HeroPhoto src={slide.image} alt={slide.name} sizes={HERO_PHOTO_SIZES} ratio={slide.imageRatio} preload={preload} zoom={zoom} className={HERO_PHOTO_BOX}>
         <span className="absolute inset-x-2.5 bottom-2.5 flex flex-wrap gap-1.5 sm:hidden [&>*]:shadow-sm">{chips}</span>
         {saving > 0 && (
           <span className="absolute end-2.5 top-2.5 rounded-sm bg-brand px-2 py-0.5 text-[11px] font-bold text-white shadow-sm sm:hidden">
