@@ -492,11 +492,11 @@ export const en = {
     bulkOrders: "Bulk orders",
     visitUs: "Visit us:",
     storeShort: "Smart Orbit, Sharjah",
-    noticeStart: "Every device inspected & graded, with up to",
-    noticeChip: "6-month warranty",
-    noticeEnd: "and free pickup in Sharjah",
+    noticeStart: "Every device inspected & graded, with",
+    noticeChip: "free pickup",
+    noticeEnd: "in Sharjah",
     // Phones: the notice as one short line.
-    noticeShort: "Checked & graded · Up to 6-month warranty · Free pickup",
+    noticeShort: "Checked & graded · Free pickup in Sharjah",
     whyShop: "Why shop with Swiss Technology",
     usps: [
       { title: "6-Month Warranty", body: "Up to 6 months of hardware and software cover on every certified device." },
@@ -1074,9 +1074,9 @@ export const ar = {
     visitUs: "زورونا:",
     storeShort: "سمارت أوربت، الشارقة",
     noticeStart: "كل جهاز مفحوص ومصنّف، مع",
-    noticeChip: "ضمان حتى 6 أشهر",
-    noticeEnd: "واستلام مجاني من متجرنا في الشارقة",
-    noticeShort: "مفحوص ومصنّف · ضمان حتى 6 أشهر · استلام مجاني",
+    noticeChip: "استلام مجاني",
+    noticeEnd: "من متجرنا في الشارقة",
+    noticeShort: "مفحوص ومصنّف · استلام مجاني في الشارقة",
     whyShop: "لماذا تتسوق من سويس تكنولوجي",
     usps: [
       { title: "ضمان حتى 6 أشهر", body: "ضمان على الأجهزة والبرمجيات يصل إلى 6 أشهر لكل جهاز معتمد." },
