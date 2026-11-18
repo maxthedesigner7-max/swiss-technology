@@ -1,11 +1,12 @@
 "use client";
 
-import Image from "@/components/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useCategoryLabel } from "@/components/categories-provider";
+import { CampaignSlideBody, campaignSurface, HERO_PHOTO_BOX, HERO_PHOTO_SIZES, heroSlideLayout } from "@/components/campaign-slide";
+import { HeroPhoto } from "@/components/hero-photo";
 import { ArrowRightIcon, BatteryIcon, ChevronRightIcon, FlameIcon, PauseIcon, PlayIcon, SparkleIcon } from "@/components/icons";
-import { CampaignSlideBody, campaignSurface } from "@/components/campaign-slide";
+import Image from "@/components/image";
 import { useCopy } from "@/i18n/provider";
 import type { CampaignBanner } from "@/lib/banner-config";
 import { formatAED } from "@/lib/format";
@@ -36,27 +37,60 @@ function slideName(slide: HeroSlide): string {
   return slide.kind === "product" ? slide.name : slide.title;
 }
 
-const INTERVAL_MS = 6500;
+/** How long each slide shows before the next one comes in. */
+const INTERVAL_MS = 6000;
 /** At or below this many units a slide says "Only n left". */
 const LOW_STOCK = 3;
 
 /** Soft backgrounds the slides cycle through, like a retailer's campaign banners. */
 const TINTS = ["#fdeceb", "#eef2f7", "#f7f0e4", "#e9f4ee", "#f0ecf8", "#e8f2fa"];
 
+/** A media query as an external store: false on the server and while hydrating. */
+function mediaStore(query: string) {
+  return {
+    subscribe(onChange: () => void) {
+      const media = window.matchMedia(query);
+      media.addEventListener("change", onChange);
+      return () => media.removeEventListener("change", onChange);
+    },
+    get: () => window.matchMedia(query).matches,
+  };
+}
+const reducedMotion = mediaStore("(prefers-reduced-motion: reduce)");
+const phoneWidth = mediaStore("(max-width: 639.98px)");
+const serverFalse = () => false;
+
+function subscribeVisibility(onChange: () => void) {
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
+}
+const subscribeNever = () => () => {};
+
+/** Keyboard focus rather than a click (old browsers without :focus-visible count as keyboard). */
+function focusVisible(element: EventTarget): boolean {
+  try {
+    return element instanceof Element && element.matches(":focus-visible");
+  } catch {
+    return true;
+  }
+}
+
 /**
  * The home page's banner slider.
  *
- * From the small-tablet width up it is one banner at a time (photo on one
- * side, grade, price and Shop now on a soft tint) that cross-fades every few
- * seconds, with a labelled thumbnail per slide underneath and a Pause button.
- * It pauses while hovered, focused or touched and when the tab is hidden,
- * stops for good once the visitor navigates it themselves, and never moves
- * for reduced-motion visitors.
+ * It moves on to the next slide every few seconds on every screen size, and
+ * holds still only while someone is using it: a finger on it, the mouse over
+ * it, keyboard focus inside it, the tab in the background or the banner
+ * scrolled out of view. After a swipe, an arrow or a thumbnail it carries on
+ * from the slide the visitor picked. Pause stops it until Play. Visitors who
+ * asked their device for less motion start paused, with Play to start it.
  *
- * On phones it becomes a row of swipeable cards with the next one peeking in,
- * text beside the photo so each card stays short, and never moves on its own
- * (rotating banners on mobile send people on detours they didn't choose).
- * Mirrored for Arabic throughout.
+ * From the small-tablet width up it is one banner at a time (text on a soft
+ * tint, photo beside it) that cross-fades, with a labelled thumbnail per slide
+ * and Pause / Play underneath. On phones it is a row of swipeable cards with
+ * the next one peeking in, photo on top, and dots with Pause / Play underneath.
+ * Photos always show whole, whatever their shape (see HeroPhoto). Mirrored
+ * for Arabic throughout.
  */
 export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
   const copy = useCopy();
@@ -65,57 +99,79 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
   const countdownLabels = { endsIn: t.endsIn, days: t.days, hours: t.hours, mins: t.mins, secs: t.secs };
   const count = slides.length;
 
+  const motionOk = !useSyncExternalStore(reducedMotion.subscribe, reducedMotion.get, serverFalse);
+  const phone = useSyncExternalStore(phoneWidth.subscribe, phoneWidth.get, serverFalse);
+  const hidden = useSyncExternalStore(subscribeVisibility, () => document.hidden, serverFalse);
+  /** Nothing moves before the page is interactive. */
+  const ready = useSyncExternalStore(subscribeNever, () => true, serverFalse);
+
   const [index, setIndex] = useState(0);
-  const [held, setHeld] = useState(false);
-  const [stopped, setStopped] = useState(false);
-  const [motionOk, setMotionOk] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const [phone, setPhone] = useState(false);
-  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  // Each of these holds the slideshow while true; it carries on once all are false.
+  const [hovered, setHovered] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const [keyboard, setKeyboard] = useState(false);
+  const [inView, setInView] = useState(true);
+  /** The visitor's Pause / Play choice. Until they make one, it plays unless they prefer less motion. */
+  const [choice, setChoice] = useState<"play" | "pause" | null>(null);
+
+  const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const scrollFrame = useRef(0);
 
-  const go = useCallback((next: number) => setIndex(((next % count) + count) % count), [count]);
+  const playing = choice ? choice === "play" : motionOk;
+  /** Entrance and zoom effects: larger screens only, and not in the server-rendered page (phones would see them jump when it hydrates). */
+  const animate = ready && motionOk && !phone;
+  const autoplay = ready && count > 1 && playing && !hovered && !touched && !keyboard && !hidden && inView;
 
-  /** Visitor-driven moves: stop the slideshow, and on phones scroll the card into view. */
-  const navigate = (next: number) => {
-    setStopped(true);
-    const target = ((next % count) + count) % count;
-    if (phone) {
-      const card = trackRef.current?.children[target] as HTMLElement | undefined;
-      card?.scrollIntoView({ behavior: motionOk ? "smooth" : "auto", block: "nearest", inline: "start" });
-    }
-    go(target);
+  /**
+   * Phones: scroll the row (sideways only, never the page) until card
+   * `target` sits at its start. False when the row can't move that way, e.g.
+   * the last card already shows as far as it can.
+   */
+  const scrollToCard = (target: number): boolean => {
+    const track = trackRef.current;
+    const card = track?.children[target] as HTMLElement | undefined;
+    if (!track || !card) return false;
+    const inset = parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
+    const box = track.getBoundingClientRect();
+    const edge = card.getBoundingClientRect();
+    const by = rtl ? edge.right - (box.right - inset) : edge.left - (box.left + inset);
+    // Arabic rows scroll from 0 towards negative values.
+    const max = track.scrollWidth - track.clientWidth;
+    const [low, high] = rtl ? [-max, 0] : [0, max];
+    const to = Math.min(high, Math.max(low, track.scrollLeft + by));
+    if (Math.abs(to - track.scrollLeft) < 1) return false;
+    track.scrollTo({ left: to, behavior: motionOk ? "smooth" : "auto" });
+    return true;
   };
 
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const small = window.matchMedia("(max-width: 639.98px)");
-    const update = () => {
-      setMotionOk(!reduce.matches);
-      setPhone(small.matches);
-    };
-    update();
-    reduce.addEventListener("change", update);
-    small.addEventListener("change", update);
-    const visibility = () => setHidden(document.hidden);
-    document.addEventListener("visibilitychange", visibility);
-    return () => {
-      reduce.removeEventListener("change", update);
-      small.removeEventListener("change", update);
-      document.removeEventListener("visibilitychange", visibility);
-      cancelAnimationFrame(scrollFrame.current);
-    };
-  }, []);
+  /** Show slide `next` (wrapping round); the slideshow carries on from there. */
+  const show = (next: number) => {
+    const target = ((next % count) + count) % count;
+    // On phones the row's scroll handler moves `index` along as the cards slide.
+    if (phone && scrollToCard(target)) return;
+    setIndex(target);
+  };
 
-  const canPlay = count > 1 && motionOk && !phone;
-  const autoplay = canPlay && !stopped && !held && !hidden;
+  const advance = useEffectEvent(() => show(index + 1));
 
+  // Restarts whenever the slide changes, so a swipe or click gets the full interval.
   useEffect(() => {
     if (!autoplay) return;
-    const timer = window.setTimeout(() => go(index + 1), INTERVAL_MS);
+    const timer = window.setTimeout(advance, INTERVAL_MS);
     return () => window.clearTimeout(timer);
-  }, [autoplay, index, go]);
+  }, [autoplay, index]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.intersectionRatio >= 0.4), { threshold: [0, 0.4, 1] });
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => () => cancelAnimationFrame(scrollFrame.current), []);
 
   /** Phones: the card nearest the start of the row is the current one. */
   const onTrackScroll = () => {
@@ -140,49 +196,70 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
 
   if (count === 0) return null;
 
+  const toggle = () => setChoice(playing ? "pause" : "play");
+  const toggleLabel = playing ? t.pause : t.play;
+  const toggleIcon = (size: string) =>
+    playing ? <PauseIcon className={size} /> : <PlayIcon className={`${size} rtl:-scale-x-100`} />;
+
   return (
-    <div className="min-w-0" aria-roledescription="carousel" aria-label={t.carousel}>
+    <div
+      ref={rootRef}
+      className="min-w-0"
+      aria-roledescription="carousel"
+      aria-label={t.carousel}
+      style={{ ["--hero-interval" as string]: `${INTERVAL_MS}ms` }}
+      onFocus={(event) => {
+        if (focusVisible(event.target)) setKeyboard(true);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setKeyboard(false);
+      }}
+    >
       <div
         className="relative sm:touch-pan-y"
-        onMouseEnter={() => setHeld(true)}
-        onMouseLeave={() => setHeld(false)}
-        onFocus={() => setHeld(true)}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeld(false);
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") setHovered(true);
         }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === "mouse") setHovered(false);
+        }}
+        onTouchStart={() => setTouched(true)}
+        onTouchEnd={() => setTouched(false)}
+        onTouchCancel={() => setTouched(false)}
         onKeyDown={(event) => {
           if (phone) return;
-          if (event.key === "ArrowRight") navigate(index + (rtl ? -1 : 1));
-          if (event.key === "ArrowLeft") navigate(index + (rtl ? 1 : -1));
+          if (event.key === "ArrowRight") show(index + (rtl ? -1 : 1));
+          if (event.key === "ArrowLeft") show(index + (rtl ? 1 : -1));
         }}
         onDragStart={(event) => event.preventDefault()}
         onPointerDown={(event) => {
           if (phone) return;
           swipeStart.current = { x: event.clientX, y: event.clientY };
-          if (event.pointerType !== "mouse") setHeld(true);
         }}
         onPointerCancel={() => {
           swipeStart.current = null;
-          setHeld(false);
         }}
         onPointerUp={(event) => {
-          if (event.pointerType !== "mouse") setHeld(false);
           const start = swipeStart.current;
           swipeStart.current = null;
           if (!start || phone) return;
           const dx = event.clientX - start.x;
           if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(event.clientY - start.y)) return;
-          navigate(index + ((dx < 0) !== rtl ? 1 : -1));
+          show(index + ((dx < 0) !== rtl ? 1 : -1));
         }}
-        style={{ ["--hero-interval" as string]: `${INTERVAL_MS}ms` }}
       >
-        <div ref={trackRef} onScroll={onTrackScroll} className="hero-track sm:relative sm:isolate sm:h-[340px] sm:overflow-hidden sm:rounded-lg lg:h-[380px]">
+        <div
+          ref={trackRef}
+          onScroll={onTrackScroll}
+          aria-live={autoplay ? "off" : "polite"}
+          className="hero-track sm:relative sm:isolate sm:h-[340px] sm:overflow-hidden sm:rounded-lg lg:h-[380px]"
+        >
           {slides.map((slide, slideIndex) => {
             const active = slideIndex === index;
             const live = phone || active;
-            // Desktop replays the text entrance each time a slide comes round.
-            const rise = active && motionOk && !phone ? "animate-rise" : "";
-            const zoom = active && motionOk && !phone;
+            // Larger screens replay the text entrance each time a slide comes round.
+            const rise = active && animate ? "animate-rise" : "";
+            const zoom = active && animate;
             const campaign = slide.kind === "campaign" ? slide : null;
             const surface = campaign
               ? campaignSurface(campaign.theme, rtl).style
@@ -198,9 +275,9 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
                 aria-label={`${t.slideOf.replace("{n}", String(slideIndex + 1)).replace("{total}", String(count))}: ${slideName(slide)}`}
                 aria-hidden={!live}
                 inert={!live}
-                className={`grid overflow-hidden rounded-lg sm:absolute sm:inset-0 sm:rounded-none sm:transition-opacity sm:duration-700 sm:ease-out ${
-                  campaign && !campaign.image ? "grid-cols-1" : "grid-cols-[minmax(0,1fr)_36%] sm:grid-cols-[1fr_1.1fr]"
-                } ${active ? "sm:z-10 sm:opacity-100" : "sm:z-0 sm:opacity-0"}`}
+                className={`${heroSlideLayout(Boolean(slide.image))} overflow-hidden rounded-lg sm:absolute sm:inset-0 sm:rounded-none sm:transition-opacity sm:duration-700 sm:ease-out ${
+                  active ? "sm:z-10 sm:opacity-100" : "sm:z-0 sm:opacity-0"
+                }`}
                 style={surface}
               >
                 {campaign ? (
@@ -211,10 +288,10 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
                     labels={countdownLabels}
                     rise={rise}
                     zoom={zoom}
-                    priority={slideIndex === 0}
+                    preload={slideIndex === 0}
                   />
                 ) : (
-                  <ProductSlideBody slide={slide as ProductSlide} active={active} index={index} rise={rise} zoom={zoom} priority={slideIndex === 0} />
+                  <ProductSlideBody slide={slide as ProductSlide} active={active} index={index} rise={rise} zoom={zoom} preload={slideIndex === 0} />
                 )}
               </div>
             );
@@ -225,7 +302,7 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
           <>
             <button
               type="button"
-              onClick={() => navigate(index - 1)}
+              onClick={() => show(index - 1)}
               className="absolute start-4 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-md transition hover:scale-105 sm:grid"
               aria-label={t.previous}
             >
@@ -233,7 +310,7 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
             </button>
             <button
               type="button"
-              onClick={() => navigate(index + 1)}
+              onClick={() => show(index + 1)}
               className="absolute end-4 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-md transition hover:scale-105 sm:grid"
               aria-label={t.next}
             >
@@ -245,24 +322,35 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
 
       {count > 1 && (
         <>
-          {/* Phones: dots under the swipeable cards. */}
+          {/* Phones: dots under the swipeable cards (the current one fills while it shows), then Pause / Play. */}
           <div className="flex items-center justify-center gap-0.5 pt-2.5 sm:hidden">
-            {slides.map((slide, slideIndex) => (
-              <button
-                key={slide.key}
-                type="button"
-                aria-label={`${t.goTo.replace("{n}", String(slideIndex + 1))}: ${slideName(slide)}`}
-                aria-current={slideIndex === index ? "true" : undefined}
-                onClick={() => navigate(slideIndex)}
-                className="grid h-6 w-6 place-items-center"
-              >
-                <span
-                  className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${
-                    slideIndex === index ? "w-5 bg-brand" : "w-1.5 bg-zinc-300"
-                  }`}
-                />
-              </button>
-            ))}
+            {slides.map((slide, slideIndex) => {
+              const active = slideIndex === index;
+              return (
+                <button
+                  key={slide.key}
+                  type="button"
+                  aria-label={`${t.goTo.replace("{n}", String(slideIndex + 1))}: ${slideName(slide)}`}
+                  aria-current={active ? "true" : undefined}
+                  onClick={() => show(slideIndex)}
+                  className="grid h-6 w-6 place-items-center"
+                >
+                  <span
+                    className={`relative block h-1.5 overflow-hidden rounded-full bg-zinc-300 transition-[width] duration-300 ${active ? "w-5" : "w-1.5"}`}
+                  >
+                    {active && <span key={`${index}-${autoplay}`} className={`absolute inset-0 bg-brand ${autoplay ? "hero-progress" : ""}`} />}
+                  </span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={toggleLabel}
+              className="ms-1 grid h-6 w-6 place-items-center rounded-full text-ink-soft transition-colors hover:text-ink"
+            >
+              {toggleIcon("h-3.5 w-3.5")}
+            </button>
           </div>
 
           {/* Larger screens: a labelled thumbnail per slide, then Pause / Play. */}
@@ -276,7 +364,7 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
                     type="button"
                     aria-label={`${t.goTo.replace("{n}", String(slideIndex + 1))}: ${slideName(slide)}`}
                     aria-current={active ? "true" : undefined}
-                    onClick={() => navigate(slideIndex)}
+                    onClick={() => show(slideIndex)}
                     className={`group relative flex min-w-0 items-center gap-2.5 overflow-hidden rounded-md border bg-white p-1.5 text-start transition-[border-color,box-shadow] duration-200 ${
                       active ? "border-ink shadow-sm" : "border-rule hover:border-zinc-400"
                     }`}
@@ -308,17 +396,15 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
                 );
               })}
             </div>
-            {canPlay && (
-              <button
-                type="button"
-                onClick={() => setStopped((value) => !value)}
-                aria-label={stopped ? t.play : t.pause}
-                title={stopped ? t.play : t.pause}
-                className="grid w-11 shrink-0 place-items-center rounded-md border border-rule bg-white text-ink transition-colors hover:border-ink"
-              >
-                {stopped ? <PlayIcon className="h-4 w-4 rtl:-scale-x-100" /> : <PauseIcon className="h-4 w-4" />}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={toggleLabel}
+              title={toggleLabel}
+              className="grid w-11 shrink-0 place-items-center rounded-md border border-rule bg-white text-ink transition-colors hover:border-ink"
+            >
+              {toggleIcon("h-4 w-4")}
+            </button>
           </div>
         </>
       )}
@@ -333,14 +419,14 @@ function ProductSlideBody({
   index,
   rise,
   zoom,
-  priority,
+  preload,
 }: {
   slide: ProductSlide;
   active: boolean;
   index: number;
   rise: string;
   zoom: boolean;
-  priority: boolean;
+  preload: boolean;
 }) {
   const copy = useCopy();
   const t = copy.hero;
@@ -348,71 +434,76 @@ function ProductSlideBody({
   const conditions = copy.conditions as Record<string, string>;
   const href = `${copy.base}/products/${slide.slug}`;
   const saving = slide.oldPrice && slide.oldPrice > slide.price ? slide.oldPrice - slide.price : 0;
+  const saveLabel = t.save.replace("{amount}", formatAED(saving));
+
+  // Grade, battery and low stock: on the photo on phones, beside the price on larger screens.
+  const chips: ReactNode = (
+    <>
+      <span
+        className={`rounded-sm px-1.5 py-0.5 text-[11px] font-extrabold uppercase rtl:tracking-normal ${
+          CONDITION_STYLES[slide.condition]?.replace(/ring-1 ring-\S+/g, "") ?? "bg-white text-ink"
+        }`}
+      >
+        {conditions[slide.condition] ?? slide.condition}
+      </span>
+      {slide.battery && (
+        <span className="inline-flex items-center gap-1 rounded-sm bg-white px-1.5 py-0.5 text-[11px] font-bold text-ink">
+          <BatteryIcon className="h-3.5 w-3.5" />
+          <span className="sr-only">{copy.store.battery.replace("{pct}", "")}</span>
+          <span dir="ltr">{slide.battery}</span>
+        </span>
+      )}
+      {slide.stock <= LOW_STOCK && (
+        <span className="inline-flex items-center gap-1 rounded-sm bg-white px-1.5 py-0.5 text-[11px] font-bold text-brand">
+          <FlameIcon className="h-3 w-3" />
+          {t.onlyLeft.replace("{n}", String(slide.stock))}
+        </span>
+      )}
+    </>
+  );
+
   return (
     <>
-      <div className="relative order-last min-h-[180px] overflow-hidden sm:min-h-0">
-        <Image
-          src={slide.image}
-          alt={slide.name}
-          fill
-          priority={priority}
-          sizes="(max-width: 640px) 34vw, (max-width: 1024px) 55vw, 520px"
-          className={`object-cover ${zoom ? "ken-burns" : ""}`}
-        />
-      </div>
+      <HeroPhoto src={slide.image} alt={slide.name} sizes={HERO_PHOTO_SIZES} preload={preload} zoom={zoom} className={HERO_PHOTO_BOX}>
+        <span className="absolute inset-x-2.5 bottom-2.5 flex flex-wrap gap-1.5 sm:hidden [&>*]:shadow-sm">{chips}</span>
+        {saving > 0 && (
+          <span className="absolute end-2.5 top-2.5 rounded-sm bg-brand px-2 py-0.5 text-[11px] font-bold text-white shadow-sm sm:hidden">
+            {saveLabel}
+          </span>
+        )}
+      </HeroPhoto>
 
-      <div key={active ? `on-${index}` : "off"} className="flex flex-1 flex-col justify-center px-4 py-4 sm:px-12 sm:py-6 lg:px-14">
+      <div key={active ? `on-${index}` : "off"} className="flex flex-1 flex-col justify-center px-4 pb-4 pt-3 sm:px-12 sm:py-6 lg:px-14">
         <p className={`${rise} truncate text-[11px] font-bold uppercase tracking-[0.16em] text-brand rtl:tracking-normal sm:text-xs`}>
           {slide.brand} · {categoryLabel(slide.category)}
         </p>
         <h2
-          className={`${rise} mt-1.5 line-clamp-3 text-lg font-extrabold leading-tight text-ink [--delay:70ms] [overflow-wrap:anywhere] rtl:text-right sm:mt-2 sm:line-clamp-2 sm:text-3xl lg:text-[38px]`}
+          className={`${rise} mt-1 line-clamp-2 text-[17px] font-extrabold leading-snug text-ink [--delay:70ms] [overflow-wrap:anywhere] rtl:text-right sm:mt-2 sm:text-3xl sm:leading-tight lg:text-[38px]`}
           dir="auto"
         >
           {slide.name}
         </h2>
-        <p className={`${rise} mt-2.5 flex flex-wrap items-center gap-1.5 [--delay:140ms] sm:mt-3`}>
-          <span
-            className={`rounded-sm px-1.5 py-0.5 text-[11px] font-extrabold uppercase rtl:tracking-normal ${
-              CONDITION_STYLES[slide.condition]?.replace(/ring-1 ring-\S+/g, "") ?? "bg-white text-ink"
-            }`}
-          >
-            {conditions[slide.condition] ?? slide.condition}
-          </span>
-          {slide.battery && (
-            <span className="inline-flex items-center gap-1 rounded-sm bg-white/80 px-1.5 py-0.5 text-[11px] font-bold text-ink">
-              <BatteryIcon className="h-3.5 w-3.5" />
-              <span className="sr-only">{copy.store.battery.replace("{pct}", "")}</span>
-              <span dir="ltr">{slide.battery}</span>
-            </span>
-          )}
-          {slide.stock <= LOW_STOCK && (
-            <span className="inline-flex items-center gap-1 rounded-sm bg-white/80 px-1.5 py-0.5 text-[11px] font-bold text-brand">
-              <FlameIcon className="h-3 w-3" />
-              {t.onlyLeft.replace("{n}", String(slide.stock))}
-            </span>
-          )}
-        </p>
-        <p className={`${rise} mt-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 [--delay:210ms] sm:mt-3`}>
-          <span className="text-lg font-extrabold text-ink sm:text-2xl">{formatAED(slide.price)}</span>
-          {saving > 0 && slide.oldPrice && (
-            <>
-              <span className="text-sm text-muted line-through">{formatAED(slide.oldPrice)}</span>
-              <span className="rounded-sm bg-brand px-2 py-0.5 text-xs font-bold text-white">
-                {t.save.replace("{amount}", formatAED(saving))}
-              </span>
-            </>
-          )}
-        </p>
-        <div className={`${rise} mt-4 flex flex-wrap items-center gap-4 [--delay:280ms] sm:mt-5`}>
-          <Link prefetch={false} href={href} className="btn-cta max-sm:min-h-10 max-sm:px-4 max-sm:text-xs">
+        <p className={`${rise} mt-3 hidden flex-wrap items-center gap-1.5 [--delay:140ms] sm:flex`}>{chips}</p>
+        {/* Phones: price and Shop now share one row. */}
+        <div className={`${rise} mt-2.5 flex items-center justify-between gap-2 [--delay:210ms] sm:mt-3 sm:block`}>
+          <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 sm:gap-x-2.5">
+            <span className="whitespace-nowrap text-lg font-extrabold text-ink sm:text-2xl">{formatAED(slide.price)}</span>
+            {saving > 0 && slide.oldPrice && (
+              <>
+                <span className="whitespace-nowrap text-xs text-muted line-through sm:text-sm">{formatAED(slide.oldPrice)}</span>
+                <span className="rounded-sm bg-brand px-2 py-0.5 text-xs font-bold text-white max-sm:hidden">{saveLabel}</span>
+              </>
+            )}
+          </p>
+          <Link prefetch={false} href={href} className="btn-cta min-h-10 shrink-0 px-3.5 text-xs tracking-[0.1em] sm:hidden">
             {t.shopNow}
           </Link>
-          <Link
-            prefetch={false}
-            href={`${copy.base}/shop`}
-            className="group hidden items-center gap-1 text-sm font-bold text-ink hover:text-brand sm:inline-flex"
-          >
+        </div>
+        <div className={`${rise} mt-5 hidden flex-wrap items-center gap-4 [--delay:280ms] sm:flex`}>
+          <Link prefetch={false} href={href} className="btn-cta">
+            {t.shopNow}
+          </Link>
+          <Link prefetch={false} href={`${copy.base}/shop`} className="group inline-flex items-center gap-1 text-sm font-bold text-ink hover:text-brand">
             {t.shopAll}
             <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
           </Link>

@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "@/components/image";
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
+import { HeroPhoto } from "@/components/hero-photo";
 import type { BannerTheme, CampaignBanner } from "@/lib/banner-config";
 
 /*
@@ -12,6 +12,20 @@ import type { BannerTheme, CampaignBanner } from "@/lib/banner-config";
  */
 
 export type CountdownLabels = { endsIn: string; days: string; hours: string; mins: string; secs: string };
+
+/**
+ * A slide's layout: on phones the photo sits on top of the text; from the
+ * small-tablet width up it sits beside the text, on the end side.
+ */
+export function heroSlideLayout(hasImage: boolean): string {
+  return `flex flex-col sm:grid ${hasImage ? "sm:grid-cols-[1fr_1.1fr]" : "sm:grid-cols-1"}`;
+}
+
+/** The photo's box within a slide (see `heroSlideLayout`). */
+export const HERO_PHOTO_BOX = "aspect-video shrink-0 sm:order-last sm:aspect-auto";
+
+/** How wide the photo is drawn: the phone card's width, half the banner, or its fixed desktop size. */
+export const HERO_PHOTO_SIZES = "(max-width: 639px) 86vw, (max-width: 1023px) 52vw, 520px";
 
 /** The banner's background and whether its text is light-on-dark. */
 export function campaignSurface(theme: BannerTheme, rtl: boolean): { style: CSSProperties; dark: boolean } {
@@ -104,7 +118,7 @@ export function CampaignSlideBody({
   labels,
   rise = "",
   zoom = false,
-  priority = false,
+  preload = false,
   preview = false,
 }: {
   banner: Omit<CampaignBanner, "id">;
@@ -114,7 +128,8 @@ export function CampaignSlideBody({
   rise?: string;
   /** Slow zoom on the photo while the slide shows. */
   zoom?: boolean;
-  priority?: boolean;
+  /** The first slide's photo: fetched from the page head. */
+  preload?: boolean;
   /** Admin preview: the button doesn't navigate. */
   preview?: boolean;
 }) {
@@ -125,19 +140,9 @@ export function CampaignSlideBody({
   return (
     <>
       {banner.image && (
-        // Beside the text on every screen (on the end side), so phone cards stay short.
-        <div className="relative order-last min-h-[180px] overflow-hidden sm:min-h-0">
-          <Image
-            src={banner.image}
-            alt=""
-            fill
-            priority={priority}
-            sizes="(max-width: 640px) 34vw, (max-width: 1024px) 55vw, 520px"
-            className={`object-cover ${zoom ? "ken-burns" : ""}`}
-          />
-        </div>
+        <HeroPhoto src={banner.image} alt="" sizes={HERO_PHOTO_SIZES} preload={preload} zoom={zoom} className={HERO_PHOTO_BOX} />
       )}
-      <div className={`relative flex flex-1 flex-col justify-center px-4 py-5 sm:px-12 sm:py-6 lg:px-14 ${dark ? "text-white" : "text-ink"}`}>
+      <div className={`relative flex flex-1 flex-col justify-center px-4 py-4 sm:px-12 sm:py-6 lg:px-14 ${dark ? "text-white" : "text-ink"}`}>
         {!banner.image && (
           // A soft ring motif so a text-only banner doesn't look empty.
           <span

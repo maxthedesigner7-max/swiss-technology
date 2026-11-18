@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useState, type ChangeEvent } from "react";
 import { CategoryImageField } from "@/components/admin/category-image-field";
-import { CampaignSlideBody, campaignSurface } from "@/components/campaign-slide";
+import { CampaignSlideBody, campaignSurface, heroSlideLayout } from "@/components/campaign-slide";
 import Image from "@/components/image";
 import { SparkleIcon } from "@/components/icons";
 import { dictionaries } from "@/i18n/copy";
@@ -124,7 +124,7 @@ export function BannerForm({ initial, cancelHref }: { initial: BannerFormValues;
         </div>
         <div
           dir={ar ? "rtl" : "ltr"}
-          className={`relative isolate grid h-[260px] overflow-hidden rounded-lg ${preview.image ? "grid-cols-[1fr_1.1fr]" : "grid-cols-1"}`}
+          className={`relative isolate overflow-hidden rounded-lg sm:h-[340px] ${heroSlideLayout(Boolean(preview.image))}`}
           style={surface.style}
         >
           <CampaignSlideBody banner={preview} ctaFallback={hero.shopNow} labels={hero} preview />
