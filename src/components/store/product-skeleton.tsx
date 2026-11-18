@@ -5,7 +5,7 @@
  */
 export function ProductPageSkeleton() {
   return (
-    <div aria-busy="true" aria-live="polite">
+    <div aria-busy="true" aria-live="polite" className="min-h-screen">
       <div className="container-page pt-4">
         <span className="skeleton block h-3.5 w-56" />
       </div>

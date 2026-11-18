@@ -31,6 +31,7 @@ import {
 } from "@/lib/customer-auth";
 import { phoneKey } from "@/lib/customers";
 import { prisma } from "@/lib/db";
+import { looksLikeBot } from "@/lib/bot-check";
 import { FIELD_LIMITS, tooLongMessage } from "@/lib/form-limits";
 import { mailConfigured, sendMail } from "@/lib/mailer";
 import { referenceCandidates } from "@/lib/order-reference";
@@ -81,6 +82,8 @@ export async function registerAction(_prev: AccountFormState, formData: FormData
   const values = { name, phone, email };
   const fail = (error: string): AccountFormState => ({ error, values });
 
+  // A script filled the hidden field or sent the form instantly: no account, and a plain "try later".
+  if (looksLikeBot(formData)) return fail(m.tooMany(5));
   if (name.length < 2) return fail(m.nameRequired);
   if (!phone) return fail(m.phoneRequired);
   if (phoneKey(phone).length < 7 || phone.replace(/\D/g, "").length > 15) return fail(m.phoneInvalid);

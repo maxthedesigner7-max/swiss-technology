@@ -54,3 +54,13 @@ export function formatDelta(value: number): string {
   }
   return `${arrow} ${Math.abs(value)}%`;
 }
+
+/**
+ * Keeps a phone number or an order reference reading left to right inside an
+ * Arabic sentence. Without it the groups of a number such as +971 56 789 4691
+ * come out in reverse. Wraps the text in Unicode left-to-right isolates, which
+ * are invisible and harmless in English text, HTML, email and WhatsApp.
+ */
+export function ltr(text: string): string {
+  return `${String.fromCharCode(0x2066)}${text}${String.fromCharCode(0x2069)}`;
+}

@@ -255,7 +255,9 @@ export function AdminShell({
           </div>
         </header>
 
-        {children}
+        <main id="admin-main" className="min-w-0 flex-1">
+          {children}
+        </main>
       </div>
 
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} links={paletteLinks} />

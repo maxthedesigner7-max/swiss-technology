@@ -43,7 +43,7 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
   const categoryLabel = useCategoryLabel();
 
   const heading = "text-sm font-bold text-ink";
-  const link = "text-sm text-ink-soft transition hover:text-brand";
+  const link = "block py-[5px] text-sm text-ink-soft transition hover:text-brand";
   const moreHrefs = [`${base}/bulk-orders`, `${base}/track`, MAPS_DIRECTIONS_URL];
   const onHome = pathname === `${base}/` || pathname === base || pathname === "/";
 
@@ -73,7 +73,7 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
 
       <div className="container-page grid grid-cols-1 py-4 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 sm:py-10 lg:grid-cols-[1fr_1fr_1fr_1.15fr_1.35fr]">
         <FooterGroup title={copy.footer.shop}>
-          <ul className="space-y-3">
+          <ul>
             {categories.slice(0, 6).map((category) => (
               <li key={category.key}>
                 <Link prefetch={false} href={`${base}/shop?category=${category.key}`} className={link}>
@@ -95,7 +95,7 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
         </FooterGroup>
 
         <FooterGroup title={t.customerCare}>
-          <ul className="space-y-3">
+          <ul>
             <li>
               <Link prefetch={false} href={`${base}/track`} className={link}>
                 {copy.nav.track}
@@ -130,7 +130,7 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
         </FooterGroup>
 
         <FooterGroup title={copy.footer.company}>
-          <ul className="space-y-3">
+          <ul>
             <li>
               <Link prefetch={false} href={`${base}/about`} className={link}>
                 {copy.footer.aboutUs}
@@ -169,7 +169,7 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
         </FooterGroup>
 
         <div className="pt-6 sm:pt-0">
-          <h3 className={heading}>{t.findUs}</h3>
+          <h2 className={heading}>{t.findUs}</h2>
           <ul className="mt-4 space-y-3 text-sm text-ink-soft">
             <li>
               <a href={MAPS_PLACE_URL} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2.5 hover:text-brand">
@@ -273,7 +273,7 @@ function FooterGroup({ title, children }: { title: string; children: React.React
         <div className="pb-4">{children}</div>
       </details>
       <div className="max-sm:hidden">
-        <h3 className="text-sm font-bold text-ink">{title}</h3>
+        <h2 className="text-sm font-bold text-ink">{title}</h2>
         <div className="mt-4">{children}</div>
       </div>
     </>

@@ -20,7 +20,7 @@ export type ProductLite = {
 
 export type MenuCategory = {
   key: string;
-  /** Listings in this category. */
+  /** Devices in this category that can be bought. */
   count: number;
   /** Lowest price in the category, or null when it is empty. */
   fromPrice: number | null;
@@ -68,7 +68,8 @@ export function buildMenu(products: ProductView[], categories: CategoryInfo[]): 
   return categories
     .filter((category) => category.visible)
     .map((category) => {
-      const items = products.filter((product) => product.category === category.key);
+      // Only devices that can be bought: the counts, prices and brands the menu shows must match what the shop lists.
+      const items = products.filter((product) => product.category === category.key && product.stock > 0);
       return {
         key: category.key,
         count: items.length,

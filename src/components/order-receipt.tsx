@@ -5,7 +5,7 @@ import { CheckIcon, WhatsAppIcon } from "@/components/icons";
 import { PrintReceiptButton } from "@/components/print-receipt-button";
 import { dictionaries, type Locale } from "@/i18n/copy";
 import { prisma } from "@/lib/db";
-import { formatAED } from "@/lib/format";
+import { formatAED, ltr } from "@/lib/format";
 import { orderTracking } from "@/lib/order-tracking";
 import { receiptKeyMatches } from "@/lib/receipt";
 import { getStoreSettings } from "@/lib/settings";
@@ -76,7 +76,7 @@ export async function OrderReceipt({
   const paymentMethods = t.paymentMethods as Record<string, string>;
   const paymentStatuses = t.paymentStatuses as Record<string, string>;
   const fill = (text: string) =>
-    text.replace("{phone}", settings.phone).replace("{reference}", order.reference);
+    text.replace("{phone}", ltr(settings.phone)).replace("{reference}", ltr(order.reference));
 
   return (
     <div className="container-page py-10 print:py-0">

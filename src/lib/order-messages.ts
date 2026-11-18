@@ -1,3 +1,4 @@
+import { ltr } from "@/lib/format";
 import { MAPS_DIRECTIONS_URL, SITE } from "@/lib/site";
 
 /**
@@ -158,7 +159,7 @@ export function buildOrderMessage(
             items,
             `الإجمالي: ${total} درهم`,
             "",
-            `سنؤكد معك تفاصيل ${deliveryPhrase(data.fulfillment, "ar")} قريبًا. لأي سؤال راسلنا على واتساب: ${SITE.phone}`,
+            `سنؤكد معك تفاصيل ${deliveryPhrase(data.fulfillment, "ar")} قريبًا. لأي سؤال راسلنا على واتساب: ${ltr(SITE.phone)}`,
             ...receiptLines(data, "ar"),
           ].join("\n"),
         };
@@ -206,7 +207,7 @@ export function buildOrderMessage(
           items,
           `Total: AED ${total}`,
           "",
-          `We'll confirm the ${deliveryPhrase(data.fulfillment, "en")} details shortly. Any questions, WhatsApp us: ${SITE.phone}`,
+          `We'll confirm the ${deliveryPhrase(data.fulfillment, "en")} details shortly. Any questions, WhatsApp us: ${ltr(SITE.phone)}`,
           ...receiptLines(data, "en"),
         ].join("\n"),
       };

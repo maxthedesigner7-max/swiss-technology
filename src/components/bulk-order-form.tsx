@@ -6,6 +6,7 @@ import { sendBulkRequest, type BulkFormState } from "@/lib/actions/storefront";
 import { BULK_LIMITS } from "@/lib/bulk-orders";
 import { FIELD_LIMITS } from "@/lib/form-limits";
 import { useCopy } from "@/i18n/provider";
+import { BotTrap } from "@/components/bot-trap";
 
 export function BulkOrderForm({ defaultProducts = "" }: { defaultProducts?: string }) {
   const copy = useCopy();
@@ -17,6 +18,7 @@ export function BulkOrderForm({ defaultProducts = "" }: { defaultProducts?: stri
   return (
     <form action={action} className="card p-5 sm:p-7">
       <input type="hidden" name="locale" value={copy.locale} />
+      <BotTrap />
       <h2 className="text-lg font-semibold text-ink">{t.formTitle}</h2>
       <p className="mt-1 text-sm text-muted">{t.formHint}</p>
 

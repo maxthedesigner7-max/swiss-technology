@@ -32,16 +32,20 @@ export function CartView({ settings }: { settings: StoreSettings }) {
 
   if (!ready) {
     return (
-      <div className="container-page py-10">
-        <div className="h-56 animate-pulse rounded-2xl border border-line bg-surface" />
+      <div className="container-page min-h-[30.75rem] py-16">
+        {/* The empty-cart card without its contents: the same box fills in once the cart is read. */}
+        <div
+          className="grid min-h-[22.75rem] place-items-center rounded-3xl border border-dashed border-line bg-gradient-to-b from-surface to-white px-6 py-20 text-center"
+          aria-hidden="true"
+        />
       </div>
     );
   }
 
   if (lines.length === 0) {
     return (
-      <div className="container-page py-16">
-        <div className="grid place-items-center rounded-3xl border border-dashed border-line bg-gradient-to-b from-surface to-white px-6 py-20 text-center">
+      <div className="container-page min-h-[30.75rem] py-16">
+        <div className="grid min-h-[22.75rem] place-items-center rounded-3xl border border-dashed border-line bg-gradient-to-b from-surface to-white px-6 py-20 text-center">
           <span className="animate-float grid h-14 w-14 place-items-center rounded-2xl bg-white text-brand shadow-lg shadow-ink/10 ring-1 ring-line">
             <CartIcon className="h-5 w-5" />
           </span>
@@ -60,7 +64,7 @@ export function CartView({ settings }: { settings: StoreSettings }) {
 
   if (loading) {
     return (
-      <div className="container-page py-10">
+      <div className="container-page min-h-[30.75rem] py-10">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
           <div className="space-y-3">
             {Array.from({ length: Math.min(lines.length, 3) }).map((_, index) => (
@@ -75,8 +79,8 @@ export function CartView({ settings }: { settings: StoreSettings }) {
 
   if (error) {
     return (
-      <div className="container-page py-16">
-        <div className="grid place-items-center rounded-3xl border border-dashed border-line bg-gradient-to-b from-surface to-white px-6 py-20 text-center">
+      <div className="container-page min-h-[30.75rem] py-16">
+        <div className="grid min-h-[22.75rem] place-items-center rounded-3xl border border-dashed border-line bg-gradient-to-b from-surface to-white px-6 py-20 text-center">
           <h2 className="text-base font-semibold text-ink">{copy.cart.loadError}</h2>
           <p className="mt-1 max-w-sm text-sm text-muted">{copy.cart.loadErrorHint}</p>
           <button type="button" onClick={retry} className="btn btn-outline mt-5">
@@ -88,7 +92,7 @@ export function CartView({ settings }: { settings: StoreSettings }) {
   }
 
   return (
-    <div className="container-page py-10">
+    <div className="container-page min-h-[30.75rem] py-10">
       <div className="mb-6 flex items-center justify-between gap-4">
         <p className="text-sm text-muted">
           <strong className="font-semibold text-ink">{itemCount}</strong>{" "}

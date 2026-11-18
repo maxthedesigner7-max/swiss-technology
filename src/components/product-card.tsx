@@ -110,9 +110,11 @@ export function ProductCard({
             <span dir="ltr">{battery}</span>
           </span>
         )}
-        {product.stock === 1 && (
+        {/* Most listings are one-of-a-kind used devices, so "only 1 left" would sit on nearly every card
+            and say nothing. The badge is for real scarcity: two or three units. */}
+        {product.stock > 1 && product.stock <= 3 && (
           <span className="rounded-sm bg-ink px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white rtl:tracking-normal">
-            {t.onlyOne}
+            {t.onlyFew.replace("{n}", String(product.stock))}
           </span>
         )}
       </div>

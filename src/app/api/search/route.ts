@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getVisibleCategories } from "@/lib/categories";
 import { categoryLabelIn } from "@/lib/category-list";
 import { getAllActiveProducts } from "@/lib/queries";
+import { CATEGORY_EXTRAS } from "@/lib/search-aliases";
+import { matchesLabels, parseQuery } from "@/lib/search";
 import { filterProducts, parseShopParams } from "@/lib/shop-filters";
 import { toLite } from "@/lib/store-menu";
 
@@ -27,21 +29,20 @@ export async function GET(request: Request) {
   const [all, categories] = await Promise.all([getAllActiveProducts(), getVisibleCategories()]);
   const visible = new Set(categories.map((category) => category.key));
   const listed = all.filter((product) => visible.has(product.category));
-  const matches = filterProducts(listed, parseShopParams({ q }));
-  const needle = q.toLocaleLowerCase();
+  const matches = filterProducts(listed, parseShopParams({ q }), { categories });
+  const query = parseQuery(q);
 
   const suggestions: SearchSuggestion[] = [];
   for (const category of categories) {
-    const label = categoryLabelIn(categories, category.key, lang);
-    const english = category.name.toLocaleLowerCase();
-    if (label.toLocaleLowerCase().includes(needle) || english.includes(needle)) {
-      const count = listed.filter((product) => product.category === category.key).length;
-      if (count > 0) suggestions.push({ kind: "category", key: category.key, label, count });
+    const count = listed.filter((product) => product.category === category.key && product.stock > 0).length;
+    if (count === 0) continue;
+    if (matchesLabels(query, [category.name, category.nameAr, ...(CATEGORY_EXTRAS[category.key] ?? [])])) {
+      suggestions.push({ kind: "category", key: category.key, label: categoryLabelIn(categories, category.key, lang), count });
     }
   }
   const brandCounts = new Map<string, number>();
   for (const product of listed) {
-    if (product.brand.toLocaleLowerCase().includes(needle)) {
+    if (product.stock > 0 && matchesLabels(query, [product.brand])) {
       brandCounts.set(product.brand, (brandCounts.get(product.brand) ?? 0) + 1);
     }
   }
@@ -49,7 +50,7 @@ export async function GET(request: Request) {
     suggestions.push({ kind: "brand", name, count });
   }
 
-  // In-stock listings first; the shop's search already keeps newest-first order.
+  // In-stock listings first, each group best match first.
   const ranked = [...matches.filter((product) => product.stock > 0), ...matches.filter((product) => product.stock <= 0)];
 
   return NextResponse.json(

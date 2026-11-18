@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { BotTrap } from "@/components/bot-trap";
 import { reserveProduct, type FormState } from "@/lib/actions/storefront";
 import { FIELD_LIMITS } from "@/lib/form-limits";
 import { useCopy } from "@/i18n/provider";
@@ -30,6 +31,7 @@ export function ReserveForm({ slug, productName }: { slug: string; productName: 
     <form action={action} className="card p-5">
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="locale" value={copy.locale} />
+      <BotTrap />
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-ink">{copy.forms.reserveTitle.replace("{name}", productName)}</h3>

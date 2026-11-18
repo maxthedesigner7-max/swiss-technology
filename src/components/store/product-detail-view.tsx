@@ -30,7 +30,7 @@ import { BatteryMeter, ConditionNote } from "@/components/storefront-sections";
 import { WishlistButton } from "@/components/wishlist-button";
 import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
 import { categoryLabeler } from "@/lib/categories";
-import { formatAED } from "@/lib/format";
+import { formatAED, ltr } from "@/lib/format";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { getRelatedProducts, type ProductView } from "@/lib/queries";
 import { absoluteUrl } from "@/lib/seo";
@@ -51,6 +51,9 @@ const LABELS = {
     saveAmount: "You save {amount}",
     chat: "Chat on WhatsApp",
     outOfStock: "Out of stock",
+    notifyMe: "Tell me when a similar device arrives",
+    share: "Share this device on WhatsApp",
+    was: "Was",
     bulk: "Buying 5 or more? Request a bulk quote",
     orCall: "or call {phone}",
     warranty: "Up to 6 months hardware & software warranty",
@@ -94,6 +97,9 @@ const LABELS = {
     saveAmount: "توفّر {amount}",
     chat: "تواصل عبر واتساب",
     outOfStock: "غير متوفر",
+    notifyMe: "نبّهني عند وصول جهاز مشابه",
+    share: "شارك هذا الجهاز عبر واتساب",
+    was: "كان",
     bulk: "تشتري 5 قطع أو أكثر؟ اطلب عرض سعر للجملة",
     orCall: "أو اتصل على {phone}",
     warranty: "ضمان حتى 6 أشهر على الأجهزة والبرمجيات",
@@ -245,19 +251,33 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
     },
   };
 
+  // Shoppers pass links around on WhatsApp: a one-tap share with the name, price and address.
+  const shareHref = `https://wa.me/?text=${encodeURIComponent(`${product.name} (${formatAED(product.price)}) | ${settings.storeName}\n${productUrl}`)}`;
+
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: l.home, item: absoluteUrl(`${base}/`) },
+      { "@type": "ListItem", position: 2, name: category, item: absoluteUrl(`${base}/shop?category=${product.category}`) },
+      { "@type": "ListItem", position: 3, name: product.name, item: productUrl },
+    ],
+  };
+
   const service = "flex items-center gap-3 text-sm text-ink-soft";
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }} />
 
       <div className="container-page pt-4">
         <nav className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted" aria-label="Breadcrumb">
-          <Link prefetch={false} href={`${base}/`} className="hover:text-brand">
+          <Link prefetch={false} href={`${base}/`} className="py-1 hover:text-brand">
             {l.home}
           </Link>
           <span aria-hidden="true">/</span>
-          <Link prefetch={false} href={`${base}/shop?category=${product.category}`} className="hover:text-brand">
+          <Link prefetch={false} href={`${base}/shop?category=${product.category}`} className="py-1 hover:text-brand">
             {category}
           </Link>
           <span aria-hidden="true">/</span>
@@ -296,7 +316,11 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
             {discount > 0 && <p className="deal-text">{fill(l.save, { n: discount })}</p>}
             <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
               <span className="text-2xl font-extrabold text-ink">{formatAED(product.price)}</span>
-              {discount > 0 && product.oldPrice && <span className="text-sm text-faint line-through">{formatAED(product.oldPrice)}</span>}
+              {discount > 0 && product.oldPrice && (
+                <span className="text-sm text-muted">
+                  {l.was} <span className="text-faint line-through">{formatAED(product.oldPrice)}</span>
+                </span>
+              )}
             </p>
           </div>
 
@@ -354,7 +378,11 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
               {discount > 0 && <p className="deal-text mt-4">{fill(l.save, { n: discount })}</p>}
               <p className={`flex flex-wrap items-baseline gap-x-2 ${discount > 0 ? "mt-1" : "mt-4"}`}>
                 <span className="text-[28px] font-extrabold leading-none text-ink">{formatAED(product.price)}</span>
-                {discount > 0 && product.oldPrice && <span className="text-sm text-faint line-through">{formatAED(product.oldPrice)}</span>}
+                {discount > 0 && product.oldPrice && (
+                  <span className="text-sm text-muted">
+                    {l.was} <span className="text-faint line-through">{formatAED(product.oldPrice)}</span>
+                  </span>
+                )}
               </p>
               {discount > 0 && product.oldPrice && (
                 <p className="mt-1.5 text-xs font-semibold text-deal">{fill(l.saveAmount, { amount: formatAED(product.oldPrice - product.price) })}</p>
@@ -388,7 +416,9 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
               {product.stock > 0 ? (
                 <ReserveForm slug={product.slug} productName={product.name} />
               ) : (
-                <span className="btn btn-outline cursor-not-allowed opacity-60">{l.outOfStock}</span>
+                <a href="#inquiry" className="btn btn-primary">
+                  {l.notifyMe}
+                </a>
               )}
             </div>
 
@@ -401,9 +431,13 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
                 <UsersIcon className="h-4 w-4" />
                 {l.bulk}
               </Link>
+              <a href={shareHref} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline">
+                <WhatsAppIcon className="h-4 w-4" />
+                {l.share}
+              </a>
               <a href={`tel:${SITE.phoneHref}`} className="flex items-center gap-1.5 text-xs text-muted hover:text-brand">
                 <PhoneIcon className="h-3.5 w-3.5" />
-                {fill(l.orCall, { phone: SITE.phone })}
+                {fill(l.orCall, { phone: ltr(SITE.phone) })}
               </a>
             </div>
           </div>
@@ -468,7 +502,7 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
             })}
           </div>
         </div>
-        <InquiryForm productId={product.id} productName={product.name} />
+        <InquiryForm productId={product.id} productName={product.name} variant={product.stock > 0 ? "ask" : "notify"} />
       </div>
 
       {related.length > 0 && (

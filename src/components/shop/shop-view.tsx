@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categoryIcon, CloseIcon, FilterIcon, GridIcon, PackageIcon } from "@/components/icons";
+import { categoryIcon, CloseIcon, FilterIcon, GridIcon, PackageIcon, WhatsAppIcon } from "@/components/icons";
 import { ProductCard } from "@/components/product-card";
 import { FilterDrawer } from "@/components/shop/filter-drawer";
 import { activeChips, FilterPanel } from "@/components/shop/filter-panel";
@@ -19,6 +19,7 @@ import {
 } from "@/lib/shop-filters";
 import { getVisibleCategories } from "@/lib/categories";
 import { categoryLabelIn } from "@/lib/category-list";
+import { whatsappLink } from "@/lib/site";
 
 /** The shop page, shared by the English and Arabic storefronts. */
 export async function ShopView({ locale, params }: { locale: Locale; params: ShopSearchParams }) {
@@ -28,8 +29,9 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
   const filters = parseShopParams(params);
 
   const [all, categories] = await Promise.all([getAllActiveProducts(), getVisibleCategories()]);
-  const facets = buildFacets(all, filters, categories.map((category) => category.key));
-  const products = sortProducts(filterProducts(all, filters), filters.sort);
+  const searchContext = { categories };
+  const facets = buildFacets(all, filters, categories.map((category) => category.key), searchContext);
+  const products = sortProducts(filterProducts(all, filters, searchContext), filters.sort);
   // Devices that can be bought come first and are the ones counted; sold-out
   // listings follow under "Recently sold", whatever the sort.
   const { available, sold } = splitByStock(products);
@@ -46,11 +48,11 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
     <>
       <div className="container-page pt-4">
         <nav className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted" aria-label="Breadcrumb">
-          <Link href={`${base}/`} className="transition hover:text-brand">
+          <Link href={`${base}/`} className="py-1 transition hover:text-brand">
             {copy.nav.home}
           </Link>
           <span aria-hidden="true">/</span>
-          <Link href={`${base}/shop`} className={filters.category ? "transition hover:text-brand" : "text-brand"}>
+          <Link href={`${base}/shop`} className={filters.category ? "py-1 transition hover:text-brand" : "py-1 text-brand"}>
             {copy.nav.shop}
           </Link>
           {filters.category && (
@@ -159,14 +161,44 @@ export async function ShopView({ locale, params }: { locale: Locale; params: Sho
                 <span className="animate-float relative grid h-14 w-14 place-items-center rounded-2xl bg-white text-brand shadow-lg shadow-ink/10 ring-1 ring-line">
                   <PackageIcon />
                 </span>
-                <h2 className="relative mt-4 text-base font-semibold text-ink">{t.noResults}</h2>
-                <p className="relative mt-1 max-w-sm text-sm text-muted">{t.noResultsHint}</p>
+                <h2 className="relative mt-4 text-base font-semibold text-ink" dir="auto">
+                  {filters.q ? t.noResultsFor.replace("{q}", filters.q) : t.noResults}
+                </h2>
+                <p className="relative mt-1 max-w-sm text-sm text-muted">{filters.q ? t.noResultsSearchHint : t.noResultsHint}</p>
+                {filters.q && (
+                  <div className="relative mt-4 flex flex-wrap justify-center gap-2">
+                    {categories
+                      .map((category) => ({ key: category.key, count: all.filter((product) => product.category === category.key && product.stock > 0).length }))
+                      .filter((category) => category.count > 0)
+                      .map((category) => (
+                        <Link
+                          key={category.key}
+                          href={shopHref(base, { ...clearedFilters(filters), category: category.key })}
+                          className="rounded-full border border-rule bg-white px-4 py-2 text-[13px] font-semibold text-ink transition hover:border-ink"
+                        >
+                          {categoryLabel(category.key)} <span className="text-xs font-medium text-muted">{category.count}</span>
+                        </Link>
+                      ))}
+                  </div>
+                )}
                 <Link href={shopHref(base, clearedFilters({ ...filters, category: undefined }))} className="btn btn-primary relative mt-5">
                   {t.resetFilters}
                 </Link>
+                {filters.q && (
+                  <a
+                    href={whatsappLink(t.whatsappLooking.replace("{q}", filters.q))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="relative mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
+                  >
+                    <WhatsAppIcon className="h-4 w-4" />
+                    {t.askWhatsApp}
+                  </a>
+                )}
               </div>
             ) : (
               <>
+                <h2 className="sr-only">{copy.store.searchProducts}</h2>
                 {available.length > 0 && (
                   <div className="stagger-in mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-10 xl:grid-cols-4">
                     {available.map((product, index) => (

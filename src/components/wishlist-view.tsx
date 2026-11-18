@@ -15,7 +15,8 @@ export function WishlistView({ embedded = false }: { embedded?: boolean } = {}) 
   const { products, loading, error, retry } = useProductsBySlugs(slugs.join(","), ready);
 
   return (
-    <div className={embedded ? "pt-5" : "container-page py-10"}>
+    // A minimum height that fits the empty state, so the footer stays put while the saved list is read.
+    <div className={embedded ? "min-h-[22rem] pt-5" : "container-page min-h-[27.75rem] py-10"}>
       {ready && slugs.length > 0 && (
         <div className="mb-6 flex items-center justify-between gap-4">
           <p className="text-sm text-muted">

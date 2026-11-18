@@ -145,7 +145,7 @@ export function SupplierForm({
               type="checkbox"
               name="active"
               defaultChecked={values.active}
-              className="mt-0.5 h-4 w-4 rounded border-line accent-[#f10e0e]"
+              className="mt-0.5 h-4 w-4 rounded border-line accent-brand"
             />
             <span>
               <span className="block font-medium text-ink">Active supplier</span>

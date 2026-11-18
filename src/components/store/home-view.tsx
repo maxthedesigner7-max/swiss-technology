@@ -92,9 +92,9 @@ export async function HomeView({ locale }: { locale: Locale }) {
     {
       key: "all",
       label: t.shelfAll,
-      count: products.length,
+      count: inStock.length,
       href: `${base}/shop`,
-      cta: fill(t.seeAllDevices, { n: products.length }),
+      cta: fill(t.seeAllDevices, { n: inStock.length }),
       products: showcase(products, SHELF),
     },
     ...homeCategories.map((category) => ({
@@ -108,7 +108,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
   ].filter((tab) => tab.products.length > 0);
 
   const brandTally = new Map<string, number>();
-  for (const product of products) brandTally.set(product.brand, (brandTally.get(product.brand) ?? 0) + 1);
+  for (const product of inStock) brandTally.set(product.brand, (brandTally.get(product.brand) ?? 0) + 1);
   const brands = [...brandTally].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, BRANDS);
 
   return (
@@ -135,7 +135,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
 
       {brands.length > 0 && <Brands copy={copy} brands={brands} />}
 
-      <GradeGuide copy={copy} products={products} />
+      <GradeGuide copy={copy} products={inStock} />
 
       <StoreVisit copy={copy} />
 
@@ -242,7 +242,7 @@ function PriceDrops({ copy, deals, total, top }: { copy: Copy; deals: ProductVie
               <ChevronRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
             </Link>
           </div>
-          <Rail label={t.dealsTitle} variant="half" className="lg:mt-4">
+          <Rail label={t.dealsShelfLabel} variant="half" className="lg:mt-4">
             {deals.map((product) => (
               <ProductCard key={product.id} product={product} copy={copy} />
             ))}

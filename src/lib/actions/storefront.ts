@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { getActiveSale, withSale } from "@/lib/banners";
+import { looksLikeBot } from "@/lib/bot-check";
 import { BULK_LIMITS, BULK_SUBJECT_PREFIX } from "@/lib/bulk-orders";
 import { linkCustomer } from "@/lib/customers";
 import { prisma } from "@/lib/db";
@@ -36,6 +37,8 @@ async function formLimit(key: string, t: StorefrontMessages): Promise<string | n
 
 export async function sendInquiry(_prev: FormState, formData: FormData): Promise<FormState> {
   const t = storefrontMessages(messageLocale(formData.get("locale")));
+  // A script filled the hidden field or sent it instantly: say thanks and save nothing.
+  if (looksLikeBot(formData)) return { ok: true, message: t.inquirySent };
   const limited = await formLimit("inquiry", t);
   if (limited) return { ok: false, message: limited };
 
@@ -80,6 +83,7 @@ export async function sendInquiry(_prev: FormState, formData: FormData): Promise
 
 export async function reserveProduct(_prev: FormState, formData: FormData): Promise<FormState> {
   const t = storefrontMessages(messageLocale(formData.get("locale")));
+  if (looksLikeBot(formData)) return { ok: true, message: t.inquirySent };
   const limited = await formLimit("reservation", t);
   if (limited) return { ok: false, message: limited };
 
@@ -162,6 +166,7 @@ export async function sendBulkRequest(_prev: BulkFormState, formData: FormData):
     ),
   );
   const fail = (message: string): BulkFormState => ({ ok: false, message, values });
+  if (looksLikeBot(formData)) return { ok: true, message: t.bulkSent };
   const limited = await formLimit("bulk", t);
   if (limited) return fail(limited);
 

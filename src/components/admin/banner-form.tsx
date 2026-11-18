@@ -287,7 +287,7 @@ export function BannerForm({ initial, cancelHref }: { initial: BannerFormValues;
                 name="showCountdown"
                 checked={values.showCountdown}
                 onChange={(event) => setValues((current) => ({ ...current, showCountdown: event.target.checked }))}
-                className="mt-0.5 h-4 w-4 accent-[#f10e0e]"
+                className="mt-0.5 h-4 w-4 accent-brand"
               />
               <span>Show a countdown to the end</span>
             </label>
@@ -297,7 +297,7 @@ export function BannerForm({ initial, cancelHref }: { initial: BannerFormValues;
                 name="active"
                 checked={values.active}
                 onChange={(event) => setValues((current) => ({ ...current, active: event.target.checked }))}
-                className="mt-0.5 h-4 w-4 accent-[#f10e0e]"
+                className="mt-0.5 h-4 w-4 accent-brand"
               />
               <span>Switched on</span>
             </label>

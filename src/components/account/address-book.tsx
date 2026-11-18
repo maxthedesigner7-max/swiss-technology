@@ -91,7 +91,7 @@ function AddressForm({
             type="checkbox"
             name="isDefault"
             defaultChecked={state?.values?.isDefault === "on"}
-            className="h-4 w-4 accent-[#f10e0e]"
+            className="h-4 w-4 accent-brand"
           />
           {a.useAsDefault}
         </label>

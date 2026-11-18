@@ -161,11 +161,12 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
               <Link prefetch={false}
                 href={accountHref}
                 className="flex h-10 items-center gap-2 rounded-md px-1.5 hover:bg-white/10 lg:px-0 lg:hover:bg-transparent"
-                aria-label={account ? a.myAccount : a.signIn}
               >
                 <UserIcon className="h-6 w-6" />
+                {/* Below xl only the icon shows, so it carries the name; from xl the visible two lines are the name. */}
+                <span className="sr-only xl:hidden">{account ? a.myAccount : a.signIn}</span>
                 <span className="hidden flex-col leading-tight xl:flex">
-                  <span className="max-w-[9rem] truncate text-[11px] font-medium opacity-80">
+                  <span className="max-w-[9rem] truncate text-xs font-medium">
                     {account ? fillCopy(a.hello, { name: account.firstName }) : a.helloGuest}
                   </span>
                   <span className="text-sm font-bold">{account ? a.myAccount : a.signIn}</span>
@@ -384,7 +385,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
 function NoticeBar() {
   const t = useCopy().store;
   return (
-    <div className="container-page pt-2 print:hidden">
+    <aside aria-label={t.noticeLabel} className="container-page pt-2 print:hidden">
       <p className="rounded-md bg-notice px-3 py-1.5 text-center text-xs font-semibold leading-snug text-ink sm:hidden">{t.noticeShort}</p>
       <p className="hidden rounded-md bg-notice px-3 py-2 text-center text-[13px] leading-relaxed text-ink sm:block sm:text-[15px]">
         <span aria-hidden="true">👋 </span>
@@ -394,6 +395,6 @@ function NoticeBar() {
         </span>{" "}
         {t.noticeEnd}
       </p>
-    </div>
+    </aside>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BotTrap } from "@/components/bot-trap";
 import { useActionState, useState } from "react";
 import { ArrowRightIcon, EyeIcon, LockIcon, MailIcon } from "@/components/icons";
 import { accountCopy } from "@/i18n/account-copy";
@@ -122,7 +123,7 @@ export function LoginForm({ next }: { next: string }) {
         label={a.password}
         autoComplete="current-password"
         aside={
-          <Link href={`${copy.base}/account/forgot`} className="text-xs font-semibold text-brand hover:underline">
+          <Link href={`${copy.base}/account/forgot`} className="py-1.5 text-xs font-semibold text-brand hover:underline">
             {a.forgotPassword}
           </Link>
         }
@@ -158,6 +159,7 @@ export function RegisterForm({ next }: { next: string }) {
     <form action={action} className="space-y-4">
       <input type="hidden" name="locale" value={copy.locale} />
       <input type="hidden" name="next" value={next} />
+      <BotTrap />
 
       <div>
         <label className="label" htmlFor="register-name">
@@ -224,7 +226,7 @@ export function RegisterForm({ next }: { next: string }) {
       />
 
       <label className="flex items-start gap-3 rounded-lg border border-line p-3 text-sm text-ink-soft transition hover:border-faint">
-        <input type="checkbox" name="marketingConsent" className="mt-0.5 h-4 w-4 shrink-0 accent-[#f10e0e]" />
+        <input type="checkbox" name="marketingConsent" className="mt-0.5 h-4 w-4 shrink-0 accent-brand" />
         {a.marketing}
       </label>
 

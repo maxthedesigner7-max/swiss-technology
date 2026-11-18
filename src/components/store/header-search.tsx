@@ -4,9 +4,10 @@ import Image from "@/components/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { useCategories, useCategoryLabel } from "@/components/categories-provider";
-import { categoryIcon, CloseIcon, SearchIcon, TagIcon } from "@/components/icons";
+import { categoryIcon, CloseIcon, SearchIcon, TagIcon, WhatsAppIcon } from "@/components/icons";
 import { useCopy } from "@/i18n/provider";
 import { formatAED } from "@/lib/format";
+import { whatsappLink } from "@/lib/site";
 import type { MenuCategory, ProductLite } from "@/lib/store-menu";
 import type { SearchSuggestion } from "@/app/api/search/route";
 
@@ -25,15 +26,35 @@ function fill(template: string, values: Record<string, string | number>): string
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
 }
 
-/** The matched part of `text` in bold, like the big stores' search suggestions. */
+/** Every typed word that appears in `text`, in bold, like the big stores' search suggestions. */
 function Highlight({ text, q }: { text: string; q: string }) {
-  const at = q ? text.toLocaleLowerCase().indexOf(q.toLocaleLowerCase()) : -1;
-  if (at < 0) return <>{text}</>;
+  const words = [...new Set(q.toLocaleLowerCase().split(/\s+/).filter((word) => word.length >= 2))];
+  const lower = text.toLocaleLowerCase();
+  if (words.length === 0 || lower.length !== text.length) return <>{text}</>;
+  const marked = new Array<boolean>(text.length).fill(false);
+  for (const word of words) {
+    for (let at = lower.indexOf(word); at >= 0; at = lower.indexOf(word, at + word.length)) {
+      for (let i = at; i < at + word.length; i += 1) marked[i] = true;
+    }
+  }
+  if (!marked.includes(true)) return <>{text}</>;
+  const parts: { text: string; bold: boolean }[] = [];
+  for (let i = 0; i < text.length; i += 1) {
+    const last = parts[parts.length - 1];
+    if (last && last.bold === marked[i]) last.text += text[i];
+    else parts.push({ text: text[i], bold: marked[i] });
+  }
   return (
     <>
-      {text.slice(0, at)}
-      <strong className="font-bold text-ink">{text.slice(at, at + q.length)}</strong>
-      {text.slice(at + q.length)}
+      {parts.map((part, index) =>
+        part.bold ? (
+          <strong key={index} className="font-bold text-ink">
+            {part.text}
+          </strong>
+        ) : (
+          <span key={index}>{part.text}</span>
+        ),
+      )}
     </>
   );
 }
@@ -337,9 +358,43 @@ export function HeaderSearch({ menu, className = "" }: { menu: MenuCategory[]; c
             </div>
           )}
           {q.length >= 2 && fresh && fresh.total === 0 && fresh.suggestions.length === 0 && (
-            <p className="px-4 pb-3 text-sm text-muted" dir="auto">
-              {fill(t.searchNone, { q })}
-            </p>
+            <div className="px-4 pb-4">
+              <p className="text-sm font-semibold text-ink" dir="auto">
+                {fill(t.searchNone, { q })}
+              </p>
+              <p className="mt-1 text-xs text-muted">{t.searchTry}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {[...menu]
+                  .filter((entry) => entry.count > 0)
+                  .sort((a, b) => b.count - a.count)
+                  .slice(0, 4)
+                  .map((category) => {
+                    const href = `${base}/shop?category=${category.key}`;
+                    return (
+                      <a
+                        key={category.key}
+                        href={href}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          go(href);
+                        }}
+                        className="rounded-full border border-rule px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink"
+                      >
+                        {categoryLabel(category.key)}
+                      </a>
+                    );
+                  })}
+              </div>
+              <a
+                href={whatsappLink(fill(t.searchAskMessage, { q }))}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+                {t.searchAsk}
+              </a>
+            </div>
           )}
         </div>
       )}

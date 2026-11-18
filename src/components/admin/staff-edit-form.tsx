@@ -87,7 +87,7 @@ export function StaffEditForm({
                   type="checkbox"
                   name="active"
                   defaultChecked={member.active}
-                  className="mt-0.5 h-4 w-4 accent-[#f10e0e]"
+                  className="mt-0.5 h-4 w-4 accent-brand"
                 />
                 <span>
                   <span className="block text-sm font-semibold text-ink">Account is active</span>

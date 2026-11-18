@@ -39,6 +39,7 @@ import {
 } from "@/lib/site";
 import { useCart } from "@/lib/use-cart";
 import { useCopy } from "@/i18n/provider";
+import { StickySubmit } from "@/components/sticky-submit";
 import { FIELD_LIMITS } from "@/lib/form-limits";
 import { useProductsBySlugs } from "@/lib/use-products-by-slugs";
 
@@ -398,6 +399,18 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
       setDiscountPreview(result);
     });
   };
+
+  const submitLabel = pending ? (
+    <>
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
+      {copy.checkout.placingOrder}
+    </>
+  ) : (
+    <>
+      <ShieldCheckIcon className="h-4 w-4" />
+      {copy.checkout.placeOrderTotal.replace("{total}", formatAED(total))}
+    </>
+  );
 
   return (
     <div className="container-page py-8">
@@ -799,21 +812,12 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
 
           <div className="p-5 pt-4">
             <button
+              id="place-order"
               type="submit"
               className="btn-cta w-full"
               disabled={pending || missingItems || !paymentMethod}
             >
-              {pending ? (
-                <>
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
-                  {copy.checkout.placingOrder}
-                </>
-              ) : (
-                <>
-                  <ShieldCheckIcon className="h-4 w-4" />
-                  {copy.checkout.placeOrderTotal.replace("{total}", formatAED(total))}
-                </>
-              )}
+              {submitLabel}
             </button>
             <Link
               href={`${base}/cart`}
@@ -834,6 +838,11 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
             </p>
           </div>
         </aside>
+
+        {/* Phones: the same button pinned to the screen while the real one is out of sight. */}
+        <StickySubmit targetId="place-order" disabled={pending || missingItems || !paymentMethod}>
+          {submitLabel}
+        </StickySubmit>
       </form>
     </div>
   );

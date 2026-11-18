@@ -122,7 +122,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
                 type="checkbox"
                 name="deliveryEnabled"
                 defaultChecked={settings.deliveryEnabled}
-                className="mt-0.5 h-4 w-4 accent-[#f10e0e]"
+                className="mt-0.5 h-4 w-4 accent-brand"
               />
               <span>
                 <span className="block text-sm font-semibold text-ink">Door delivery</span>
@@ -193,7 +193,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
                 type="checkbox"
                 name="requireAccount"
                 defaultChecked={settings.requireAccount}
-                className="mt-0.5 h-4 w-4 accent-[#f10e0e]"
+                className="mt-0.5 h-4 w-4 accent-brand"
               />
               <span>
                 <span className="block text-sm font-semibold text-ink">Require an account to check out</span>
@@ -237,7 +237,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
                   type="checkbox"
                   name="codEnabled"
                   defaultChecked={settings.codEnabled}
-                  className="mt-0.5 h-4 w-4 accent-[#f10e0e]"
+                  className="mt-0.5 h-4 w-4 accent-brand"
                 />
                 <span>
                   <span className="block text-sm font-semibold text-ink">Cash on delivery</span>
@@ -249,7 +249,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
                   type="checkbox"
                   name="payInStoreEnabled"
                   defaultChecked={settings.payInStoreEnabled}
-                  className="mt-0.5 h-4 w-4 accent-[#f10e0e]"
+                  className="mt-0.5 h-4 w-4 accent-brand"
                 />
                 <span>
                   <span className="block text-sm font-semibold text-ink">Pay in store</span>
@@ -261,7 +261,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
                   type="checkbox"
                   name="bankTransferEnabled"
                   defaultChecked={settings.bankTransferEnabled}
-                  className="mt-0.5 h-4 w-4 accent-[#f10e0e]"
+                  className="mt-0.5 h-4 w-4 accent-brand"
                 />
                 <span>
                   <span className="block text-sm font-semibold text-ink">Bank transfer</span>

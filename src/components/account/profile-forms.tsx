@@ -79,7 +79,7 @@ export function ProfileForm({ defaults }: { defaults: ProfileDefaults }) {
               type="checkbox"
               name="marketingConsent"
               defaultChecked={defaults.marketingConsent}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-[#f10e0e]"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
             />
             {a.marketing}
           </label>

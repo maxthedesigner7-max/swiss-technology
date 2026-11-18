@@ -34,9 +34,12 @@ export function OrderStatusForm({
   status,
   statuses,
   className = "",
+  label = "Order status",
 }: {
   action: (formData: FormData) => void | Promise<void>;
   orderId: string;
+  /** Names the dropdown for screen readers and voice control, e.g. "Status of order SWT-4RMHK7". */
+  label?: string;
   status: string;
   statuses: readonly string[];
   className?: string;
@@ -64,6 +67,7 @@ export function OrderStatusForm({
       <input type="hidden" name="id" value={orderId} />
       <select
         name="status"
+        aria-label={label}
         defaultValue={status}
         disabled={locked}
         title={locked ? "Cancelled orders can't be re-opened" : undefined}

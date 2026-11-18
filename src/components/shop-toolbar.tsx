@@ -6,6 +6,7 @@ import { SearchIcon } from "@/components/icons";
 import { useCopy } from "@/i18n/provider";
 
 const SORTS = [
+  { value: "relevance", label: "bestMatch" },
   { value: "newest", label: "newest" },
   { value: "price-asc", label: "priceLow" },
   { value: "price-desc", label: "priceHigh" },
@@ -19,13 +20,19 @@ export function ShopToolbar({ children }: { children?: ReactNode }) {
   const base = copy.base;
   const router = useRouter();
   const params = useSearchParams();
-  const sort = params.get("sort") ?? "newest";
   const q = params.get("q") ?? "";
+  // While searching, the default order is best match; otherwise newest first.
+  const defaultSort = q ? "relevance" : "newest";
+  const sort = params.get("sort") ?? defaultSort;
+  const options = q ? SORTS : SORTS.filter((option) => option.value !== "relevance");
 
   function update(key: string, value: string) {
     const next = new URLSearchParams(params.toString());
-    if (value && !(key === "sort" && value === "newest")) next.set(key, value);
+    const nextQuery = key === "q" ? value : q;
+    if (key === "sort" ? value !== (nextQuery ? "relevance" : "newest") : value) next.set(key, value);
     else next.delete(key);
+    // A sort that only made sense with a search goes away when the search does.
+    if (key === "q" && !value && next.get("sort") === "relevance") next.delete("sort");
     const qs = next.toString();
     router.push(qs ? `${base}/shop?${qs}` : `${base}/shop`, { scroll: false });
   }
@@ -63,7 +70,7 @@ export function ShopToolbar({ children }: { children?: ReactNode }) {
             className="field w-full py-2.5 text-xs font-semibold text-ink sm:w-auto"
             aria-label={copy.shop.sort}
           >
-            {SORTS.map((option) => (
+            {options.map((option) => (
               <option key={option.value} value={option.value}>
                 {copy.shop[option.label]}
               </option>

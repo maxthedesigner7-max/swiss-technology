@@ -34,7 +34,7 @@ export function PermissionMatrix({
               value={module.key}
               defaultChecked={chosen.has(module.key)}
               disabled={disabled}
-              className="h-3.5 w-3.5 rounded border-line accent-[#f10e0e]"
+              className="h-3.5 w-3.5 rounded border-line accent-brand"
             />
             {module.label}
           </label>

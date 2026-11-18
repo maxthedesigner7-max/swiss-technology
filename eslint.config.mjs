@@ -16,6 +16,9 @@ const eslintConfig = defineConfig([
     "_reference/**",
     // Separate Vite project with its own tsconfig and lint setup.
     "interior-studio/**",
+    // Other checkouts of this repo (git worktrees, with their own builds) and release bundles.
+    ".claude/**",
+    "dist/**",
   ]),
   {
     rules: {

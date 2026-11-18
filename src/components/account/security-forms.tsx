@@ -102,7 +102,7 @@ export function CloseAccountForm() {
       <div className="mt-5 grid gap-4 sm:max-w-sm">
         <PasswordField id="close-password" name="password" label={a.closePassword} autoComplete="current-password" />
         <label className="flex items-start gap-2.5 text-sm text-ink-soft">
-          <input type="checkbox" name="confirm" className="mt-0.5 h-4 w-4 shrink-0 accent-[#f10e0e]" required />
+          <input type="checkbox" name="confirm" className="mt-0.5 h-4 w-4 shrink-0 accent-brand" required />
           {a.closeConfirm}
         </label>
       </div>

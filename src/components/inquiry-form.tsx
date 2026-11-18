@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { BotTrap } from "@/components/bot-trap";
 import { sendInquiry, type FormState } from "@/lib/actions/storefront";
 import { FIELD_LIMITS } from "@/lib/form-limits";
 import { useCopy } from "@/i18n/provider";
@@ -8,20 +9,26 @@ import { useCopy } from "@/i18n/provider";
 export function InquiryForm({
   productId,
   productName,
+  variant = "ask",
 }: {
   productId?: string;
   productName?: string;
+  /** "notify" is for a sold-out device: the same form, asking to be told when a similar one arrives. */
+  variant?: "ask" | "notify";
 }) {
   const copy = useCopy();
   const [state, action, pending] = useActionState<FormState, FormData>(sendInquiry, null);
+  const notify = variant === "notify";
 
   return (
-    <form action={action} className="card p-5 sm:p-6">
+    <form id="inquiry" action={action} className="card scroll-mt-28 p-5 sm:p-6">
       {productId && <input type="hidden" name="productId" value={productId} />}
       <input type="hidden" name="locale" value={copy.locale} />
+      <BotTrap />
+      {notify && productName && <input type="hidden" name="subject" value={copy.forms.notifySubject.replace("{name}", productName)} />}
 
-      <h2 className="text-base font-semibold text-ink">{copy.forms.inquiryTitle}</h2>
-      <p className="mt-1 text-sm text-muted">{copy.forms.inquiryHint}</p>
+      <h2 className="text-base font-semibold text-ink">{notify ? copy.forms.notifyTitle : copy.forms.inquiryTitle}</h2>
+      <p className="mt-1 text-sm text-muted">{notify ? copy.forms.notifyHint : copy.forms.inquiryHint}</p>
 
       {state?.ok ? (
         <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
@@ -83,7 +90,7 @@ export function InquiryForm({
               className="field resize-y"
               defaultValue={
                 productName
-                  ? copy.forms.inquiryAbout.replace('{name}', productName)
+                  ? (notify ? copy.forms.notifyAbout : copy.forms.inquiryAbout).replace("{name}", productName)
                   : ""
               }
               placeholder={copy.forms.messagePlaceholder}
@@ -96,7 +103,7 @@ export function InquiryForm({
           )}
 
           <button type="submit" className="btn btn-primary mt-4 w-full" disabled={pending}>
-            {pending ? copy.forms.sending : copy.forms.sendInquiry}
+            {pending ? copy.forms.sending : notify ? copy.forms.notifySend : copy.forms.sendInquiry}
           </button>
         </>
       )}

@@ -361,11 +361,12 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
             <div className="grid min-w-0 flex-1 gap-2" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
               {slides.map((slide, slideIndex) => {
                 const active = slideIndex === index;
+                const detail = slide.kind === "product" ? formatAED(slide.price) : (slide.eyebrow ?? slide.ctaLabel ?? t.shopNow);
                 return (
                   <button
                     key={slide.key}
                     type="button"
-                    aria-label={`${t.goTo.replace("{n}", String(slideIndex + 1))}: ${slideName(slide)}`}
+                    aria-label={`${t.goTo.replace("{n}", String(slideIndex + 1))}: ${slideName(slide)} ${detail}`}
                     aria-current={active ? "true" : undefined}
                     onClick={() => show(slideIndex)}
                     className={`group relative flex min-w-0 items-center gap-2.5 overflow-hidden rounded-md border bg-white p-1.5 text-start transition-[border-color,box-shadow] duration-200 ${
@@ -385,10 +386,8 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
                     <span className="hidden min-w-0 md:block">
                       <span className={`block truncate text-xs font-bold rtl:text-right ${active ? "text-ink" : "text-ink-soft"}`} dir="auto">
                         {slideName(slide)}
-                      </span>
-                      <span className="block truncate text-xs text-muted">
-                        {slide.kind === "product" ? formatAED(slide.price) : (slide.eyebrow ?? slide.ctaLabel ?? t.shopNow)}
-                      </span>
+                      </span>{" "}
+                      <span className="block truncate text-xs text-muted">{detail}</span>
                     </span>
                     <span className="absolute inset-x-0 bottom-0 h-[3px]" aria-hidden="true">
                       {active && (

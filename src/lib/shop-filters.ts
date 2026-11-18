@@ -1,6 +1,7 @@
 import type { ProductView } from "@/lib/queries";
 import { CONDITIONS, inPriceBand, priceBand, PRICE_BANDS, type PriceBandKey } from "@/lib/site";
 import { processorFamily, ramKey, ramSize } from "@/lib/pc-specs";
+import { parseQuery, searchFilter, searchScore, type SearchContext } from "@/lib/search";
 import { batteryPercent } from "@/lib/storefront";
 
 /**
@@ -13,7 +14,8 @@ import { batteryPercent } from "@/lib/storefront";
  * counts beside every option are worked out in memory from one query.
  */
 
-export const SHOP_SORTS = ["newest", "price-asc", "price-desc", "popular", "discount"] as const;
+// "relevance" (best match) is the default while a search is active, "newest" otherwise.
+export const SHOP_SORTS = ["relevance", "newest", "price-asc", "price-desc", "popular", "discount"] as const;
 export type ShopSort = (typeof SHOP_SORTS)[number];
 
 export const BATTERY_FLOORS = [95, 90, 85, 80] as const;
@@ -63,7 +65,7 @@ export function parseShopParams(params: ShopSearchParams): ShopFilters {
   return {
     category: one(params.category) || undefined,
     q: one(params.q) || undefined,
-    sort: SHOP_SORTS.includes(sort) ? sort : "newest",
+    sort: SHOP_SORTS.includes(sort) ? sort : one(params.q) ? "relevance" : "newest",
     // A custom range replaces the preset bands.
     price: min === undefined && max === undefined && priceBand(price) ? (price as PriceBandKey) : undefined,
     min,
@@ -100,7 +102,9 @@ export function shopHref(base: string, filters: ShopFilters): string {
   set("battery", filters.battery);
   if (filters.inStock) params.set("stock", "1");
   if (filters.deals) params.set("deals", "1");
-  if (filters.sort !== "newest") params.set("sort", filters.sort);
+  // The default sort is left out of the address: best match while searching, newest otherwise.
+  const sort = !filters.q && filters.sort === "relevance" ? "newest" : filters.sort;
+  if (sort !== (filters.q ? "relevance" : "newest")) params.set("sort", sort);
   const qs = params.toString();
   return qs ? `${base}/shop?${qs}` : `${base}/shop`;
 }
@@ -207,27 +211,15 @@ export function discountPercent(product: ProductView): number {
     : 0;
 }
 
-function matchesSearch(product: ProductView, q: string): boolean {
-  const needle = q.toLowerCase();
-  return [
-    product.name,
-    product.brand,
-    product.description,
-    product.color,
-    product.colorAr,
-    product.storage,
-    product.processor,
-    product.ram,
-    product.graphics,
-    product.screen,
-  ]
-    .some((field) => field?.toLowerCase().includes(needle));
+/** The search box's test for one device, worked out once for a whole list (see `searchFilter`). */
+function searchTest(all: ProductView[], f: ShopFilters, context?: SearchContext): (product: ProductView) => boolean {
+  return f.q ? searchFilter(all, parseQuery(f.q), context) : () => true;
 }
 
 /** Whether a product passes every filter, ignoring `skip` (used for that facet's own counts). */
-function matches(product: ProductView, f: ShopFilters, skip?: Facet): boolean {
+function matches(product: ProductView, f: ShopFilters, skip: Facet | undefined, passSearch: (product: ProductView) => boolean): boolean {
   if (skip !== "category" && f.category && product.category !== f.category) return false;
-  if (f.q && !matchesSearch(product, f.q)) return false;
+  if (!passSearch(product)) return false;
   if (skip !== "brand" && f.brands.length && !f.brands.includes(product.brand)) return false;
   if (skip !== "condition" && f.conditions.length && !f.conditions.includes(product.condition)) return false;
   if (skip !== "storage" && f.storage.length && !f.storage.includes(storageKey(product.storage) ?? "")) return false;
@@ -248,11 +240,25 @@ function matches(product: ProductView, f: ShopFilters, skip?: Facet): boolean {
   return true;
 }
 
-export function filterProducts(products: ProductView[], filters: ShopFilters): ProductView[] {
-  return products.filter((product) => matches(product, filters));
+/**
+ * The products that pass every filter. With a search, the best matches come
+ * first (devices equally good keep their incoming newest-first order), so the
+ * default "newest" sort shows the most relevant results on top; any other sort
+ * the shopper picks is applied afterwards by `sortProducts`.
+ */
+export function filterProducts(products: ProductView[], filters: ShopFilters, context?: SearchContext): ProductView[] {
+  const passSearch = searchTest(products, filters, context);
+  const kept = products.filter((product) => matches(product, filters, undefined, passSearch));
+  // Best match first only when that is the chosen order; any other sort starts from newest first.
+  if (!filters.q || filters.sort !== "relevance") return kept;
+  const query = parseQuery(filters.q);
+  return kept
+    .map((product, position) => ({ product, position, score: searchScore(product, query, context) }))
+    .sort((a, b) => b.score - a.score || a.position - b.position)
+    .map((entry) => entry.product);
 }
 
-/** `products` arrive newest first, so "newest" keeps their order. */
+/** `products` arrive newest first (or best match first), so "newest" keeps their order. */
 export function sortProducts(products: ProductView[], sort: ShopSort): ProductView[] {
   const sorted = [...products];
   if (sort === "price-asc") sorted.sort((a, b) => a.price - b.price);
@@ -302,10 +308,11 @@ function tally(items: (string | null)[]): Map<string, number> {
  * counted with every other filter applied but not its own, as the big stores
  * do, so ticking a second brand shows how many that brand adds.
  */
-export function buildFacets(all: ProductView[], f: ShopFilters, categoryKeys: string[]): ShopFacets {
+export function buildFacets(all: ProductView[], f: ShopFilters, categoryKeys: string[], context?: SearchContext): ShopFacets {
   // Counts cover devices that can be bought, like the shop's heading; sold-out
   // listings are still shown, last, under "Recently sold".
-  const pool = (skip: Facet) => all.filter((product) => product.stock > 0 && matches(product, f, skip));
+  const passSearch = searchTest(all, f, context);
+  const pool = (skip: Facet) => all.filter((product) => product.stock > 0 && matches(product, f, skip, passSearch));
 
   const categoryCounts = tally(pool("category").map((p) => p.category));
   const brandCounts = tally(pool("brand").map((p) => p.brand));

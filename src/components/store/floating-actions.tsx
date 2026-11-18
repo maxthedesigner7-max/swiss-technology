@@ -57,7 +57,8 @@ export function FloatingActions() {
   const productPage = pathname.includes("/products/");
 
   return (
-    <div
+    <aside
+      aria-label={copy.store.floatingWhatsapp}
       className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] end-4 z-40 flex flex-col items-end gap-3 transition duration-300 ease-[var(--ease-out)] print:hidden sm:end-6 ${
         productPage ? "max-lg:bottom-24" : ""
       } ${
@@ -97,6 +98,6 @@ export function FloatingActions() {
           {copy.store.floatingWhatsapp}
         </span>
       </a>
-    </div>
+    </aside>
   );
 }

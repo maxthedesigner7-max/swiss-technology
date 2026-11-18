@@ -349,6 +349,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                       orderId={order.id}
                       status={order.status}
                       statuses={ORDER_STATUSES}
+                      label={`Status of order ${order.reference}`}
                       className="mt-1.5"
                     />
                     <Link

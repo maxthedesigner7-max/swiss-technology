@@ -1,7 +1,7 @@
 import "server-only";
 
 import { dictionaries, type Locale } from "@/i18n/copy";
-import { formatAED } from "@/lib/format";
+import { formatAED, ltr } from "@/lib/format";
 import type { StoreSettings } from "@/lib/store-config";
 import { cityName } from "@/lib/site";
 
@@ -130,7 +130,7 @@ export function receiptEmail(
           <p style="margin:4px 0 0"><strong>${esc(copy.receipt.payment)}:</strong> ${esc(paymentMethods[order.paymentMethod] ?? order.paymentMethod)}</p>
         </td></tr>
         <tr><td style="padding:16px 24px 24px;border-top:1px solid #eee;text-align:${align};font-size:12px;line-height:1.6;color:#888">
-          ${esc(copy.receipt.questions.replace("{phone}", settings.phone).replace("{reference}", order.reference))}<br>
+          ${esc(copy.receipt.questions.replace("{phone}", ltr(settings.phone)).replace("{reference}", ltr(order.reference)))}<br>
           ${esc(settings.street)}, ${esc(cityName(settings.city, locale))}
         </td></tr>
       </table>
@@ -151,7 +151,7 @@ export function receiptEmail(
     "",
     `${m.button}: ${receiptUrl}`,
     "",
-    copy.receipt.questions.replace("{phone}", settings.phone).replace("{reference}", order.reference),
+    copy.receipt.questions.replace("{phone}", ltr(settings.phone)).replace("{reference}", ltr(order.reference)),
   ].join("\n");
 
   return { subject: m.subject(order.reference), html, text };
