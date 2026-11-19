@@ -298,9 +298,12 @@
   }
   .rail::-webkit-scrollbar { display: none; }
 
-  /* Home banner on phones: swipeable cards, the next one peeking in. */
-  @media (max-width: 639.98px) {
-    .hero-track {
+  /* Home banner. Phones: the first card stands alone and the others sit in a swipe row under it, the next
+     one peeking in. From the small-tablet width up the row dissolves into the stage, and the slides take
+     turns: the old one fades out, then the new one fades in (opacity only, so nothing is ever drawn twice). */
+  .hero-rail { display: contents; }
+  @media (width < 40rem) {
+    .hero-rail {
       display: flex;
       gap: 0.75rem;
       margin-inline: -1rem;
@@ -311,8 +314,23 @@
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
     }
-    .hero-track::-webkit-scrollbar { display: none; }
-    .hero-track > * { flex: 0 0 86%; scroll-snap-align: start; }
+    .hero-rail::-webkit-scrollbar { display: none; }
+    .hero-rail > .hero-slide { flex: 0 0 84%; scroll-snap-align: start; }
+  }
+  @media (width >= 40rem) {
+    .hero-slide {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 150ms ease-in, visibility 0s linear 150ms;
+    }
+    .hero-slide[data-active="true"] {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 250ms ease-out 150ms, visibility 0s;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slide { transition: none !important; }
   }
   .rail > * { scroll-snap-align: start; min-width: 0; }
   @media (min-width: 640px) {
@@ -423,11 +441,6 @@
   50% { transform: translateY(-8px); }
 }
 
-@keyframes ken-burns {
-  from { transform: scale(1.08) translate3d(1.5%, 1%, 0); }
-  to { transform: scale(1) translate3d(0, 0, 0); }
-}
-
 @keyframes grow-x {
   from { transform: scaleX(0); }
 }
@@ -475,12 +488,7 @@
     animation-delay: var(--delay, 1.5s);
   }
 
-  /* Hero banner: the photo drifts slowly while its slide is showing. */
-  .ken-burns {
-    animation: ken-burns 9s ease-out both;
-  }
-
-  /* Hero banner: the active dot fills while its slide is showing. */
+  /* Hero banner: the active thumbnail's bar fills while its slide is showing. */
   .hero-progress {
     animation: grow-x var(--hero-interval, 6s) linear both;
     transform-origin: left;

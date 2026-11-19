@@ -449,6 +449,20 @@ model PageView {
   @@index([visitor, createdAt])
 }
 
+// How the home banner does: anonymous counts per day, slide and kind of
+// device, no visitor ids. `slideKey` is "banner:<id>" or "product:<slug>".
+model HeroStat {
+  id          String @id @default(cuid())
+  day         String // UAE date, "2026-11-19"
+  slideKey    String
+  device      String @default("desktop") // mobile | tablet | desktop
+  impressions Int    @default(0) // times the slide was on screen for about a second
+  clicks      Int    @default(0)
+
+  @@unique([day, slideKey, device])
+  @@index([day])
+}
+
 // Campaign banners for the home page slider (Admin → Banners). A banner shows
 // while it is switched on and inside its optional start/end dates, ahead of
 // the featured-product slides, in sortOrder.

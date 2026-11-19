@@ -1,31 +1,17 @@
 import Image from "@/components/image";
 import Link from "next/link";
-import { HeroBanner, type HeroSlide, type ProductSlide } from "@/components/hero-banner";
+import { HeroBanner } from "@/components/hero-banner";
 import { ArrowRightIcon, ChevronRightIcon, SparkleIcon, StoreIcon } from "@/components/icons";
 import { batteryPercent, Price } from "@/components/product-card";
 import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
 import { getLiveBanners } from "@/lib/banners";
+import { chooseSlides, HERO_MAX_SLIDES, leadPhoto, type CampaignSlide, type HeroSlide, type ProductSlide } from "@/lib/hero-slides";
 import { imageRatio } from "@/lib/image-ratio";
 import type { ProductView } from "@/lib/queries";
 
-const MAX_SLIDES = 6;
-const MIN_SLIDES = 3;
-/** Campaigns go first; at most this many, so products still get a turn. */
-const MAX_CAMPAIGNS = 4;
-
-/**
- * Product slides: the products marked Featured in the admin (in stock, with a
- * photo). With fewer than three featured, the newest in-stock products fill in.
- */
-export function heroSlides(products: ProductView[]): ProductSlide[] {
-  const eligible = products.filter((product) => product.images.length > 0 && product.stock > 0);
-  const featured = eligible.filter((product) => product.featured).slice(0, MAX_SLIDES);
-  const picked =
-    featured.length >= MIN_SLIDES
-      ? featured
-      : [...featured, ...eligible.filter((product) => !product.featured)].slice(0, Math.max(MIN_SLIDES, featured.length));
-  return picked.map((product) => ({
-    kind: "product" as const,
+function productSlide(product: ProductView, pick: boolean): ProductSlide {
+  return {
+    kind: "product",
     key: product.slug,
     slug: product.slug,
     name: product.name,
@@ -37,7 +23,29 @@ export function heroSlides(products: ProductView[]): ProductSlide[] {
     stock: product.stock,
     battery: batteryPercent(product.battery),
     image: product.images[0],
-  }));
+    pick,
+  };
+}
+
+/**
+ * The banner's slides, at most four (see `chooseSlides`): live campaigns
+ * first, or today's pick of the day when none is running, then featured
+ * devices, then the newest. The first slide always has a photo (a campaign
+ * without one borrows the best-reduced device's), so the page's largest paint
+ * is settled by that photo and later slides never replace it.
+ */
+export async function heroSlides(locale: Locale, products: ProductView[]): Promise<HeroSlide[]> {
+  const campaigns: CampaignSlide[] = (await getLiveBanners(locale)).map(({ id, ...banner }) => ({ kind: "campaign" as const, key: id, ...banner }));
+  const chosen = chooseSlides(campaigns, products, new Date(), HERO_MAX_SLIDES).map<HeroSlide>((choice) =>
+    choice.type === "campaign" ? choice.item : productSlide(choice.item, choice.pick),
+  );
+  const lead = chosen[0];
+  if (lead?.kind === "campaign" && !lead.image) {
+    const photo = leadPhoto(products);
+    if (photo) chosen[0] = { ...lead, image: photo };
+  }
+  // Each photo's shape is read here, so the banner knows before it is drawn whether the photo fills its box.
+  return Promise.all(chosen.map(async (slide) => ({ ...slide, imageRatio: slide.image ? await imageRatio(slide.image) : null })));
 }
 
 function fill(template: string, values: Record<string, string | number>): string {
@@ -53,14 +61,7 @@ function fill(template: string, values: Record<string, string | number>): string
  */
 export async function HomeHero({ locale, products }: { locale: Locale; products: ProductView[] }) {
   const copy = dictionaries[locale] as unknown as Copy;
-  const campaigns: HeroSlide[] = (await getLiveBanners(locale))
-    .slice(0, MAX_CAMPAIGNS)
-    .map(({ id, ...banner }) => ({ kind: "campaign" as const, key: id, ...banner }));
-  const picked: HeroSlide[] = [...campaigns, ...heroSlides(products)].slice(0, MAX_SLIDES);
-  // Each photo's shape is read here, so the banner knows before it is drawn whether the photo fills its box.
-  const slides: HeroSlide[] = await Promise.all(
-    picked.map(async (slide) => ({ ...slide, imageRatio: slide.image ? await imageRatio(slide.image) : null })),
-  );
+  const slides = await heroSlides(locale, products);
   const t = copy.hero;
   const base = copy.base;
 

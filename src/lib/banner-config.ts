@@ -1,7 +1,8 @@
 /**
  * Shared rules for the home page campaign banners (Admin → Banners): the
  * themes, field limits, how a banner's dates read in UAE time, and the ready
- * made seasonal presets. No database access here, so client code can use it.
+ * made campaign calendar (presets). No database access here, so client code
+ * can use it.
  */
 
 export const BANNER_THEMES = [
@@ -133,6 +134,8 @@ export const EMPTY_BANNER: BannerFormValues = {
 export type BannerPreset = {
   key: string;
   label: string;
+  /** The dates follow the moon or the festival's own calendar: check them before saving. */
+  approximate: boolean;
   values: {
     eyebrow: string;
     eyebrowAr: string;
@@ -151,57 +154,245 @@ export type BannerPreset = {
   };
 };
 
+type PresetSpec = {
+  key: string;
+  label: string;
+  approximate: boolean;
+  /** Start and end as `datetime-local` values in UAE time, for the years given. */
+  ranges: (years: number[]) => [start: string, end: string][];
+  values: Omit<BannerPreset["values"], "startsAt" | "endsAt">;
+};
+
+/** The same dates every year. `spansYear` ends the next January. */
+const everyYear =
+  (from: string, to: string, spansYear = false) =>
+  (years: number[]): [string, string][] =>
+    years.map((year) => [`${year}-${from}`, `${spansYear ? year + 1 : year}-${to}`]);
+
+/** Dates that move with the moon (or the festival's calendar), listed year by year. Extend it once a year. */
+const listed =
+  (table: Record<number, [string, string]>) =>
+  (): [string, string][] =>
+    Object.keys(table)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .map((year) => table[year]);
+
+const SHOP_DEALS = "/shop?deals=1&sort=discount";
+
 /**
- * Seasonal starting points for the add form. The dates are this year's,
- * or next year's once this year's have passed. Everything stays editable.
+ * The UAE's shopping year, as starting points for the add form: what each
+ * campaign says (English and Arabic), the colours, and the dates of its next
+ * run. Nothing here sets a store-wide sale except White Friday and National
+ * Day. Everything stays editable, and dates that follow the moon or the
+ * festival's calendar are marked approximate so they get checked.
+ */
+const PRESETS: PresetSpec[] = [
+  {
+    key: "white-friday",
+    label: "White Friday",
+    approximate: false,
+    ranges: everyYear("11-26T00:00", "11-30T23:59"),
+    values: {
+      eyebrow: "White Friday",
+      eyebrowAr: "الجمعة البيضاء",
+      title: "White Friday deals on graded tech",
+      titleAr: "عروض الجمعة البيضاء على الأجهزة المصنّفة",
+      subtitle: "10% off every in-stock device.",
+      subtitleAr: "خصم 10% على كل الأجهزة المتوفرة.",
+      ctaLabel: "Shop the deals",
+      ctaLabelAr: "تسوّق العروض",
+      href: SHOP_DEALS,
+      theme: "dark",
+      showCountdown: true,
+      salePercent: "10",
+    },
+  },
+  {
+    key: "national-day",
+    label: "UAE National Day",
+    approximate: false,
+    ranges: everyYear("11-30T00:00", "12-03T23:59"),
+    values: {
+      eyebrow: "Eid Al Etihad",
+      eyebrowAr: "عيد الاتحاد",
+      title: "Celebrate UAE National Day",
+      titleAr: "احتفل معنا باليوم الوطني",
+      subtitle: "10% off every in-stock device, in store and online.",
+      subtitleAr: "خصم 10% على كل الأجهزة المتوفرة، في المتجر وعبر الإنترنت.",
+      ctaLabel: "Shop now",
+      ctaLabelAr: "تسوّق الآن",
+      href: SHOP_DEALS,
+      theme: "red",
+      showCountdown: true,
+      salePercent: "10",
+    },
+  },
+  {
+    key: "shopping-festival",
+    label: "Dubai Shopping Festival",
+    approximate: true,
+    ranges: listed({
+      2026: ["2026-12-04T00:00", "2027-01-10T23:59"],
+      2027: ["2027-12-03T00:00", "2028-01-09T23:59"],
+    }),
+    values: {
+      eyebrow: "Dubai Shopping Festival",
+      eyebrowAr: "مهرجان دبي للتسوق",
+      title: "Festival deals on graded tech",
+      titleAr: "عروض المهرجان على الأجهزة المصنّفة",
+      subtitle: "Price drops on phones, laptops and tablets.",
+      subtitleAr: "تخفيضات على الهواتف واللابتوبات والأجهزة اللوحية.",
+      ctaLabel: "Shop the deals",
+      ctaLabelAr: "تسوّق العروض",
+      href: SHOP_DEALS,
+      theme: "red",
+      showCountdown: false,
+      salePercent: "",
+    },
+  },
+  {
+    key: "new-year",
+    label: "New Year",
+    approximate: false,
+    ranges: everyYear("12-26T00:00", "01-02T23:59", true),
+    values: {
+      eyebrow: "New Year",
+      eyebrowAr: "رأس السنة",
+      title: "New year, new device",
+      titleAr: "سنة جديدة، جهاز جديد",
+      subtitle: "Graded phones, tablets and laptops, up to 6 months’ warranty.",
+      subtitleAr: "هواتف وأجهزة لوحية وحواسيب مصنّفة، وضمان يصل إلى 6 أشهر.",
+      ctaLabel: "Shop now",
+      ctaLabelAr: "تسوّق الآن",
+      href: "/shop",
+      theme: "dark",
+      showCountdown: false,
+      salePercent: "",
+    },
+  },
+  {
+    key: "ramadan",
+    label: "Ramadan",
+    approximate: true,
+    ranges: listed({
+      2027: ["2027-02-05T00:00", "2027-03-08T23:59"],
+      2028: ["2028-01-25T00:00", "2028-02-25T23:59"],
+    }),
+    values: {
+      eyebrow: "Ramadan",
+      eyebrowAr: "رمضان",
+      title: "Ramadan Kareem",
+      titleAr: "رمضان كريم",
+      subtitle: "Checked, graded devices with up to 6 months’ warranty.",
+      subtitleAr: "أجهزة مفحوصة ومصنّفة بضمان يصل إلى 6 أشهر.",
+      ctaLabel: "Shop now",
+      ctaLabelAr: "تسوّق الآن",
+      href: "/shop",
+      theme: "dark",
+      showCountdown: false,
+      salePercent: "",
+    },
+  },
+  {
+    key: "eid-al-fitr",
+    label: "Eid Al Fitr",
+    approximate: true,
+    ranges: listed({
+      2027: ["2027-03-09T00:00", "2027-03-12T23:59"],
+      2028: ["2028-02-26T00:00", "2028-02-29T23:59"],
+    }),
+    values: {
+      eyebrow: "Eid Al Fitr",
+      eyebrowAr: "عيد الفطر",
+      title: "Eid Mubarak! Gifts that last",
+      titleAr: "عيد مبارك! هدايا تدوم",
+      subtitle: "Graded devices, free to collect in Sharjah.",
+      subtitleAr: "أجهزة مصنّفة، واستلام مجاني من متجرنا بالشارقة.",
+      ctaLabel: "Shop now",
+      ctaLabelAr: "تسوّق الآن",
+      href: "/shop",
+      theme: "red",
+      showCountdown: false,
+      salePercent: "",
+    },
+  },
+  {
+    key: "mothers-day",
+    label: "Mother’s Day",
+    approximate: false,
+    ranges: everyYear("03-14T00:00", "03-21T23:59"),
+    values: {
+      eyebrow: "Mother’s Day",
+      eyebrowAr: "عيد الأم",
+      title: "A gift she’ll use every day",
+      titleAr: "هدية تستخدمها كل يوم",
+      subtitle: "Graded devices with up to 6 months’ warranty.",
+      subtitleAr: "أجهزة مصنّفة بضمان يصل إلى 6 أشهر.",
+      ctaLabel: "Shop now",
+      ctaLabelAr: "تسوّق الآن",
+      href: "/shop",
+      theme: "light",
+      showCountdown: false,
+      salePercent: "",
+    },
+  },
+  {
+    key: "eid-al-adha",
+    label: "Eid Al Adha",
+    approximate: true,
+    ranges: listed({
+      2027: ["2027-05-15T00:00", "2027-05-19T23:59"],
+      2028: ["2028-05-04T00:00", "2028-05-08T23:59"],
+    }),
+    values: {
+      eyebrow: "Eid Al Adha",
+      eyebrowAr: "عيد الأضحى",
+      title: "Celebrate Eid with a new device",
+      titleAr: "احتفل بالعيد بجهاز جديد",
+      subtitle: "Checked, graded and ready to gift.",
+      subtitleAr: "أجهزة مفحوصة ومصنّفة وجاهزة للإهداء.",
+      ctaLabel: "Shop now",
+      ctaLabelAr: "تسوّق الآن",
+      href: "/shop",
+      theme: "red",
+      showCountdown: false,
+      salePercent: "",
+    },
+  },
+  {
+    key: "back-to-school",
+    label: "Back to school",
+    approximate: true,
+    ranges: everyYear("08-10T00:00", "09-15T23:59"),
+    values: {
+      eyebrow: "Back to school",
+      eyebrowAr: "العودة إلى المدارس",
+      title: "Ready for the new term",
+      titleAr: "جاهزون للعام الدراسي الجديد",
+      subtitle: "Graded laptops and tablets for class.",
+      subtitleAr: "لابتوبات وأجهزة لوحية مصنّفة للدراسة.",
+      ctaLabel: "Shop now",
+      ctaLabelAr: "تسوّق الآن",
+      href: "/shop",
+      theme: "light",
+      showCountdown: false,
+      salePercent: "",
+    },
+  },
+];
+
+/**
+ * The campaign calendar: each preset with the dates of its next run (or the
+ * one running now), earliest first. A preset whose dates have all passed is
+ * left out until the table is extended.
  */
 export function bannerPresets(now = new Date()): BannerPreset[] {
-  const year = (endMonthDay: string) => {
-    const thisYear = now.getUTCFullYear();
-    return parseUaeDateTime(`${thisYear}-${endMonthDay}`)! > now ? thisYear : thisYear + 1;
-  };
-  const whiteFriday = year("11-30T23:59");
-  const nationalDay = year("12-03T23:59");
-  return [
-    {
-      key: "white-friday",
-      label: "White Friday",
-      values: {
-        eyebrow: "White Friday",
-        eyebrowAr: "الجمعة البيضاء",
-        title: "White Friday deals on graded tech",
-        titleAr: "عروض الجمعة البيضاء على الأجهزة المصنّفة",
-        subtitle: "10% off every in-stock device — iPhones, iPads, laptops and more.",
-        subtitleAr: "خصم 10% على كل الأجهزة المتوفرة — آيفون وآيباد ولابتوب والمزيد.",
-        ctaLabel: "Shop the deals",
-        ctaLabelAr: "تسوّق العروض",
-        href: "/shop?deals=1&sort=discount",
-        theme: "dark",
-        showCountdown: true,
-        salePercent: "10",
-        startsAt: `${whiteFriday}-11-26T00:00`,
-        endsAt: `${whiteFriday}-11-30T23:59`,
-      },
-    },
-    {
-      key: "national-day",
-      label: "UAE National Day",
-      values: {
-        eyebrow: "Eid Al Etihad",
-        eyebrowAr: "عيد الاتحاد",
-        title: "Celebrate UAE National Day",
-        titleAr: "احتفل معنا باليوم الوطني",
-        subtitle: "10% off every in-stock device, in our Sharjah store and online.",
-        subtitleAr: "خصم 10% على كل الأجهزة المتوفرة، في متجرنا بالشارقة وعبر الإنترنت.",
-        ctaLabel: "Shop now",
-        ctaLabelAr: "تسوّق الآن",
-        href: "/shop?deals=1&sort=discount",
-        theme: "red",
-        showCountdown: true,
-        salePercent: "10",
-        startsAt: `${nationalDay}-11-30T00:00`,
-        endsAt: `${nationalDay}-12-03T23:59`,
-      },
-    },
-  ];
+  const year = now.getUTCFullYear();
+  const years = [year - 1, year, year + 1];
+  return PRESETS.flatMap((spec): BannerPreset[] => {
+    const next = spec.ranges(years).find(([, end]) => (parseUaeDateTime(end)?.getTime() ?? 0) > now.getTime());
+    if (!next) return [];
+    return [{ key: spec.key, label: spec.label, approximate: spec.approximate, values: { ...spec.values, startsAt: next[0], endsAt: next[1] } }];
+  }).sort((a, b) => a.values.startsAt.localeCompare(b.values.startsAt));
 }

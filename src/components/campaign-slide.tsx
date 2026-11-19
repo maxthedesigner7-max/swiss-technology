@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { HeroPhoto } from "@/components/hero-photo";
 import type { BannerTheme, CampaignBanner } from "@/lib/banner-config";
 
@@ -14,18 +14,28 @@ import type { BannerTheme, CampaignBanner } from "@/lib/banner-config";
 export type CountdownLabels = { endsIn: string; days: string; hours: string; mins: string; secs: string };
 
 /**
- * A slide's layout: on phones the photo sits on top of the text; from the
- * small-tablet width up it sits beside the text, on the end side.
+ * A slide's layout: on phones the photo sits on top of the text, except in a
+ * swipe-row card (`compact`), where it sits beside it; from the small-tablet
+ * width up it sits beside the text, on the end side, for every slide.
  */
-export function heroSlideLayout(hasImage: boolean): string {
-  return `flex flex-col sm:grid ${hasImage ? "sm:grid-cols-[1fr_1.1fr]" : "sm:grid-cols-1"}`;
+export function heroSlideLayout(hasImage: boolean, compact = false): string {
+  return `${compact ? "flex flex-row" : "flex flex-col"} sm:grid ${hasImage ? "sm:grid-cols-[1fr_1.1fr]" : "sm:grid-cols-1"}`;
 }
 
-/** The photo's box within a slide (see `heroSlideLayout`). */
-export const HERO_PHOTO_BOX = "aspect-video shrink-0 sm:order-last sm:aspect-auto";
+/**
+ * The photo's box within a slide (see `heroSlideLayout`). The lead card on
+ * phones is 16:9; the swipe-row cards under it (`compact`) are a square
+ * thumbnail beside the text. From the small-tablet width up every slide's box
+ * is the same.
+ */
+export function heroPhotoBox(compact: boolean): string {
+  return `${compact ? "w-28 shrink-0 sm:w-auto" : "aspect-video shrink-0 sm:aspect-auto"} sm:order-last`;
+}
 
-/** How wide the photo is drawn: the phone card's width, half the banner, or its fixed desktop size. */
-export const HERO_PHOTO_SIZES = "(max-width: 639px) 86vw, (max-width: 1023px) 52vw, 520px";
+/** How wide the photo is drawn: the lead card's width or the thumbnail's on phones, half the banner, or its fixed desktop size. */
+export function heroPhotoSizes(compact: boolean): string {
+  return `(max-width: 639px) ${compact ? "112px" : "calc(100vw - 2rem)"}, (max-width: 1023px) 52vw, 520px`;
+}
 
 /** The banner's background and whether its text is light-on-dark. */
 export function campaignSurface(theme: BannerTheme, rtl: boolean): { style: CSSProperties; dark: boolean } {
@@ -108,28 +118,40 @@ export function Countdown({ to, labels, dark, className = "" }: { to: string; la
   );
 }
 
+/** The banner's link: a plain link inside the shop, a new tab for another site. */
+function CampaignLink({ href, className, label, children }: { href: string; className: string; label?: string; children?: ReactNode }) {
+  return /^https?:\/\//.test(href) ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={className}>
+      {children}
+    </a>
+  ) : (
+    <Link prefetch={false} href={href} aria-label={label} className={className}>
+      {children}
+    </Link>
+  );
+}
+
 /**
  * The photo (when there is one) and the text of a campaign banner. The
- * caller provides the slide box; this fills it.
+ * caller provides the slide box; this fills it. `compact` is a swipe-row card
+ * on phones: a shorter text block with the whole card as the link, and no
+ * button. From the small-tablet width up it is identical to the lead slide.
  */
 export function CampaignSlideBody({
   banner,
   ctaFallback,
   labels,
-  rise = "",
-  zoom = false,
   preload = false,
+  compact = false,
   preview = false,
 }: {
   banner: Omit<CampaignBanner, "id"> & { imageRatio?: number | null };
   ctaFallback: string;
   labels: CountdownLabels;
-  /** Entrance animation class for the text lines. */
-  rise?: string;
-  /** Slow zoom on the photo while the slide shows. */
-  zoom?: boolean;
   /** The first slide's photo: fetched from the page head. */
   preload?: boolean;
+  /** A swipe-row card on phones. */
+  compact?: boolean;
   /** Admin preview: the button doesn't navigate. */
   preview?: boolean;
 }) {
@@ -140,9 +162,17 @@ export function CampaignSlideBody({
   return (
     <>
       {banner.image && (
-        <HeroPhoto src={banner.image} alt="" sizes={HERO_PHOTO_SIZES} ratio={banner.imageRatio} preload={preload} zoom={zoom} className={HERO_PHOTO_BOX} />
+        <HeroPhoto
+          src={banner.image}
+          alt=""
+          sizes={heroPhotoSizes(compact)}
+          ratio={banner.imageRatio}
+          preload={preload}
+          card={compact}
+          className={heroPhotoBox(compact)}
+        />
       )}
-      <div className={`relative flex flex-1 flex-col justify-center px-4 py-4 sm:px-12 sm:py-6 lg:px-14 ${dark ? "text-white" : "text-ink"}`}>
+      <div className={`relative flex min-w-0 flex-1 flex-col justify-center ${compact ? "px-3 py-2.5" : "px-4 py-4"} sm:px-16 sm:py-6 ${dark ? "text-white" : "text-ink"}`}>
         {!banner.image && (
           // A soft ring motif so a text-only banner doesn't look empty.
           <span
@@ -151,32 +181,47 @@ export function CampaignSlideBody({
           />
         )}
         {banner.eyebrow && (
-          <p className={`${rise} relative truncate text-[11px] font-bold uppercase tracking-[0.16em] rtl:tracking-normal sm:text-xs ${dark ? "text-white/80" : "text-brand"}`}>
+          <p className={`relative truncate text-[11px] font-bold uppercase tracking-[0.16em] rtl:tracking-normal sm:text-xs ${dark ? "text-white/80" : "text-brand"}`}>
             {banner.eyebrow}
           </p>
         )}
-        <h2 className={`${rise} relative mt-1.5 line-clamp-3 text-lg font-extrabold leading-tight [--delay:70ms] [overflow-wrap:anywhere] sm:mt-2 sm:text-3xl lg:text-[38px]`}>
+        <h2
+          className={`relative font-extrabold leading-tight [overflow-wrap:anywhere] sm:mt-2 sm:line-clamp-3 sm:text-3xl lg:text-[38px] ${
+            compact ? "mt-1 line-clamp-2 text-sm" : "mt-1.5 line-clamp-3 text-lg"
+          }`}
+        >
           {banner.title}
         </h2>
         {banner.subtitle && (
-          <p className={`${rise} relative mt-2 line-clamp-2 max-w-lg text-[13px] leading-relaxed [--delay:140ms] sm:line-clamp-3 sm:text-base ${dark ? "text-white/85" : "text-ink-soft"}`}>
+          <p
+            className={`relative mt-2 line-clamp-2 max-w-lg text-[13px] leading-relaxed sm:line-clamp-3 sm:text-base ${compact ? "max-sm:hidden" : ""} ${dark ? "text-white/85" : "text-ink-soft"}`}
+          >
             {banner.subtitle}
           </p>
         )}
-        {banner.countdownTo && <Countdown to={banner.countdownTo} labels={labels} dark={dark} className={`${rise} relative mt-3 [--delay:210ms] sm:mt-4`} />}
-        <div className={`${rise} relative mt-4 [--delay:280ms] sm:mt-5`}>
+        {banner.countdownTo && (
+          <Countdown to={banner.countdownTo} labels={labels} dark={dark} className={`relative mt-3 sm:mt-4 ${compact ? "max-sm:hidden" : ""}`} />
+        )}
+        <div className={`relative mt-4 sm:mt-5 ${compact ? "max-sm:hidden" : ""}`}>
           {preview ? (
             <span className={buttonClass}>{cta}</span>
-          ) : /^https?:\/\//.test(banner.href) ? (
-            <a href={banner.href} target="_blank" rel="noopener noreferrer" className={buttonClass}>
-              {cta}
-            </a>
           ) : (
-            <Link prefetch={false} href={banner.href} className={buttonClass}>
+            <CampaignLink href={banner.href} className={buttonClass}>
               {cta}
-            </Link>
+            </CampaignLink>
           )}
         </div>
+        {compact && (
+          <>
+            <span aria-hidden="true" className={`relative mt-1.5 text-xs font-bold sm:hidden ${dark ? "text-white" : "text-brand"}`}>
+              {cta} ›
+            </span>
+            {!preview && (
+              // The whole card is the link on phones; the button above takes over from the small-tablet width up.
+              <CampaignLink href={banner.href} label={`${cta}: ${banner.title}`} className="absolute inset-0 z-10 sm:hidden" />
+            )}
+          </>
+        )}
       </div>
     </>
   );

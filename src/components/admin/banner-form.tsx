@@ -8,6 +8,7 @@ import Image from "@/components/image";
 import { SparkleIcon } from "@/components/icons";
 import { dictionaries } from "@/i18n/copy";
 import { saveBanner, type BannerFormState } from "@/lib/actions/banners";
+import { bannerChecks } from "@/lib/banner-checks";
 import {
   BANNER_LIMITS,
   BANNER_LINKS,
@@ -51,12 +52,12 @@ export function BannerForm({ initial, cancelHref }: { initial: BannerFormValues;
   const endsAt = parseUaeDateTime(values.endsAt);
   const pick = (en: string, arabic: string) => (ar && arabic.trim() ? arabic : en).trim() || null;
   // The storefront reads the shape of our own photos on the server; the preview measures the same files in the browser.
-  const [measured, setMeasured] = useState<{ src: string; ratio: number } | null>(null);
+  const [measured, setMeasured] = useState<{ src: string; width: number; height: number } | null>(null);
   useEffect(() => {
     const src = values.image;
     if (!src.startsWith("/") || src.startsWith("//")) return;
     const probe = new window.Image();
-    probe.onload = () => setMeasured({ src, ratio: probe.naturalWidth / probe.naturalHeight });
+    probe.onload = () => setMeasured({ src, width: probe.naturalWidth, height: probe.naturalHeight });
     probe.src = src;
     return () => {
       probe.onload = null;
@@ -70,10 +71,20 @@ export function BannerForm({ initial, cancelHref }: { initial: BannerFormValues;
     ctaLabel: pick(values.ctaLabel, values.ctaLabelAr),
     href: values.href,
     image: values.image || null,
-    imageRatio: measured && measured.src === values.image ? measured.ratio : null,
+    imageRatio: measured && measured.src === values.image ? measured.width / measured.height : null,
     theme,
     countdownTo: values.showCountdown && endsAt ? endsAt.toISOString() : null,
   };
+
+  const checks = bannerChecks({
+    eyebrow: values.eyebrow,
+    title: values.title,
+    titleAr: values.titleAr,
+    subtitle: values.subtitle,
+    ctaLabel: values.ctaLabel,
+    image: values.image,
+    imageSize: measured && measured.src === values.image ? { width: measured.width, height: measured.height } : null,
+  });
 
   const field = (key: TextKey, label: string, options: { limit: number; arabic?: boolean; required?: boolean; placeholder?: string; long?: boolean }) => {
     const id = `banner-${values.id ?? "new"}-${key}`;
@@ -146,6 +157,26 @@ export function BannerForm({ initial, cancelHref }: { initial: BannerFormValues;
         <p className="mt-1.5 text-xs text-faint">
           Arabic visitors see the Arabic text; any Arabic box left empty shows the English instead. On phones the photo sits on top.
         </p>
+        {checks.length > 0 && (
+          <ul aria-label="Checks" className="mt-3 space-y-1.5 rounded-xl border border-line bg-white p-3 text-xs">
+            {checks.map((check) => (
+              <li key={check.text} className="flex items-start gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`mt-px grid h-4 w-4 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white ${
+                    check.level === "warn" ? "bg-amber-500" : check.level === "ok" ? "bg-emerald-500" : "bg-zinc-400"
+                  }`}
+                >
+                  {check.level === "warn" ? "!" : check.level === "ok" ? "✓" : "i"}
+                </span>
+                <span className={check.level === "warn" ? "text-amber-800" : "text-ink-soft"}>
+                  <span className="sr-only">{check.level === "warn" ? "Check: " : check.level === "ok" ? "Fine: " : "Note: "}</span>
+                  {check.text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* Text ---------------------------------------------------------- */}
@@ -215,7 +246,9 @@ export function BannerForm({ initial, cancelHref }: { initial: BannerFormValues;
                 placeholder="Text only"
                 onChange={(url) => setValues((current) => ({ ...current, image: url }))}
               />
-              <p className="mt-1.5 text-xs text-faint">A wide photo works best (about 1200 × 800). Without one the text fills the banner.</p>
+              <p className="mt-1.5 text-xs text-faint">
+                A wide photo, at least 1200 px across (about 1200 × 800), looks sharp on every screen. Without one the text fills the banner.
+              </p>
             </div>
             <fieldset>
               <legend className="label">Colours</legend>
