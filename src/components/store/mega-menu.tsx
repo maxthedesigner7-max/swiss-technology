@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { useCategories, useCategoryLabel } from "@/components/categories-provider";
-import { categoryIcon, ChevronRightIcon } from "@/components/icons";
+import { categoryIcon, ChevronRightIcon, GridIcon } from "@/components/icons";
 import { useCopy } from "@/i18n/provider";
 import { formatAED } from "@/lib/format";
 import type { MenuCategory } from "@/lib/store-menu";
@@ -84,6 +84,18 @@ export function MegaMenu({ menu }: { menu: MenuCategory[] }) {
         <div className="anim-drop absolute inset-x-0 top-full z-40 border-y border-rule bg-white shadow-[0_24px_40px_-24px_rgba(0,0,0,0.35)]">
           <div className="container-page grid max-h-[75vh] min-h-[360px] grid-cols-[230px_1fr_250px] overflow-y-auto">
             <ul className="border-e border-rule py-5 pe-4">
+              {/* Above the categories: one place to see them all (the shop page lists every category with its count). */}
+              <li className="mb-1.5 border-b border-rule pb-1.5">
+                <Link prefetch={false} href={`${base}/shop`} className="flex items-center justify-between gap-2 rounded-md py-2.5 text-sm font-bold text-brand hover:underline">
+                  <span className="flex items-center gap-2.5">
+                    <span className="icon-tile icon-tile-fill h-8 w-8">
+                      <GridIcon className="h-4 w-4" />
+                    </span>
+                    <span>{t.viewAllCategories}</span>
+                  </span>
+                  <ChevronRightIcon className="h-4 w-4 rtl:-scale-x-100" />
+                </Link>
+              </li>
               {categories.map((category) => {
                 const on = category.key === active.key;
                 const Icon = categoryIcon(category.key, englishName(category.key));

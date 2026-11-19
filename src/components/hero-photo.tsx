@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Image from "@/components/image";
-import { heroCardFit, heroPhotoFit } from "@/lib/hero-photo-fit";
+import { heroPhotoFit } from "@/lib/hero-photo-fit";
 
 /**
  * A home-banner photo in its box. Landscape photos fill the box edge to edge;
@@ -16,7 +16,6 @@ export function HeroPhoto({
   sizes,
   ratio,
   preload = false,
-  card = false,
   className = "",
   children,
 }: {
@@ -26,14 +25,12 @@ export function HeroPhoto({
   ratio?: number | null;
   /** The first slide's photo: fetched from the page head. */
   preload?: boolean;
-  /** A swipe-row card on phones (a squarer box, see `heroCardFit`). */
-  card?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
   return (
     <div className={`relative isolate overflow-hidden bg-zinc-100 ${className}`}>
-      <Image src={src} alt={alt} fill sizes={sizes} preload={preload} className={card ? heroCardFit(ratio) : heroPhotoFit(ratio)} />
+      <Image src={src} alt={alt} fill sizes={sizes} preload={preload} className={heroPhotoFit(ratio)} />
       {children}
     </div>
   );

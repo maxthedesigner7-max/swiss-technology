@@ -13,6 +13,7 @@ import {
   ChevronRightIcon,
   CloseIcon,
   FlameIcon,
+  GridIcon,
   HeadsetIcon,
   HeartIcon,
   InfoIcon,
@@ -377,6 +378,17 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
               {t.shopByCategory}
             </p>
             <ul className="border-b border-rule">
+              <li>
+                <Link prefetch={false} href={`${base}/shop`} className="flex items-center justify-between px-4 py-2.5 text-sm font-semibold text-brand">
+                  <span className="flex items-center gap-3">
+                    <span className="icon-tile h-9 w-9">
+                      <GridIcon className="h-[18px] w-[18px]" />
+                    </span>
+                    {t.viewAllCategories}
+                  </span>
+                  <ChevronRightIcon className="h-4 w-4 text-faint rtl:-scale-x-100" />
+                </Link>
+              </li>
               {menu
                 .filter((category) => category.count > 0)
                 .map((category) => (

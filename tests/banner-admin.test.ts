@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bannerChecks, HEADLINE_MAX_WORDS, PHOTO_MIN_WIDTH, type BannerCheckInput } from "@/lib/banner-checks";
 import { bannerPresets, parseUaeDateTime } from "@/lib/banner-config";
-import { CARD_FILL_FROM, CARD_FILL_TO, heroCardFit, heroPhotoFit } from "@/lib/hero-photo-fit";
 
 const at = (iso: string) => new Date(iso);
 
@@ -147,29 +146,5 @@ describe("banner checks", () => {
   it("stays quiet about a photo it can't measure (another site's)", () => {
     const external = { ...base, image: "https://example.com/a.jpg", imageSize: null };
     expect(bannerChecks(external).some((check) => /photo/i.test(check.text))).toBe(false);
-  });
-});
-
-describe("photo fit for the phone swipe-row thumbnails", () => {
-  it("fills the square thumbnail only with photos close to square, which the 16:9 lead card shows whole on phones", () => {
-    expect(heroCardFit(1)).toBe("object-cover sm:object-contain");
-    expect(heroCardFit(1.3)).toBe("object-cover sm:object-cover");
-    expect(heroPhotoFit(1)).toBe("object-contain");
-  });
-
-  it("shows wide, tall and unmeasured photos whole in the thumbnail", () => {
-    expect(heroCardFit(1.6)).toBe("object-contain sm:object-cover");
-    expect(heroCardFit(0.6)).toBe("object-contain sm:object-contain");
-    expect(heroCardFit(2.4)).toBe("object-contain sm:object-contain");
-    expect(heroCardFit(null)).toBe("object-contain sm:object-contain");
-  });
-
-  it("follows the same rule as the lead from the small-tablet width up", () => {
-    for (const ratio of [0.7, CARD_FILL_FROM, 1, 1.15, CARD_FILL_TO, 1.5, 1.9, 2.1]) {
-      const wide = heroCardFit(ratio).split(" ")[1];
-      const lead = heroPhotoFit(ratio);
-      const leadWide = lead.includes("sm:object-cover") || lead === "object-cover" ? "sm:object-cover" : "sm:object-contain";
-      expect(wide, `ratio ${ratio}`).toBe(leadWide);
-    }
   });
 });

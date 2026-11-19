@@ -298,12 +298,11 @@
   }
   .rail::-webkit-scrollbar { display: none; }
 
-  /* Home banner. Phones: the first card stands alone and the others sit in a swipe row under it, the next
-     one peeking in. From the small-tablet width up the row dissolves into the stage, and the slides take
+  /* Home banner. Phones: one row of swipeable cards, the next one peeking in (the banner also slides it by
+     itself, see HeroBanner). From the small-tablet width up the row becomes the stage where the slides take
      turns: the old one fades out, then the new one fades in (opacity only, so nothing is ever drawn twice). */
-  .hero-rail { display: contents; }
   @media (width < 40rem) {
-    .hero-rail {
+    .hero-track {
       display: flex;
       gap: 0.75rem;
       margin-inline: -1rem;
@@ -314,8 +313,10 @@
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
     }
-    .hero-rail::-webkit-scrollbar { display: none; }
-    .hero-rail > .hero-slide { flex: 0 0 84%; scroll-snap-align: start; }
+    .hero-track::-webkit-scrollbar { display: none; }
+    .hero-track > .hero-slide { flex: 0 0 86%; scroll-snap-align: start; }
+    /* A lone slide has nothing to peek at: it takes the full width. */
+    .hero-track[data-single] > .hero-slide { flex-basis: 100%; }
   }
   @media (width >= 40rem) {
     .hero-slide {
