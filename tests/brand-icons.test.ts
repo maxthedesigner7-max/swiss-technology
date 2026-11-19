@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import React from "react";
 import { BrandLogo, AppleLogo, SamsungLogo, GoogleLogo, DellLogo, HpLogo, LenovoLogo, GarminLogo, AnkerLogo } from "@/components/brand-icons";
 
 describe("brand-icons", () => {

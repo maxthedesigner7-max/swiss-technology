@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "@/components/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronRightIcon, CloseIcon, ExpandIcon } from "@/components/icons";
 import { useCopy } from "@/i18n/provider";
 
@@ -30,7 +30,7 @@ export function ProductGallery({
   const frame = useRef<HTMLDivElement>(null);
   const swipeStart = useRef<number | null>(null);
   const count = images.length;
-  const go = (next: number) => setActive(((next % count) + count) % count);
+  const go = useCallback((next: number) => setActive(((next % count) + count) % count), [count]);
 
   useEffect(() => {
     if (!lightbox) return;
@@ -46,7 +46,7 @@ export function ProductGallery({
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
-  }, [lightbox, active, rtl]);
+  }, [lightbox, active, rtl, go]);
 
   // The zoom origin follows the pointer; set on the element directly so moving doesn't re-render.
   const follow = (event: React.MouseEvent) => {
@@ -136,7 +136,7 @@ export function ProductGallery({
             >
               <ChevronRightIcon className="h-5 w-5 rtl:-scale-x-100" />
             </button>
-            <span className="absolute bottom-4 end-4 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur" dir="ltr">
+            <span className="absolute bottom-4 end-4 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur" dir="ltr">
               {active + 1} / {count}
             </span>
           </>

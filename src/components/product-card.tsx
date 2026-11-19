@@ -76,7 +76,6 @@ export function ProductCard({
   const spec = cardSpecLine(product, "RAM") ?? [product.storage, color].filter(Boolean).join(" · ");
   const conditionTag = CONDITION_STYLES[product.condition]?.replace(/ring-1 ring-\S+/g, "") ?? "bg-zinc-100 text-zinc-700";
   const battery = batteryPercent(product.battery);
-  const [batteryBefore, batteryAfter = ""] = t.battery.split("{pct}");
 
   return (
     <article className="group relative isolate flex min-w-0 flex-col">
@@ -101,16 +100,16 @@ export function ProductCard({
       </div>
 
       <div className="pointer-events-none absolute start-2 top-2 z-[2] flex flex-col items-start gap-1">
-        <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide shadow-xs backdrop-blur-xs rtl:tracking-normal ${conditionTag}`}>
+        <span className={`rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide shadow-xs backdrop-blur-xs rtl:tracking-normal ${conditionTag}`}>
           {(copy.conditions as Record<string, string>)[product.condition] ?? product.condition}
         </span>
         {discount > 0 && (
-          <span className="rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-extrabold text-white shadow-xs">
+          <span className="rounded-md bg-brand px-1.5 py-0.5 text-[11px] font-extrabold text-white shadow-xs">
             -{discount}%
           </span>
         )}
         {product.stock > 0 && product.stock <= 2 && (
-          <span className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+          <span className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-1.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
@@ -120,15 +119,15 @@ export function ProductCard({
         )}
       </div>
 
-      <WishlistButton slug={product.slug} name={product.name} className="absolute end-2 top-2 z-[2]" />
+      <WishlistButton slug={product.slug} name={product.name} className="absolute end-1 top-1 z-[2]" />
 
       <div className="flex flex-1 flex-col pt-3">
         <div className="flex items-center justify-between gap-1 text-xs text-muted">
-          <span className="truncate text-[11px]" dir="auto">
+          <span className="truncate text-xs" dir="auto">
             {spec || copy.product.certifiedPreOwned}
           </span>
           {battery && (
-            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700">
               <BatteryIcon className="h-2.5 w-2.5 text-emerald-600" />
               <span dir="ltr">{battery}</span>
             </span>

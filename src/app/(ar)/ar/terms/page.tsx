@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { PageHero, stagger } from "@/components/premium";
 import { MailIcon, ShieldCheckIcon, WhatsAppIcon } from "@/components/icons";
-import { SITE, whatsappLink } from "@/lib/site";
+import { returnsTermsText } from "@/lib/returns";
 import { alternatesFor } from "@/lib/seo";
+import { getStoreSettings } from "@/lib/settings";
+import { SITE, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "الشروط والأحكام",
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 // Change this date whenever the terms change.
-const LAST_UPDATED = "10 نوفمبر 2026";
+const LAST_UPDATED = "19 نوفمبر 2026";
 
 const SECTIONS = [
   {
@@ -35,6 +37,7 @@ const SECTIONS = [
     body: "تشمل الأجهزة المعتمدة ضمانًا على الأجهزة والبرمجيات حتى 6 أشهر من تاريخ استلامك للجهاز (أو وصوله إليك إذا قمنا بالتوصيل). تختلف مدة الضمان حسب الجهاز؛ ونؤكد لك مدة ضمان جهازك قبل الشراء. يغطي الضمان الأعطال غير المذكورة في وصف المنتج، ولا يغطي الأضرار العرضية أو أضرار السوائل أو العبث بالجهاز بعد الشراء.",
   },
   {
+    id: "returns",
     title: "الإرجاع",
     body: "إذا ظهر في الجهاز عطل مشمول بالضمان خلال فترة الضمان، أحضره مع فاتورتك وسنقوم بإصلاحه أو استبداله، أو نرد لك المبلغ إذا تعذّر ذلك. يجب إرجاع الأجهزة بالحالة التي بيعت بها.",
   },
@@ -48,7 +51,14 @@ const SECTIONS = [
   },
 ];
 
-export default function ArabicTermsPage() {
+export default async function ArabicTermsPage() {
+  // The return window is the one set in Admin → Settings, the same number My account and the FAQ use.
+  const settings = await getStoreSettings();
+  const returnWindow = returnsTermsText(settings.returnWindowDays, "ar");
+  const sections = SECTIONS.map((section) =>
+    section.id === "returns" && returnWindow ? { ...section, body: `${returnWindow} ${section.body}` } : section,
+  );
+
   return (
     <>
       <PageHero
@@ -62,8 +72,8 @@ export default function ArabicTermsPage() {
 
       <section className="container-page py-12">
         <div className="mx-auto max-w-3xl space-y-4">
-          {SECTIONS.map((section, index) => (
-            <div key={section.title} data-reveal style={stagger(index % 3)} className="card p-6">
+          {sections.map((section, index) => (
+            <div key={section.title} id={section.id} data-reveal style={stagger(index % 3)} className="card scroll-mt-28 p-6">
               <h2 className="flex items-center gap-2.5 text-lg font-semibold text-ink"><span className="h-4 w-1 rounded-full bg-gradient-to-b from-brand to-orange-500" aria-hidden="true" />{section.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">{section.body}</p>
             </div>

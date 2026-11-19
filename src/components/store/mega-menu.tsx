@@ -103,7 +103,7 @@ export function MegaMenu({ menu }: { menu: MenuCategory[] }) {
                         </span>
                         <span className={on ? "underline decoration-2 underline-offset-[6px]" : ""}>{categoryLabel(category.key)}</span>
                       </span>
-                      <span className="text-[11px] font-medium text-faint">{category.count}</span>
+                      <span className="text-xs font-medium text-faint">{category.count}</span>
                     </Link>
                   </li>
                 );
@@ -198,7 +198,7 @@ function MenuLink({ href, count, children }: { href: string; count: number; chil
     <li>
       <Link prefetch={false} href={href} className="flex items-baseline gap-1.5 py-1 text-sm text-ink-soft hover:text-brand">
         {children}
-        <span className="text-[11px] text-faint">({count})</span>
+        <span className="text-xs text-faint">({count})</span>
       </Link>
     </li>
   );

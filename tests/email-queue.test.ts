@@ -8,12 +8,19 @@ vi.mock("@/lib/mailer", () => ({
 }));
 
 // Mock prisma
-const mockQueuedEmails: any[] = [];
+interface MockQueuedEmail {
+  id: string;
+  status: string;
+  attempts: number;
+  createdAt: Date;
+  [key: string]: unknown;
+}
+const mockQueuedEmails: MockQueuedEmail[] = [];
 vi.mock("@/lib/db", () => ({
   prisma: {
     queuedEmail: {
       create: vi.fn(async ({ data }) => {
-        const item = { id: `email-${mockQueuedEmails.length + 1}`, createdAt: new Date(), ...data };
+        const item = { id: `email-${mockQueuedEmails.length + 1}`, createdAt: new Date(), attempts: 0, status: "pending", ...data };
         mockQueuedEmails.push(item);
         return item;
       }),
@@ -28,7 +35,7 @@ vi.mock("@/lib/db", () => ({
       findMany: vi.fn(async ({ where, take }) => {
         let results = mockQueuedEmails.filter((e) => {
           if (where.status && e.status !== where.status) return false;
-          if (where.attempts?.lt && e.attempts >= where.attempts.lt) return false;
+          if (where.attempts?.lt && (e.attempts ?? 0) >= where.attempts.lt) return false;
           return true;
         });
         if (take) results = results.slice(0, take);

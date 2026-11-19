@@ -174,7 +174,7 @@ export async function ShopView({
                 key={category.key ?? "all"}
                 href={shopHref(base, { ...filters, category: category.key })}
                 scroll={false} prefetch={false}
-                className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-4 py-2 text-[13px] font-semibold transition ${
+                className={`flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-4 py-2 text-[13px] font-semibold transition ${
                   on
                     ? "border-ink bg-ink text-white"
                     : "border-black/15 bg-white text-ink shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:border-ink"
@@ -187,7 +187,7 @@ export async function ShopView({
                   return <Icon className={`h-4 w-4 ${on ? "text-white" : "text-brand"}`} />;
                 })()}
                 {category.key ? categoryLabel(category.key) : t.all}
-                <span className={`text-[10px] font-medium ${on ? "text-white/60" : "text-faint"}`}>{category.count}</span>
+                <span className={`text-xs font-medium ${on ? "text-white/60" : "text-faint"}`}>{category.count}</span>
               </Link>
             );
           })}
@@ -201,7 +201,7 @@ export async function ShopView({
               scroll={false}
               prefetch={false}
               aria-pressed={quick.on}
-              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+              className={`inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition ${
                 quick.on ? "border-brand bg-brand/5 text-brand" : "border-rule bg-white text-ink-soft hover:border-ink"
               }`}
             >
@@ -336,7 +336,7 @@ export async function ShopView({
                           href={shopHref(base, { ...filters, page: pagination.page - 1 })}
                           scroll={true}
                           prefetch={false}
-                          className="inline-flex h-9 items-center justify-center rounded-md border border-rule bg-white px-3 text-xs font-semibold text-ink transition hover:border-ink hover:text-brand"
+                          className="inline-flex h-10 items-center justify-center rounded-md border border-rule bg-white px-3 text-xs font-semibold text-ink transition hover:border-ink hover:text-brand"
                         >
                           {locale === "ar" ? "السابق" : "Previous"}
                         </Link>
@@ -362,7 +362,7 @@ export async function ShopView({
                               {isCurrent ? (
                                 <span
                                   aria-current="page"
-                                  className="inline-flex h-9 min-w-9 items-center justify-center rounded-md bg-brand px-3 text-xs font-bold text-white shadow-sm"
+                                  className="inline-flex h-10 min-w-10 items-center justify-center rounded-md bg-brand px-3 text-xs font-bold text-white shadow-sm"
                                 >
                                   {p}
                                 </span>
@@ -371,7 +371,7 @@ export async function ShopView({
                                   href={shopHref(base, { ...filters, page: p })}
                                   scroll={true}
                                   prefetch={false}
-                                  className="inline-flex h-9 min-w-9 items-center justify-center rounded-md border border-rule bg-white px-3 text-xs font-semibold text-ink transition hover:border-ink hover:text-brand"
+                                  className="inline-flex h-10 min-w-10 items-center justify-center rounded-md border border-rule bg-white px-3 text-xs font-semibold text-ink transition hover:border-ink hover:text-brand"
                                 >
                                   {p}
                                 </Link>
@@ -385,7 +385,7 @@ export async function ShopView({
                           href={shopHref(base, { ...filters, page: pagination.page + 1 })}
                           scroll={true}
                           prefetch={false}
-                          className="inline-flex h-9 items-center justify-center rounded-md border border-rule bg-white px-3 text-xs font-semibold text-ink transition hover:border-ink hover:text-brand"
+                          className="inline-flex h-10 items-center justify-center rounded-md border border-rule bg-white px-3 text-xs font-semibold text-ink transition hover:border-ink hover:text-brand"
                         >
                           {locale === "ar" ? "التالي" : "Next"}
                         </Link>

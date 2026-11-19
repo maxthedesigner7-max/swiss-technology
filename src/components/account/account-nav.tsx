@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import {
   DashboardIcon,
   HeartIcon,
@@ -17,7 +18,7 @@ import {
 import { accountCopy } from "@/i18n/account-copy";
 import { useCopy } from "@/i18n/provider";
 import { logoutAction } from "@/lib/actions/account";
-import { SITE, whatsappLink } from "@/lib/site";
+import { whatsappLink } from "@/lib/site";
 
 /** Tabs for the account area: a sidebar on desktop, a scrolling strip on phones. */
 export function AccountNav() {
@@ -26,10 +27,28 @@ export function AccountNav() {
   const pathname = usePathname();
   const isAr = copy.locale === "ar";
   const root = `${copy.base}/account`;
+
+  // On phones the tabs scroll sideways. While some are out of sight, the strip fades at its far edge to hint at them.
+  const strip = useRef<HTMLElement>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const element = strip.current;
+    if (!element) return;
+    const update = () => setMore(Math.abs(element.scrollLeft) + element.clientWidth < element.scrollWidth - 4);
+    update();
+    element.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => {
+      element.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, []);
+
   const tabs = [
     { href: root, label: a.overview, icon: DashboardIcon, exact: true },
     { href: `${root}/orders`, label: a.orders, icon: PackageIcon },
-    { href: `${root}/devices`, label: a.devices, icon: SmartphoneIcon, tag: isAr ? "ضمان سنة" : "1-Yr Warranty" },
+    { href: `${root}/devices`, label: a.devices, icon: SmartphoneIcon, tag: isAr ? "الضمان" : "Warranty" },
     { href: `${root}/wishlist`, label: a.wishlist, icon: HeartIcon },
     { href: `${root}/addresses`, label: a.addresses, icon: MapPinIcon },
     { href: `${root}/profile`, label: a.profile, icon: UserIcon },
@@ -37,7 +56,15 @@ export function AccountNav() {
   ];
 
   return (
-    <nav aria-label={a.myAccount} className="no-scrollbar -mx-4 overflow-x-auto px-4 py-1 lg:mx-0 lg:overflow-visible lg:px-0 lg:py-0">
+    <nav
+      ref={strip}
+      aria-label={a.myAccount}
+      className={`no-scrollbar -mx-4 overflow-x-auto px-4 py-1 lg:mx-0 lg:overflow-visible lg:px-0 lg:py-0 ${
+        more
+          ? "max-lg:[mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)] max-lg:rtl:[mask-image:linear-gradient(to_left,#000_calc(100%-40px),transparent)]"
+          : ""
+      }`}
+    >
       <ul className="flex gap-1.5 sm:gap-2 lg:flex-col lg:gap-1.5">
         {tabs.map((tab) => {
           const active = tab.exact ? pathname === tab.href : pathname.startsWith(tab.href);
@@ -58,7 +85,7 @@ export function AccountNav() {
                 </span>
                 {tab.tag && (
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold sm:px-2 sm:text-[10px] ${
+                    className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold sm:px-2 sm:text-[11px] ${
                       active ? "bg-white/20 text-white" : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
                     }`}
                   >
@@ -88,12 +115,12 @@ export function AccountNav() {
       <div className="mt-6 hidden rounded-2xl border border-rule/80 bg-surface/60 p-4 text-xs lg:block">
         <div className="flex items-center gap-2 font-bold text-ink">
           <ShieldCheckIcon className="h-4 w-4 text-brand" />
-          <span>{isAr ? "ضمان سويس المعتمد" : "Swiss Certified Tech"}</span>
+          <span>{isAr ? "الضمان والدعم" : "Warranty & support"}</span>
         </div>
-        <p className="mt-1 text-[11px] text-muted leading-relaxed">
+        <p className="mt-1 text-xs text-muted leading-relaxed">
           {isAr
-            ? "ضمان سنة كاملة ودعم فني مباشر من متجرنا في الشارقة."
-            : "1-Year warranty & instant tech diagnostics from our Sharjah store."}
+            ? "ضمان للعتاد والبرمجيات لمدة تصل إلى 6 أشهر، ومساعدة من فريقنا عبر واتساب."
+            : "Up to 6 months of hardware and software warranty, and help from our team on WhatsApp."}
         </p>
         <a
           href={whatsappLink(isAr ? "مرحبًا، أود مساعدة بخصوص حسابي وأجهزتي." : "Hi Swiss Technology, I need help with my account/devices.")}
@@ -102,7 +129,7 @@ export function AccountNav() {
           className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-center text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700"
         >
           <WhatsAppIcon className="h-3.5 w-3.5" />
-          <span>{isAr ? "دعم واتساب الفوري" : "Instant WhatsApp"}</span>
+          <span>{a.chatWhatsapp}</span>
         </a>
       </div>
     </nav>

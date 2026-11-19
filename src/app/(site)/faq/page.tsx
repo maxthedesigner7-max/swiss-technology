@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MessageIcon, WhatsAppIcon } from "@/components/icons";
 import { GlowBackdrop, PageHero } from "@/components/premium";
 import { formatAED } from "@/lib/format";
+import { returnsFaqAnswer } from "@/lib/returns";
 import { getStoreSettings } from "@/lib/settings";
 import { MAPS_PLACE_URL, SITE, whatsappLink } from "@/lib/site";
 import { alternatesFor } from "@/lib/seo";
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
   description: "Answers about condition grades, warranty, returns, delivery and payment.",
   alternates: alternatesFor("/faq", "en"),
 };
+
+const RETURNS_Q = "Can I return a device?";
 
 const FAQS: { section: string; items: { q: string; a: string }[] }[] = [
   {
@@ -32,6 +35,11 @@ const FAQS: { section: string; items: { q: string; a: string }[] }[] = [
       {
         q: "Do devices come with a warranty?",
         a: "Every certified device includes a hardware and software warranty of up to 6 months, covering faults that were not described in the listing. How long the cover lasts depends on the device — we confirm yours before you buy.",
+      },
+      {
+        q: RETURNS_Q,
+        // The answer is filled in from the return window in Admin → Settings (see returnsFaqAnswer).
+        a: "",
       },
     ],
   },
@@ -77,6 +85,7 @@ export default async function FaqPage() {
     items: group.items.map((item) => {
       if (!settings.deliveryEnabled && PICKUP_ONLY_ANSWERS[item.q]) return { ...item, a: PICKUP_ONLY_ANSWERS[item.q] };
       if (item.q === "Do you deliver?") return { ...item, a: deliveryAnswer(settings) };
+      if (item.q === RETURNS_Q) return { ...item, a: returnsFaqAnswer(settings.returnWindowDays, "en") };
       return item;
     }),
   }));

@@ -99,7 +99,7 @@ export function Countdown({ to, labels, dark, className = "" }: { to: string; la
           className={`grid min-w-[34px] place-items-center rounded-md px-1 py-1 sm:min-w-[42px] sm:px-1.5 ${dark ? "bg-white/15 text-white ring-1 ring-white/20" : "bg-white text-ink ring-1 ring-rule"}`}
         >
           <span className="text-sm font-extrabold leading-none tabular-nums sm:text-lg">{String(unit.value).padStart(2, "0")}</span>
-          <span className={`mt-0.5 text-[9px] font-semibold uppercase leading-none rtl:tracking-normal ${dark ? "text-white/75" : "text-muted"}`}>
+          <span className={`mt-0.5 text-[11px] font-semibold uppercase leading-none rtl:tracking-normal ${dark ? "text-white/75" : "text-muted"}`}>
             {unit.label}
           </span>
         </span>

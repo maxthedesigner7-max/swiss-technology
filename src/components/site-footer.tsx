@@ -45,7 +45,7 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
   const categoryLabel = useCategoryLabel();
 
   const heading = "text-sm font-bold text-ink";
-  const link = "block py-[5px] text-sm text-ink-soft transition hover:text-brand";
+  const link = "block py-2.5 text-sm text-ink-soft transition hover:text-brand sm:py-[5px]";
   const moreHrefs = [`${base}/bulk-orders`, `${base}/track`, MAPS_DIRECTIONS_URL];
   const onHome = pathname === `${base}/` || pathname === base || pathname === "/";
 
@@ -60,11 +60,11 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
               {SITE.phone}
             </a>
             <span aria-hidden="true">|</span>
-            <Link prefetch={false} href={`${base}/terms`} className="hover:text-brand">
+            <Link prefetch={false} href={`${base}/terms`} className="-my-2 py-2 hover:text-brand">
               {copy.footer.terms}
             </Link>
             <span aria-hidden="true">|</span>
-            <Link prefetch={false} href={`${base}/privacy`} className="hover:text-brand">
+            <Link prefetch={false} href={`${base}/privacy`} className="-my-2 py-2 hover:text-brand">
               {copy.footer.privacy}
             </Link>
           </p>
@@ -196,31 +196,36 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
 
         <div className="pt-6 sm:pt-0">
           <h2 className={heading}>{t.findUs}</h2>
-          <ul className="mt-4 space-y-3 text-sm text-ink-soft">
-            <li>
-              <a href={MAPS_PLACE_URL} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2.5 hover:text-brand">
-                <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0" />
+          <ul className="mt-3 text-sm text-ink-soft">
+            {/* The home page's "Visit the store" card, just above, already shows the address and the hours. */}
+            {!onHome && (
+              <>
+              <li>
+                <a href={MAPS_PLACE_URL} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2.5 py-2.5 hover:text-brand">
+                  <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    {SITE.street}, {SITE.city}
+                  </span>
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5 py-2.5">
+                <ClockIcon className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  {SITE.street}, {SITE.city}
+                  {copy.home.hoursDays[0]}: <span dir="ltr">{SITE.hours[0].time}</span>
+                  <br />
+                  {copy.home.hoursDays[1]}: <span dir="ltr">{SITE.hours[1].time}</span>
                 </span>
-              </a>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <ClockIcon className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                {copy.home.hoursDays[0]}: <span dir="ltr">{SITE.hours[0].time}</span>
-                <br />
-                {copy.home.hoursDays[1]}: <span dir="ltr">{SITE.hours[1].time}</span>
-              </span>
-            </li>
+              </li>
+              </>
+            )}
             <li>
-              <a href={`tel:${SITE.phoneHref}`} className="flex items-center gap-2.5 hover:text-brand">
+              <a href={`tel:${SITE.phoneHref}`} className="flex items-center gap-2.5 py-2.5 hover:text-brand">
                 <PhoneIcon className="h-4 w-4 shrink-0" />
                 <span dir="ltr">{SITE.phone}</span>
               </a>
             </li>
             <li>
-              <a href={`mailto:${SITE.email}`} className="flex items-center gap-2.5 break-all hover:text-brand">
+              <a href={`mailto:${SITE.email}`} className="flex items-center gap-2.5 break-all py-2.5 hover:text-brand">
                 <MailIcon className="h-4 w-4 shrink-0" />
                 {SITE.email}
               </a>
@@ -230,7 +235,7 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
             href={whatsappLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-wa px-4 py-2 text-sm font-bold text-[#04310f] hover:bg-wa-dark"
+            className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-wa px-4 py-2 text-sm font-bold text-[#04310f] hover:bg-wa-dark"
           >
             <WhatsAppIcon className="h-[18px] w-[18px]" />
             {copy.footer.chatWhatsapp}
@@ -254,7 +259,7 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
                     <a
                       href={href}
                       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="inline-flex items-center gap-0.5 font-bold text-brand hover:underline"
+                      className="-my-2 inline-flex items-center gap-0.5 py-2 font-bold text-brand hover:underline"
                     >
                       {item.cta}
                       <ChevronRightIcon className="h-4 w-4 rtl:-scale-x-100" />
@@ -276,11 +281,11 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
           {t.copyright.replace("{year}", String(year))}
         </p>
         <p className="flex items-center gap-2 text-xs text-ink-soft">
-          <Link prefetch={false} href={`${base}/terms`} className="hover:text-brand">
+          <Link prefetch={false} href={`${base}/terms`} className="-my-2 py-2 hover:text-brand">
             {copy.footer.terms}
           </Link>
           <span aria-hidden="true">|</span>
-          <Link prefetch={false} href={`${base}/privacy`} className="hover:text-brand">
+          <Link prefetch={false} href={`${base}/privacy`} className="-my-2 py-2 hover:text-brand">
             {copy.footer.privacy}
           </Link>
         </p>

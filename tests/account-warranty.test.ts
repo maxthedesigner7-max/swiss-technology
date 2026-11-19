@@ -1,55 +1,53 @@
 import { describe, expect, it } from "vitest";
+import { addMonths, WARRANTY_MONTHS, warrantyWindow } from "@/lib/warranty";
 
-describe("Customer Account Warranty & Device Vault", () => {
-  const DAY_MS = 24 * 60 * 60 * 1000;
-  const WARRANTY_DAYS = 365;
+const at = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
-  function calculateWarranty(purchasedAt: Date, now: Date = new Date()) {
-    const warrantyExpiresAt = new Date(purchasedAt.getTime() + WARRANTY_DAYS * DAY_MS);
-    const diffMs = warrantyExpiresAt.getTime() - now.getTime();
-    const warrantyDaysLeft = Math.max(0, Math.ceil(diffMs / DAY_MS));
-    const isWarrantyActive = diffMs > 0;
-    const warrantyPercentLeft = isWarrantyActive
-      ? Math.min(100, Math.max(5, Math.round((warrantyDaysLeft / WARRANTY_DAYS) * 100)))
-      : 0;
-    return {
-      warrantyExpiresAt,
-      warrantyDaysLeft,
-      isWarrantyActive,
-      warrantyPercentLeft,
-    };
-  }
-
-  it("calculates active warranty correctly for a recent purchase", () => {
-    const now = new Date("2026-11-19T00:00:00Z");
-    const purchasedAt = new Date("2026-05-19T00:00:00Z"); // 6 months ago (approx 184 days)
-    const result = calculateWarranty(purchasedAt, now);
-
-    expect(result.isWarrantyActive).toBe(true);
-    expect(result.warrantyDaysLeft).toBeGreaterThan(170);
-    expect(result.warrantyDaysLeft).toBeLessThan(190);
-    expect(result.warrantyPercentLeft).toBeGreaterThan(45);
-    expect(result.warrantyPercentLeft).toBeLessThan(55);
-    expect(result.warrantyExpiresAt.getTime()).toBe(purchasedAt.getTime() + 365 * DAY_MS);
+describe("warranty period", () => {
+  it("is the up-to-6-months the shop publishes", () => {
+    expect(WARRANTY_MONTHS).toBe(6);
   });
 
-  it("marks warranty as expired after 365 days", () => {
-    const now = new Date("2026-11-19T00:00:00Z");
-    const purchasedAt = new Date("2025-10-01T00:00:00Z"); // more than 1 year ago
-    const result = calculateWarranty(purchasedAt, now);
-
-    expect(result.isWarrantyActive).toBe(false);
-    expect(result.warrantyDaysLeft).toBe(0);
-    expect(result.warrantyPercentLeft).toBe(0);
+  it("adds calendar months and clamps to the last day of a short month", () => {
+    expect(addMonths(at("2026-05-19"), 6).toISOString()).toBe("2026-11-19T00:00:00.000Z");
+    expect(addMonths(at("2026-08-31"), 6).toISOString()).toBe("2027-02-28T00:00:00.000Z");
+    expect(addMonths(at("2027-08-31"), 6).toISOString()).toBe("2028-02-29T00:00:00.000Z");
+    expect(addMonths(at("2026-11-19"), -6).toISOString()).toBe("2026-05-19T00:00:00.000Z");
+    expect(addMonths(at("2026-12-15"), 1).toISOString()).toBe("2027-01-15T00:00:00.000Z");
   });
 
-  it("handles new purchase with 100% warranty", () => {
-    const now = new Date("2026-11-19T00:00:00Z");
-    const purchasedAt = new Date("2026-11-19T00:00:00Z");
-    const result = calculateWarranty(purchasedAt, now);
+  it("counts down inside the window", () => {
+    const now = at("2026-11-19");
+    const result = warrantyWindow(at("2026-09-19"), now); // two months in
+    expect(result.active).toBe(true);
+    expect(result.expiresAt.toISOString()).toBe("2027-03-19T00:00:00.000Z");
+    expect(result.daysTotal).toBeGreaterThanOrEqual(181);
+    expect(result.daysTotal).toBeLessThanOrEqual(184);
+    expect(result.daysLeft).toBe(120);
+    expect(result.percentLeft).toBeGreaterThan(60);
+    expect(result.percentLeft).toBeLessThan(70);
+  });
 
-    expect(result.isWarrantyActive).toBe(true);
-    expect(result.warrantyDaysLeft).toBe(365);
-    expect(result.warrantyPercentLeft).toBe(100);
+  it("ends after 6 months, not after a year", () => {
+    const now = at("2026-11-19");
+    const sevenMonths = warrantyWindow(at("2026-04-19"), now);
+    expect(sevenMonths.active).toBe(false);
+    expect(sevenMonths.daysLeft).toBe(0);
+    expect(sevenMonths.percentLeft).toBe(0);
+    // Under a 1-year rule this purchase would still have been covered.
+    expect(warrantyWindow(at("2026-05-18"), now).active).toBe(false);
+    expect(warrantyWindow(at("2026-05-20"), now).active).toBe(true);
+  });
+
+  it("shows a new purchase as fully covered, and never more than that", () => {
+    const now = at("2026-11-19");
+    const fresh = warrantyWindow(now, now);
+    expect(fresh.active).toBe(true);
+    expect(fresh.daysLeft).toBe(fresh.daysTotal);
+    expect(fresh.percentLeft).toBe(100);
+    // A purchase date in the future (clock skew) cannot add days.
+    const future = warrantyWindow(at("2026-11-25"), now);
+    expect(future.daysLeft).toBe(future.daysTotal);
+    expect(future.percentLeft).toBe(100);
   });
 });

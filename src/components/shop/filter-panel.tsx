@@ -38,7 +38,7 @@ function Section({ title, selected = 0, children }: { title: string; selected?: 
         <span className="flex items-center gap-2">
           {title}
           {selected > 0 && (
-            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">
+            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[11px] font-bold text-white">
               {selected}
             </span>
           )}
@@ -221,7 +221,7 @@ export function FilterPanel({
           {(["min", "max"] as const).map((field, index) => (
             <label key={field} className="relative min-w-0 flex-1">
               <span className="sr-only">{t[field]}</span>
-              <span className="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-faint">
+              <span className="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-faint">
                 AED
               </span>
               <input
@@ -326,7 +326,7 @@ export function FilterPanel({
                     )}
                   </span>
                   <span className={`mt-1.5 block truncate text-[11px] ${on ? "font-semibold text-ink" : "text-muted"}`}>{label}</span>
-                  <span className="block text-[10px] text-faint">{color.count}</span>
+                  <span className="block text-xs text-faint">{color.count}</span>
                 </>
               );
               return !on && color.count === 0 ? (
@@ -455,7 +455,7 @@ function ChipOptions({
         const body = (
           <>
             <span dir="ltr">{label(option.key)}</span>
-            <span className={`text-[10px] font-medium ${on ? "text-brand/70" : "text-faint"}`}>{option.count}</span>
+            <span className={`text-xs font-medium ${on ? "text-brand/70" : "text-faint"}`}>{option.count}</span>
           </>
         );
         return !on && option.count === 0 ? (

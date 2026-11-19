@@ -9,6 +9,7 @@ import { orderTracking, type TrackingStep, type TrackingStepKey } from "@/lib/or
 import { receiptPath } from "@/lib/receipt";
 import { ORDER_OPEN_STATUSES } from "@/lib/site";
 import { isPlaceholderSerial } from "@/lib/unit-meta";
+import { addMonths, WARRANTY_MONTHS, warrantyWindow } from "@/lib/warranty";
 
 /**
  * What a shopper sees of their own orders in My account. Only orders in the
@@ -201,7 +202,8 @@ export async function accountOrders(
 
 export async function accountStats(customerId: string) {
   const mine = { customerId, inAccount: true };
-  const oneYearAgo = new Date(Date.now() - 365 * DAY_MS);
+  // Orders still inside the warranty window (see src/lib/warranty.ts).
+  const warrantyStart = addMonths(new Date(), -WARRANTY_MONTHS);
   const [orders, active, spent, saved, activeWarranties] = await Promise.all([
     prisma.order.count({ where: mine }),
     prisma.order.count({ where: { ...mine, ...filterWhere("active") } }),
@@ -215,7 +217,7 @@ export async function accountStats(customerId: string) {
         order: {
           ...mine,
           status: { in: ["confirmed", "completed"] },
-          createdAt: { gte: oneYearAgo },
+          createdAt: { gte: warrantyStart },
         },
       },
     }),
@@ -420,7 +422,7 @@ export type AccountDevice = {
   /** Delivered / collected (otherwise still on its way, or waiting to be collected). */
   received: boolean;
   pickup: boolean;
-  /** Live 1-Year Swiss Warranty tracking */
+  /** Where the device stands in its warranty (up to 6 months, see src/lib/warranty.ts) */
   warrantyDaysTotal: number;
   warrantyDaysLeft: number;
   warrantyPercentLeft: number;
@@ -473,14 +475,12 @@ export async function accountDevices(customerId: string, locale: AccountLocale):
       const qty = item.qty - (back.get(item.id) ?? 0);
       if (qty <= 0) continue;
       const purchasedAt = order.deliveredAt ?? order.createdAt;
-      const warrantyDaysTotal = 365;
-      const warrantyExpiresAt = new Date(purchasedAt.getTime() + warrantyDaysTotal * DAY_MS);
-      const diffMs = warrantyExpiresAt.getTime() - Date.now();
-      const warrantyDaysLeft = Math.max(0, Math.ceil(diffMs / DAY_MS));
-      const isWarrantyActive = diffMs > 0;
-      const warrantyPercentLeft = isWarrantyActive
-        ? Math.min(100, Math.max(5, Math.round((warrantyDaysLeft / warrantyDaysTotal) * 100)))
-        : 0;
+      const warranty = warrantyWindow(purchasedAt);
+      const warrantyDaysTotal = warranty.daysTotal;
+      const warrantyExpiresAt = warranty.expiresAt;
+      const warrantyDaysLeft = warranty.daysLeft;
+      const isWarrantyActive = warranty.active;
+      const warrantyPercentLeft = warranty.percentLeft;
 
       devices.push({
         key: item.id,

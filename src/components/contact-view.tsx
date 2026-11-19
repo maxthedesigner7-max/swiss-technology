@@ -72,7 +72,7 @@ function ChatArt({ t }: { t: (typeof TEXT)[Locale]["art"] }) {
           </span>
           <span className="leading-tight">
             <span className="block text-sm font-semibold text-ink">{SITE.name}</span>
-            <span className="flex items-center gap-1 text-[11px] text-wa-deep">
+            <span className="flex items-center gap-1 text-xs text-wa-deep">
               <WhatsAppIcon className="h-3 w-3" />
               WhatsApp
             </span>

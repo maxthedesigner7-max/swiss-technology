@@ -150,7 +150,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
       <header className="sticky top-0 z-50 print:hidden" style={{ viewTransitionName: "site-header" }}>
         <div className="bg-bar text-bar-ink">
           <div className="container-page flex h-14 items-center justify-between gap-3 sm:h-16">
-            <Link prefetch={false} href={`${base}/`} className="shrink-0" aria-label={copy.header.homeLabel}>
+            <Link prefetch={false} href={`${base}/`} className="-my-2 shrink-0 py-2" aria-label={copy.header.homeLabel}>
               <Image
                 src="/logo-wordmark-white.png"
                 alt="Swiss Technology"
@@ -189,7 +189,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
     { href: `${base}/contact`, label: copy.nav.contact, icon: HeadsetIcon },
   ];
 
-  const badge = "absolute -end-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-white px-1 text-[10px] font-bold text-brand ring-2 ring-bar";
+  const badge = "absolute -end-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-white px-1 text-[11px] font-bold text-brand ring-2 ring-bar";
 
   return (
     <>
@@ -216,7 +216,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
               <MenuIcon />
             </button>
 
-            <Link prefetch={false} href={`${base}/`} className="shrink-0" aria-label={copy.header.homeLabel}>
+            <Link prefetch={false} href={`${base}/`} className="-my-2 shrink-0 py-2" aria-label={copy.header.homeLabel}>
               <Image
                 src="/logo-wordmark-white.png"
                 alt="Swiss Technology"
@@ -249,7 +249,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
 
               <Link prefetch={false}
                 href={accountHref}
-                className="flex h-10 items-center gap-2 rounded-md px-1.5 hover:bg-white/10 lg:px-0 lg:hover:bg-transparent"
+                className="flex h-10 min-w-10 items-center justify-center gap-2 rounded-md px-1.5 hover:bg-white/10 lg:min-w-0 lg:justify-start lg:px-0 lg:hover:bg-transparent"
               >
                 <UserIcon className="h-6 w-6" />
                 {/* Below xl only the icon shows, so it carries the name; from xl the visible two lines are the name. */}
@@ -470,7 +470,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
   );
 }
 
-/** The modern trust and announcement ticker under the header: sleek glassmorphic pill with live status, warranty & express perks. */
+/** The slim strip under the header: the shop's top line, today's deals and a WhatsApp chip. */
 function NoticeBar() {
   const copy = useCopy();
   const t = copy.store;
@@ -489,13 +489,12 @@ function NoticeBar() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
           </span>
-          <span className="font-bold text-ink">{isAr ? "أجهزة أصلية معتمدة" : "Certified Pre-Owned UAE"}</span>
-          <span className="hidden text-faint md:inline">·</span>
-          <span className="hidden font-medium text-ink-soft md:inline">
-            {isAr ? "ضمان سنة كاملة · توصيل سريع لكافة الإمارات" : "1-Year Warranty · Next-Day UAE Express Delivery"}
-          </span>
-          <span className="text-muted md:hidden">
-            {isAr ? "ضمان سنة · توصيل سريع" : "1-Yr Warranty · Express UAE Delivery"}
+          {/* The shop's own top line (copy.ts): inspected and graded, free pickup. No warranty or delivery promise up here. */}
+          <span className="font-semibold text-ink md:hidden">{t.noticeShort}</span>
+          <span className="hidden font-medium text-ink md:inline">
+            {t.noticeStart}{" "}
+            <span className="mx-0.5 inline-block rounded border border-dashed border-notice-ink px-1.5 font-bold text-notice-ink">{t.noticeChip}</span>{" "}
+            {t.noticeEnd}
           </span>
         </div>
 
@@ -503,7 +502,7 @@ function NoticeBar() {
         <div className="flex shrink-0 items-center gap-2.5">
           <Link
             prefetch={false}
-            href={`${copy.base}/shop?filter=deals`}
+            href={`${copy.base}/shop?deals=1&sort=discount`}
             className="group hidden items-center gap-1 text-xs font-semibold text-brand transition-colors hover:text-brand-dark sm:inline-flex"
           >
             <span>{isAr ? "عروض اليوم" : "Today's Deals"}</span>

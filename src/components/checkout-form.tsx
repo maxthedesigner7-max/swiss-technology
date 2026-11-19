@@ -585,7 +585,7 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
                                 <span className="flex items-center gap-2 font-semibold text-ink">
                                   {entry.label || a.addressDefaultLabel}
                                   {entry.isDefault && (
-                                    <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-muted ring-1 ring-line">
+                                    <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-muted ring-1 ring-line">
                                       {a.defaultBadge}
                                     </span>
                                   )}
@@ -638,7 +638,7 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
                           {copy.checkout.streetAddress}
                         </label>
                         {popularAreas.length > 0 && (
-                          <span className="text-[11px] text-muted">
+                          <span className="text-xs text-muted">
                             {copy.locale.startsWith("ar") ? "اختر منطقة للسرعة أو اكتب بالتفصيل" : "Quick area or enter details"}
                           </span>
                         )}
@@ -675,7 +675,7 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
                                   return `${area}, ${trimmed}`;
                                 });
                               }}
-                              className="inline-flex items-center rounded-full border border-rule bg-surface/80 px-2.5 py-0.5 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
+                              className="inline-flex items-center rounded-full border border-rule bg-surface/80 px-2.5 py-0.5 text-xs font-medium text-ink transition hover:border-brand hover:text-brand"
                             >
                               + {area}
                             </button>
@@ -793,7 +793,7 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-xs font-semibold text-ink">{row.product.name}</span>
-                    <span className="block text-[11px] text-faint">{copy.checkout.qty.replace("{n}", String(row.qty))}</span>
+                    <span className="block text-xs text-faint">{copy.checkout.qty.replace("{n}", String(row.qty))}</span>
                   </span>
                   <span className="shrink-0 text-xs font-semibold text-ink">
                     {formatAED(row.product.price * row.qty)}
@@ -893,7 +893,7 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
             </Link>
           </div>
 
-          <div className="space-y-1.5 border-t border-line px-5 py-3 text-[11px] text-muted">
+          <div className="space-y-1.5 border-t border-line px-5 py-3 text-xs text-muted">
             <p className="flex items-center gap-1.5">
               <ShieldCheckIcon className="h-3.5 w-3.5 text-brand" />
               {copy.checkout.trustInspected}

@@ -12,11 +12,11 @@ const item =
 
 /**
  * Phone and tablet bar pinned to the bottom of the screen: Home, Shop, Search,
- * Cart (with its count) and WhatsApp, all within thumb reach. Product pages
+ * Cart (with its count) and Account, all within thumb reach. Product pages
  * have their own sticky Add to cart bar, and the cart and checkout keep the
  * screen clear (checkout has a sticky Place order bar), so the bar steps aside
- * on those. From the desktop width up it isn't
- * shown (the header carries everything and WhatsApp floats in the corner).
+ * on those. From the desktop width up it isn't shown (the header carries
+ * everything). WhatsApp floats in the corner at every width.
  */
 export function BottomBar() {
   const copy = useCopy();
@@ -70,7 +70,7 @@ export function BottomBar() {
               <span className="relative">
                 <CartIcon className="h-[22px] w-[22px]" />
                 {ready && count > 0 && (
-                  <span className="absolute -end-2.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-white">
+                  <span className="absolute -end-2.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold leading-none text-white">
                     {count}
                   </span>
                 )}

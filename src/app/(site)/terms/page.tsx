@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { ShieldCheckIcon } from "@/components/icons";
 import { PageHero } from "@/components/premium";
-import { SITE } from "@/lib/site";
+import { returnsTermsText } from "@/lib/returns";
 import { alternatesFor } from "@/lib/seo";
+import { getStoreSettings } from "@/lib/settings";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Terms of service",
@@ -11,9 +13,13 @@ export const metadata: Metadata = {
 };
 
 // Change this date whenever the terms change.
-const LAST_UPDATED = "10 November 2026";
+const LAST_UPDATED = "19 November 2026";
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  // The return window is the one set in Admin → Settings, the same number My account and the FAQ use.
+  const settings = await getStoreSettings();
+  const returnWindow = returnsTermsText(settings.returnWindowDays, "en");
+
   return (
     <>
       <PageHero compact eyebrow={`Last updated ${LAST_UPDATED}`} icon={ShieldCheckIcon} title="Terms of" accent="service" />
@@ -73,8 +79,9 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section>
+        <section id="returns" className="scroll-mt-28">
           <h2 className="flex items-center gap-2.5 text-base font-semibold text-ink"><span className="h-4 w-1 rounded-full bg-gradient-to-b from-brand to-orange-500" aria-hidden="true" />Returns</h2>
+          {returnWindow && <p className="mt-3 text-muted">{returnWindow}</p>}
           <p className="mt-3 text-muted">
             If a device develops a covered fault within the warranty period, bring it back with your invoice and we
             will repair or replace it, or refund you if neither is possible. Devices must be returned in the

@@ -41,6 +41,8 @@ If the schema changed, apply the difference before restarting. Generate it on
 your machine with `npx prisma migrate diff --from-url <old> --to-schema-datamodel
 prisma/schema.prisma --script`, review it, and run it with `psql`.
 Reviewed scripts are kept in `deploy/cpanel/migrations/` (newest:
+`2026-11-19-email-queue.sql`, the outgoing email queue: one new table, run it
+before swapping in the release that contains it; before that
 `2026-11-15-customer-dashboard.sql`, the customer dashboard: an address-book
 table and new columns; it needs `2026-11-14-customer-accounts.sql` first). The app tolerates a
 missing Category table (it falls back to the default categories), but run the

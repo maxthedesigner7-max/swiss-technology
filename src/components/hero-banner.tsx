@@ -336,7 +336,7 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
                   aria-label={`${t.goTo.replace("{n}", String(slideIndex + 1))}: ${slideName(slide)}`}
                   aria-current={active ? "true" : undefined}
                   onClick={() => show(slideIndex)}
-                  className="grid h-6 w-6 place-items-center"
+                  className="-my-2.5 grid h-11 w-6 place-items-center"
                 >
                   <span
                     className={`relative block h-1.5 overflow-hidden rounded-full bg-zinc-300 transition-[width] duration-300 ${active ? "w-5" : "w-1.5"}`}
@@ -350,7 +350,7 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
               type="button"
               onClick={toggle}
               aria-label={toggleLabel}
-              className="ms-1 grid h-6 w-6 place-items-center rounded-full text-ink-soft transition-colors hover:text-ink"
+              className="-my-2.5 ms-1 grid h-11 w-8 place-items-center rounded-full text-ink-soft transition-colors hover:text-ink"
             >
               {toggleIcon("h-3.5 w-3.5")}
             </button>

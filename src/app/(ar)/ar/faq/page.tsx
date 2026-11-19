@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MessageIcon, WhatsAppIcon } from "@/components/icons";
 import { GlowBackdrop, PageHero } from "@/components/premium";
 import { formatAED } from "@/lib/format";
+import { returnsFaqAnswer } from "@/lib/returns";
 import { getStoreSettings } from "@/lib/settings";
 import { SITE, whatsappLink } from "@/lib/site";
 import { alternatesFor } from "@/lib/seo";
@@ -19,11 +20,12 @@ const FAQS = [
   },
   {
     q: "هل تأتي الأجهزة بضمان؟",
-    a: "كل جهاز معتمد يشمل ضمانًا على الأجهزة والبرمجيات حتى 6 أشهر يغطي الأعطال غير المذكورة في وصفه، وتختلف مدته حسب الجهاز — نؤكدها لك قبل الشراء، وبعض الأجهزة تشمل سياسة استرجاع لمدة 30 يومًا أو ما تبقى من ضمان الشركة المصنعة. الشروط الدقيقة لكل جهاز مذكورة في صفحته.",
+    a: "كل جهاز معتمد يشمل ضمانًا على الأجهزة والبرمجيات حتى 6 أشهر يغطي الأعطال غير المذكورة في وصفه، وتختلف مدته حسب الجهاز — نؤكدها لك قبل الشراء.",
   },
   {
     q: "هل يمكنني إرجاع الجهاز إذا غيّرت رأيي؟",
-    a: "إذا لم يطابق الجهاز الحالة المذكورة أو ظهر به عطل وظيفي، تواصل معنا خلال فترة الضمان وسنقوم بالإصلاح أو الاستبدال أو استرداد المبلغ. بالنسبة لتغيير الرأي، راجع سياسة الاسترجاع الخاصة بكل منتج — بعض الأجهزة تشمل فترة 30 يومًا.",
+    // The answer is filled in from the return window in Admin → Settings (see returnsFaqAnswer).
+    a: "",
   },
   {
     q: "كيف يتم التوصيل والاستلام؟",
@@ -44,6 +46,7 @@ const FAQS = [
 ];
 
 const DELIVERY_Q = "كيف يتم التوصيل والاستلام؟";
+const RETURNS_Q = "هل يمكنني إرجاع الجهاز إذا غيّرت رأيي؟";
 
 /** The delivery answer, with the fee and free-delivery amount from Admin → Settings. */
 function deliveryAnswer({ deliveryFee, freeDeliveryOver }: { deliveryFee: number; freeDeliveryOver: number }): string {
@@ -67,6 +70,7 @@ export default async function ArabicFaqPage() {
   const faqs = FAQS.map((faq) => {
     if (!settings.deliveryEnabled && PICKUP_ONLY_ANSWERS[faq.q]) return { ...faq, a: PICKUP_ONLY_ANSWERS[faq.q] };
     if (faq.q === DELIVERY_Q) return { ...faq, a: deliveryAnswer(settings) };
+    if (faq.q === RETURNS_Q) return { ...faq, a: returnsFaqAnswer(settings.returnWindowDays, "ar") };
     return faq;
   });
 

@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { revalidateStorefront } from "@/lib/revalidate";
 import { logActivity } from "@/lib/activity";
 import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";

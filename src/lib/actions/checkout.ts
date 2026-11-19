@@ -12,8 +12,8 @@ import { linkCustomer } from "@/lib/customers";
 import { prisma } from "@/lib/db";
 import { evaluateDiscount, normalizeDiscountCode } from "@/lib/discounts";
 import { logStockMovement } from "@/lib/inventory";
-import { mailConfigured } from "@/lib/mailer";
 import { sendOrQueueMail } from "@/lib/email-queue";
+import { mailConfigured } from "@/lib/mailer";
 import { receiptEmail } from "@/lib/order-email";
 import { absoluteUrl, receiptPath } from "@/lib/receipt";
 import { FIELD_LIMITS, tooLongMessage } from "@/lib/form-limits";
@@ -430,9 +430,10 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const path = receiptPath(created.reference, locale);
   const receiptUrl = absoluteUrl(path);
 
-  // Persist receipt email into the queue and dispatch after response.
-  const emailed = Boolean(placed.email);
-  if (placed.email) {
+  // Email the receipt after the response, so a slow mail server never holds up checkout. Only while outgoing mail is
+  // set up: otherwise the page must not say "we emailed you", and nothing unsendable piles up in the email queue.
+  const emailed = Boolean(placed.email) && mailConfigured();
+  if (emailed) {
     after(async () => {
       const mail = receiptEmail(placed, receiptUrl, settings, locale);
       await sendOrQueueMail({ to: placed.email, ...mail });

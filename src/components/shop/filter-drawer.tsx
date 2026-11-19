@@ -48,7 +48,7 @@ export function FilterDrawer({
         <FilterIcon className="h-4 w-4" />
         {title}
         {activeCount > 0 && (
-          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">
+          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[11px] font-bold text-white">
             {activeCount}
           </span>
         )}

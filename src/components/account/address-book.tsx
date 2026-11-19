@@ -84,7 +84,7 @@ function AddressForm({
             {a.address}
           </label>
           {popularAreas.length > 0 && (
-            <span className="text-[11px] text-muted">
+            <span className="text-xs text-muted">
               {copy.locale.startsWith("ar") ? "اختر منطقة أو اكتب بالتفصيل" : "Quick area or enter details"}
             </span>
           )}
@@ -121,7 +121,7 @@ function AddressForm({
                     return `${area}, ${trimmed}`;
                   });
                 }}
-                className="inline-flex items-center rounded-full border border-rule bg-surface/80 px-2.5 py-0.5 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
+                className="inline-flex items-center rounded-full border border-rule bg-surface/80 px-2.5 py-0.5 text-xs font-medium text-ink transition hover:border-brand hover:text-brand"
               >
                 + {area}
               </button>
@@ -204,7 +204,7 @@ export function AddressBook({ addresses, max }: { addresses: BookAddress[]; max:
                       <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-ink">
                         {entry.label || a.addressDefaultLabel}
                         {entry.isDefault && (
-                          <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold text-white">{a.defaultBadge}</span>
+                          <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-white">{a.defaultBadge}</span>
                         )}
                       </p>
                       <p className="mt-1 text-sm leading-relaxed text-muted [overflow-wrap:anywhere]">{entry.address}</p>

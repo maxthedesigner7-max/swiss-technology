@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronRightIcon, WhatsAppIcon } from "@/components/icons";
 import { useCopy } from "@/i18n/provider";
-import { showsBottomBar } from "@/lib/chrome";
+import { isFocusedPage, showsBottomBar } from "@/lib/chrome";
 import { whatsappLink } from "@/lib/site";
 
 const SHOW_TOP_AFTER = 900;
@@ -17,10 +17,9 @@ const TUCK_STEP = 8;
 /**
  * The buttons floating in the page corner: WhatsApp (with a slow pulse ring
  * and a label that slides out on hover) and, once the visitor has scrolled a
- * good way down, a back-to-top button. Below the desktop width WhatsApp lives
- * in the bottom bar (and in the product page's sticky buy bar), so only the
- * back-to-top button floats there, above the bar; checkout keeps the screen
- * clear. On phones the button hides while scrolling down.
+ * good way down, a back-to-top button. On phones both sit above the bottom
+ * bar (and above the product page's sticky buy bar); the cart and checkout
+ * keep the screen clear. On phones the buttons hide while scrolling down.
  */
 export function FloatingActions() {
   const copy = useCopy();
@@ -54,7 +53,8 @@ export function FloatingActions() {
     };
   }, []);
 
-  if (pathname.endsWith("/checkout")) return null;
+  // The cart and checkout keep the screen clear (their slim header has a "Need help?" WhatsApp button).
+  if (isFocusedPage(pathname)) return null;
   const productPage = pathname.includes("/products/");
   const barShown = showsBottomBar(pathname);
 

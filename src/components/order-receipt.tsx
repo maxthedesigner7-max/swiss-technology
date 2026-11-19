@@ -259,7 +259,7 @@ export async function OrderReceipt({
             </section>
           )}
 
-          <footer className="mt-6 border-t border-line pt-4 text-[11px] leading-relaxed text-faint">
+          <footer className="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-faint">
             <p>{t.vatNote.replace("{vat}", vatRatePercent(settings.vatRate))}</p>
             <p className="mt-1">{fill(t.questions)}</p>
           </footer>

@@ -53,11 +53,11 @@ export function AccountShell({
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand ring-1 ring-brand/20 sm:px-2.5 sm:text-[11px]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-bold text-brand ring-1 ring-brand/20 sm:px-2.5 sm:text-[11px]">
                   <SparkleIcon className="h-3 w-3" />
                   {a.vipMember}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200 sm:px-2.5 sm:text-[11px]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200 sm:px-2.5 sm:text-[11px]">
                   <ShieldCheckIcon className="h-3 w-3" />
                   {a.memberBadge}
                 </span>
@@ -68,7 +68,7 @@ export function AccountShell({
                 <span className="text-brand">{customer.firstName}</span>
               </h1>
 
-              <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted sm:mt-1 sm:text-xs">
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted sm:mt-1 sm:text-xs">
                 {customer.accountCreatedAt && (
                   <span>
                     {fillCopy(a.memberSince, { date: formatAccountDate(customer.accountCreatedAt, locale, "long") })}
@@ -103,7 +103,7 @@ export function AccountShell({
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                 {a.storeStatusOpen}
               </span>
-              <span className="block text-[11px] text-muted">{a.storeStatusHours}</span>
+              <span className="block text-xs text-muted">{a.storeStatusHours}</span>
             </div>
           </div>
         </div>

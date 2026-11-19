@@ -267,9 +267,9 @@ function HeroArt({ t }: { t: (typeof TEXT)[Locale]["art"] }) {
       <div className="animate-float absolute end-3 top-2 w-[46%] sm:end-6">
         <div className="rotate-[5deg] rounded-[1.9rem] border-[6px] border-ink bg-white p-3 shadow-2xl shadow-ink/25 rtl:-rotate-[5deg]">
           <div className="mx-auto h-1.5 w-10 rounded-full bg-ink" />
-          <p className="mt-3 text-[9px] font-bold uppercase tracking-[0.14em] text-faint">{t.report}</p>
+          <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.14em] text-faint">{t.report}</p>
           <div className="mt-2 rounded-lg bg-surface p-2">
-            <div className="flex items-center justify-between text-[10px] font-semibold text-ink">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-ink">
               <span className="flex items-center gap-1">
                 <BatteryIcon className="h-3 w-3 text-emerald-600" />
                 {t.battery}
@@ -284,7 +284,7 @@ function HeroArt({ t }: { t: (typeof TEXT)[Locale]["art"] }) {
             {t.checks.map((check, index) => (
               <li
                 key={check}
-                className="animate-rise flex items-center gap-1.5 text-[10px] font-medium text-ink-soft"
+                className="animate-rise flex items-center gap-1.5 text-xs font-medium text-ink-soft"
                 style={delay(700 + index * 180)}
               >
                 <span className="grid h-3.5 w-3.5 place-items-center rounded-full bg-emerald-100 text-emerald-600">
@@ -309,7 +309,7 @@ function HeroArt({ t }: { t: (typeof TEXT)[Locale]["art"] }) {
         className="animate-float absolute bottom-16 start-4 flex items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-lg ring-1 ring-line sm:bottom-20"
         style={delay(1200)}
       >
-        <span className="text-[11px] text-muted">{t.grade}</span>
+        <span className="text-xs text-muted">{t.grade}</span>
         <span className={`badge ${CONDITION_STYLES.Excellent}`}>{t.gradeValue}</span>
       </div>
       <div
@@ -321,7 +321,7 @@ function HeroArt({ t }: { t: (typeof TEXT)[Locale]["art"] }) {
         </span>
         <span className="leading-tight">
           <span className="block text-sm font-bold">{t.warranty}</span>
-          <span className="block text-[11px] text-white/70">{t.warrantySub}</span>
+          <span className="block text-xs text-white/70">{t.warrantySub}</span>
         </span>
       </div>
     </div>
@@ -486,7 +486,7 @@ export function AboutView({
                 <li key={step.title} data-reveal style={stagger(index)} className="group text-center">
                   <span className="relative mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-line bg-white text-brand shadow-sm transition duration-300 group-hover:-translate-y-1 group-hover:border-brand group-hover:bg-brand group-hover:text-white group-hover:shadow-lg group-hover:shadow-brand/25">
                     <StepIcon className="h-6 w-6" />
-                    <span className="absolute -end-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-ink text-[10px] font-bold text-white" dir="ltr">
+                    <span className="absolute -end-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-ink text-[11px] font-bold text-white" dir="ltr">
                       {index + 1}
                     </span>
                   </span>
@@ -576,7 +576,7 @@ export function AboutView({
                     </span>
                     <span>
                       <span className="block text-sm font-semibold text-ink">{review.name}</span>
-                      <span className="block text-[11px] text-faint">{review.detail}</span>
+                      <span className="block text-xs text-faint">{review.detail}</span>
                     </span>
                   </figcaption>
                 </figure>

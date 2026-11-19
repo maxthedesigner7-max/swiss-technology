@@ -88,7 +88,7 @@ export function OrderTimeline({
               )}
             </span>
             <span
-              className={`text-[11px] leading-tight sm:text-xs ${vertical ? "pt-1 sm:pt-0" : ""} ${
+              className={`text-xs leading-tight sm:text-xs ${vertical ? "pt-1 sm:pt-0" : ""} ${
                 step.current ? "font-semibold text-ink" : reached ? "text-ink-soft" : "text-faint"
               }`}
             >
@@ -119,7 +119,7 @@ export function OrderCard({ order, locale, compact = false }: { order: AccountOr
           </Link>
           <span className="text-faint">·</span>
           <span className="text-muted">{fillCopy(a.placedOn, { date: formatAccountDate(order.createdAt, locale) })}</span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-ink ring-1 ring-line">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-xs font-medium text-ink ring-1 ring-line">
             {order.fulfillment === "pickup" ? <StoreIcon className="h-3 w-3 text-brand" /> : <TruckIcon className="h-3 w-3 text-brand" />}
             {order.fulfillment === "pickup" ? a.pickupAt : a.deliveryTo}
           </span>
@@ -143,7 +143,7 @@ export function OrderCard({ order, locale, compact = false }: { order: AccountOr
               {item.image ? (
                 <Image src={item.image} alt="" fill sizes="56px" className="object-contain p-1" />
               ) : (
-                <span className="text-[10px] text-faint">—</span>
+                <span className="text-xs text-faint">—</span>
               )}
             </span>
             <div className="min-w-0 flex-1">
@@ -154,7 +154,7 @@ export function OrderCard({ order, locale, compact = false }: { order: AccountOr
               ) : (
                 <p className="line-clamp-2 text-xs sm:text-sm font-medium text-ink">{item.name}</p>
               )}
-              <p className="mt-0.5 text-[11px] sm:text-xs text-muted">
+              <p className="mt-0.5 text-xs sm:text-xs text-muted">
                 {item.qty} × {formatAED(item.price)}
               </p>
             </div>

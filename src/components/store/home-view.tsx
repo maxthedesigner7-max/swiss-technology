@@ -1,14 +1,11 @@
 import { categoryHref } from "@/lib/category-list";
 import Link from "next/link";
 import {
-  AwardIcon,
   ChevronRightIcon,
   ClockIcon,
   ExternalLinkIcon,
   MapPinIcon,
   PhoneIcon,
-  ShieldCheckIcon,
-  StoreIcon,
   WhatsAppIcon,
 } from "@/components/icons";
 import { HomeHero } from "@/components/home-hero";
@@ -25,6 +22,7 @@ import { categoryLabelIn } from "@/lib/category-list";
 import { formatAED } from "@/lib/format";
 import { storeStatus } from "@/lib/opening-hours";
 import { getAllActiveProducts, type ProductView } from "@/lib/queries";
+import { getStoreSettings } from "@/lib/settings";
 import { MAPS_DIRECTIONS_URL, MAPS_PLACE_URL, SITE, whatsappLink } from "@/lib/site";
 import { buildMenu, discountOf, showcase, type MenuCategory } from "@/lib/store-menu";
 
@@ -80,7 +78,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
   const copy = dictionaries[locale] as unknown as Copy;
   const t = copy.store;
   const base = copy.base;
-  const [products, categories] = await Promise.all([getAllActiveProducts(), getCategories()]);
+  const [products, categories, settings] = await Promise.all([getAllActiveProducts(), getCategories(), getStoreSettings()]);
   const label = (key: string) => categoryLabelIn(categories, key, locale);
   const menu = buildMenu(products, categories);
   const onHome = new Set(categories.filter((category) => category.showOnHome).map((category) => category.key));
@@ -117,7 +115,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
     <>
       <HomeHero locale={locale} products={products} />
 
-      <TrustStrip copy={copy} />
+      <TrustStrip copy={copy} deliveryDays={settings.deliveryEnabled ? SITE.deliveryDays : undefined} />
 
       {homeCategories.length > 0 && <CategoryTiles copy={copy} categories={homeCategories} label={label} />}
 
@@ -181,7 +179,7 @@ function CategoryTiles({
                 <span className="block text-[13px] font-extrabold leading-tight text-ink [overflow-wrap:anywhere] sm:text-[15px]">
                   {label(category.key)}
                 </span>
-                <span className="mt-0.5 block text-[11px] leading-snug text-muted sm:text-xs">
+                <span className="mt-0.5 block text-xs leading-snug text-muted sm:text-xs">
                   <span className="hidden sm:inline">{devicesLabel(t, category.count)} · </span>
                   {category.fromPrice !== null && fill(t.fromPrice, { price: formatAED(category.fromPrice) })}
                 </span>
@@ -219,7 +217,7 @@ function PriceDrops({ copy, deals, total, top }: { copy: Copy; deals: ProductVie
             </span>
           )}
           <div className="relative min-w-0 sm:max-w-sm">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/80 rtl:tracking-normal sm:text-xs">{t.dealsEyebrow}</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/80 rtl:tracking-normal sm:text-xs">{t.dealsEyebrow}</p>
             <h2 id="home-deals" className="mt-0.5 text-xl font-extrabold leading-tight sm:mt-2 sm:text-4xl">
               <span className="sm:hidden">{fill(t.dealsUpTo, { n: top })}</span>
               <span className="max-sm:hidden">{t.dealsTitle}</span>
@@ -271,7 +269,7 @@ function Brands({ copy, brands }: { copy: Copy; brands: [string, number][] }) {
                   {name}
                 </span>
               </div>
-              <span className="rounded-full bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-faint">
+              <span className="rounded-full bg-surface px-1.5 py-0.5 text-[11px] font-semibold text-faint">
                 {count}
               </span>
             </Link>

@@ -47,7 +47,7 @@ export function SessionsList({ sessions }: { sessions: SessionRow[] }) {
                 <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
                   <span dir="ltr">{session.title}</span>
                   {session.current && (
-                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
                       {a.thisDevice}
                     </span>
                   )}

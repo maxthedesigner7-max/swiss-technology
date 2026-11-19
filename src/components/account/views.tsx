@@ -21,6 +21,7 @@ import {
   BellIcon,
   categoryIcon,
   ChevronRightIcon,
+  CheckIcon,
   CreditCardIcon,
   DownloadIcon,
   HeartIcon,
@@ -67,6 +68,7 @@ import { formatAED } from "@/lib/format";
 import { getStoreSettings } from "@/lib/settings";
 import { cityName, MAPS_DIRECTIONS_URL, whatsappLink } from "@/lib/site";
 import { describeUserAgent } from "@/lib/user-agent";
+import { WARRANTY_MONTHS } from "@/lib/warranty";
 
 type Locale = "en" | "ar";
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -291,7 +293,7 @@ export async function OverviewView({ locale }: { locale: Locale }) {
       icon: TruckIcon,
       href: `${base}/orders?show=active`,
       badge: stats.active > 0 ? (locale === "ar" ? "شحن نشط" : "In transit") : null,
-      sub: locale === "ar" ? "توصيل سريع" : "Express UAE",
+      sub: locale === "ar" ? "استلام أو توصيل" : "Pickup or delivery",
     },
     {
       label: a.statWarranties,
@@ -299,7 +301,7 @@ export async function OverviewView({ locale }: { locale: Locale }) {
       icon: ShieldCheckIcon,
       href: `${base}/devices`,
       badge: activeWarranties > 0 ? (locale === "ar" ? "سارٍ" : "Active") : null,
-      sub: locale === "ar" ? "ضمان سنة معتمد" : "1-Year coverage",
+      sub: locale === "ar" ? `حتى ${WARRANTY_MONTHS} أشهر` : `Up to ${WARRANTY_MONTHS} months`,
     },
     {
       label: a.statSpent,
@@ -309,6 +311,14 @@ export async function OverviewView({ locale }: { locale: Locale }) {
       badge: null,
       sub: locale === "ar" ? "أجهزة معتمدة" : "Certified Tech",
     },
+  ];
+
+  // A brand-new account has nothing to count yet: a welcome with three next steps stands in for the tiles of zeros.
+  const firstVisit = stats.orders === 0;
+  const welcomeSteps = [
+    { key: "browse", label: a.stepBrowse, hint: a.stepBrowseHint, icon: StoreIcon, href: `${shopBase(locale)}/shop`, done: false },
+    { key: "save", label: a.stepSave, hint: a.stepSaveHint, icon: HeartIcon, href: `${base}/wishlist`, done: false },
+    { key: "address", label: a.stepAddress, hint: a.stepAddressHint, icon: MapPinIcon, href: `${base}/addresses`, done: Boolean(customer.address) },
   ];
 
   const shortcuts = [
@@ -353,40 +363,76 @@ export async function OverviewView({ locale }: { locale: Locale }) {
         </ul>
       )}
 
-      {/* Bento Stat Tiles */}
-      <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
-        {tiles.map((tile) => (
-          <li key={tile.label}>
-            <Link
-              href={tile.href}
-              className="card group flex h-full flex-col justify-between p-3 sm:p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:ring-1 hover:ring-brand/30"
-            >
-              <div className="flex items-center justify-between gap-1.5 sm:gap-2">
-                <span className="grid h-8 w-8 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-lg sm:rounded-xl bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
-                  <tile.icon className="h-4 w-4 sm:h-5 sm:w-5" />
-                </span>
-                {tile.badge && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 ring-1 ring-emerald-200 sm:px-2 sm:text-[10px]">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-                    {tile.badge}
+      {firstVisit && (
+        <section className="card p-4 shadow-xs sm:p-6" aria-labelledby="account-welcome">
+          <h2 id="account-welcome" className="text-lg font-bold text-ink sm:text-xl">
+            {fillCopy(a.welcomeTitle, { name: customer.name.trim().split(/\s+/)[0] || customer.name })}
+          </h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted">{a.welcomeHint}</p>
+          <ul className="mt-4 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
+            {welcomeSteps.map((step) => (
+              <li key={step.key}>
+                <Link
+                  href={step.href}
+                  className="group flex h-full items-start gap-3 rounded-xl border border-line bg-surface/40 p-3.5 transition hover:border-brand/40 hover:bg-white"
+                >
+                  <span
+                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${
+                      step.done ? "bg-emerald-100 text-emerald-700" : "bg-brand/10 text-brand group-hover:bg-brand group-hover:text-white"
+                    }`}
+                  >
+                    {step.done ? <CheckIcon className="h-4 w-4" /> : <step.icon className="h-4 w-4" />}
                   </span>
-                )}
-              </div>
-              <div className="mt-2.5 sm:mt-3 min-w-0">
-                <span className="block truncate text-lg sm:text-xl font-bold tracking-tight text-ink" dir="ltr">
-                  {tile.value}
-                </span>
-                <span className="mt-0.5 block truncate text-[11px] sm:text-xs font-semibold text-ink group-hover:text-brand">
-                  {tile.label}
-                </span>
-                <span className="block truncate text-[10px] sm:text-[11px] text-muted">
-                  {tile.sub}
-                </span>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-ink group-hover:text-brand">
+                      {step.label}
+                      {step.done && <span className="ms-2 text-xs font-semibold text-emerald-700">{a.stepDone}</span>}
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-muted">{step.hint}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Bento Stat Tiles */}
+      {!firstVisit && (
+        <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+          {tiles.map((tile) => (
+            <li key={tile.label}>
+              <Link
+                href={tile.href}
+                className="card group flex h-full flex-col justify-between p-3 sm:p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:ring-1 hover:ring-brand/30"
+              >
+                <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+                  <span className="grid h-8 w-8 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-lg sm:rounded-xl bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+                    <tile.icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </span>
+                  {tile.badge && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200 sm:px-2 sm:text-[11px]">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                      {tile.badge}
+                    </span>
+                  )}
+                </div>
+                <div className="mt-2.5 sm:mt-3 min-w-0">
+                  <span className="block truncate text-lg sm:text-xl font-bold tracking-tight text-ink" dir="ltr">
+                    {tile.value}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[11px] sm:text-xs font-semibold text-ink group-hover:text-brand">
+                    {tile.label}
+                  </span>
+                  <span className="block truncate text-xs sm:text-xs text-muted">
+                    {tile.sub}
+                  </span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {spotlight && (
         <section className="card overflow-hidden ring-1 ring-line/80 shadow-xs">
@@ -440,7 +486,7 @@ export async function OverviewView({ locale }: { locale: Locale }) {
                 </span>
                 <h2 className="text-sm sm:text-base font-bold text-ink">{a.deviceVaultTitle}</h2>
               </div>
-              <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-muted">{a.deviceVaultHint}</p>
+              <p className="mt-0.5 sm:mt-1 text-xs sm:text-xs text-muted">{a.deviceVaultHint}</p>
             </div>
             <Link
               href={`${base}/devices`}
@@ -467,11 +513,11 @@ export async function OverviewView({ locale }: { locale: Locale }) {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs sm:text-sm font-bold text-ink">{device.name}</p>
-                    <p className="mt-0.5 text-[11px] text-muted">
+                    <p className="mt-0.5 text-xs text-muted">
                       {device.serials[0] ? `SN: ${device.serials[0]}` : device.orderReference}
                     </p>
                     <span
-                      className={`mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ${
+                      className={`mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ${
                         device.isWarrantyActive
                           ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
                           : "bg-zinc-100 text-zinc-600 ring-zinc-200"
@@ -479,7 +525,7 @@ export async function OverviewView({ locale }: { locale: Locale }) {
                     >
                       <ShieldCheckIcon className="h-3 w-3" />
                       {device.isWarrantyActive
-                        ? `${device.warrantyDaysLeft} ${locale === "ar" ? "يوم بالضمان" : "days left"}`
+                        ? fillCopy(a.warrantyDaysLeft, { days: device.warrantyDaysLeft })
                         : (locale === "ar" ? "انتهى الضمان" : "Expired")}
                     </span>
                   </div>
@@ -501,27 +547,29 @@ export async function OverviewView({ locale }: { locale: Locale }) {
         </section>
       )}
 
-      {/* Recent Orders */}
-      <section>
-        <div className="mb-2.5 sm:mb-3 flex items-center justify-between gap-3">
-          <h2 className="text-base sm:text-lg font-bold text-ink">{a.recentOrders}</h2>
-          {stats.orders > 0 && (
-            <Link href={`${base}/orders`} className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-brand hover:underline">
-              {a.viewAllOrders}
-              <ArrowRightIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 rtl:-scale-x-100" />
-            </Link>
-          )}
-        </div>
-        {recentList.length > 0 ? (
-          <div className="space-y-3 sm:space-y-4">
-            {recentList.map((order) => (
-              <OrderCard key={order.id} order={order} locale={locale} compact />
-            ))}
+      {/* Recent Orders (a new account sees the welcome steps above instead of an empty list) */}
+      {!firstVisit && (
+        <section>
+          <div className="mb-2.5 sm:mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-base sm:text-lg font-bold text-ink">{a.recentOrders}</h2>
+            {stats.orders > 0 && (
+              <Link href={`${base}/orders`} className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-brand hover:underline">
+                {a.viewAllOrders}
+                <ArrowRightIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 rtl:-scale-x-100" />
+              </Link>
+            )}
           </div>
-        ) : !spotlight ? (
-          <EmptyOrders locale={locale} />
-        ) : null}
-      </section>
+          {recentList.length > 0 ? (
+            <div className="space-y-3 sm:space-y-4">
+              {recentList.map((order) => (
+                <OrderCard key={order.id} order={order} locale={locale} compact />
+              ))}
+            </div>
+          ) : !spotlight ? (
+            <EmptyOrders locale={locale} />
+          ) : null}
+        </section>
+      )}
 
       {/* Bottom Grid: Profile / Shortcuts / VIP Help */}
       <div className="grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -541,7 +589,7 @@ export async function OverviewView({ locale }: { locale: Locale }) {
             <p className="text-muted [overflow-wrap:anywhere]">{customer.email}</p>
           </div>
           <div className="mt-3.5 border-t border-line pt-2.5 sm:pt-3 text-xs sm:text-sm">
-            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-faint rtl:tracking-normal">{a.defaultAddress}</p>
+            <p className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-faint rtl:tracking-normal">{a.defaultAddress}</p>
             <p className="mt-0.5 text-xs text-muted [overflow-wrap:anywhere]">
               {customer.address ? `${customer.address}${customer.emirate ? `, ${customer.emirate}` : ""}` : a.noAddress}
             </p>
@@ -563,7 +611,7 @@ export async function OverviewView({ locale }: { locale: Locale }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-xs sm:text-sm font-semibold text-ink group-hover:text-brand">{item.label}</span>
-                    <span className="block truncate text-[11px] sm:text-xs text-muted">{item.hint}</span>
+                    <span className="block truncate text-xs sm:text-xs text-muted">{item.hint}</span>
                   </span>
                   <ChevronRightIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-faint rtl:-scale-x-100" />
                 </Link>
@@ -574,7 +622,7 @@ export async function OverviewView({ locale }: { locale: Locale }) {
 
         <section className="card flex flex-col justify-between gap-3 sm:gap-4 border-brand/20 bg-gradient-to-br from-brand/[0.04] to-surface p-4 sm:p-5 shadow-xs md:col-span-2 xl:col-span-1">
           <div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-[10px] sm:text-[11px] font-bold text-brand">
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-[11px] sm:text-[11px] font-bold text-brand">
               <ShieldCheckIcon className="h-3 w-3" />
               {a.vipMember}
             </span>
@@ -1089,7 +1137,7 @@ export async function DevicesView({ locale }: { locale: Locale }) {
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  {isAr ? "ضمان رسمي معتمد" : "Official UAE Warranty"}
+                  {isAr ? "الضمان" : "Warranty"}
                 </span>
               </div>
               <h3 className="mt-1.5 text-base font-bold text-ink sm:text-lg">{a.warrantyBannerTitle}</h3>
@@ -1101,15 +1149,15 @@ export async function DevicesView({ locale }: { locale: Locale }) {
         <div className="mt-4 grid grid-cols-1 gap-2 border-t border-line/80 pt-4 sm:grid-cols-3">
           <div className="flex items-center gap-2 text-xs font-semibold text-ink">
             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-emerald-100/70 text-emerald-700">✓</span>
-            <span>{isAr ? "تغطية ٣٦٥ يومًا للعتاد والشاشة" : "365-Day Hardware & Screen"}</span>
+            <span>{isAr ? "تغطية العتاد والبرمجيات" : "Hardware & software cover"}</span>
           </div>
           <div className="flex items-center gap-2 text-xs font-semibold text-ink">
             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-emerald-100/70 text-emerald-700">✓</span>
-            <span>{isAr ? "فحص مجاني بمتجر الشارقة" : "Sharjah Store Diagnostics"}</span>
+            <span>{isAr ? "المدة تُؤكَّد قبل الشراء" : "Period confirmed before you buy"}</span>
           </div>
           <div className="flex items-center gap-2 text-xs font-semibold text-ink">
             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-emerald-100/70 text-emerald-700">✓</span>
-            <span>{isAr ? "أولوية دعم فني عبر واتساب" : "Priority WhatsApp Service"}</span>
+            <span>{isAr ? "مساعدة عبر واتساب" : "Help on WhatsApp"}</span>
           </div>
         </div>
       </section>
@@ -1204,7 +1252,7 @@ export async function DevicesView({ locale }: { locale: Locale }) {
                       </div>
                     )}
 
-                    <p className="mt-2 text-[11px] text-muted">
+                    <p className="mt-2 text-xs text-muted">
                       {fillCopy(a.warrantyExpiresOn, { date: formatAccountDate(device.warrantyExpiresAt, locale, "long") })}
                     </p>
                   </div>

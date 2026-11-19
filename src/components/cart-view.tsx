@@ -119,7 +119,7 @@ export function CartView({ settings }: { settings: StoreSettings }) {
                   {image ? (
                     <Image src={image} alt={product?.name ?? ""} fill sizes="96px" className="object-cover" />
                   ) : (
-                    <span className="grid h-full place-items-center text-[10px] text-faint">{copy.cart.noImage}</span>
+                    <span className="grid h-full place-items-center text-xs text-faint">{copy.cart.noImage}</span>
                   )}
                 </Link>
 
@@ -186,7 +186,7 @@ export function CartView({ settings }: { settings: StoreSettings }) {
                         {formatAED((product?.price ?? 0) * row.qty)}
                       </p>
                       {row.qty > 1 && product && (
-                        <p className="text-[11px] text-faint">{formatAED(product.price)} each</p>
+                        <p className="text-xs text-faint">{formatAED(product.price)} each</p>
                       )}
                     </div>
                   </div>
@@ -214,7 +214,7 @@ export function CartView({ settings }: { settings: StoreSettings }) {
             </div>
           </dl>
 
-          <p className="mt-3 rounded-lg bg-surface px-3 py-2 text-[11px] leading-relaxed text-muted">
+          <p className="mt-3 rounded-lg bg-surface px-3 py-2 text-xs leading-relaxed text-muted">
             {!settings.deliveryEnabled
               ? copy.cart.pickupHint.replace("{city}", cityName(settings.city, copy.locale))
               : settings.freeDeliveryOver <= 0
@@ -248,7 +248,7 @@ export function CartView({ settings }: { settings: StoreSettings }) {
             {copy.cart.continueShopping}
           </Link>
 
-          <div className="mt-4 flex items-center justify-center gap-1.5 border-t border-line pt-3 text-[11px] text-faint">
+          <div className="mt-4 flex items-center justify-center gap-1.5 border-t border-line pt-3 text-xs text-faint">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             {copy.header.everyDevice}
           </div>

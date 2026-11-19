@@ -54,10 +54,17 @@ export function WishlistButton({
       }
       aria-pressed={active}
       title={active ? copy.wishlist.remove : copy.wishlist.save}
-      className={`grid h-9 w-9 place-items-center rounded-full bg-white/95 text-ink shadow-sm ring-1 ring-black/5 backdrop-blur transition duration-200 hover:scale-110 hover:text-brand active:scale-95 ${active ? "text-brand" : ""} ${className}`}
+      className={`group/heart grid h-11 w-11 place-items-center rounded-full ${className}`}
     >
-      <span key={taps} className={pop ? "anim-pop grid" : "grid"}>
-        <HeartIcon className="h-[18px] w-[18px]" filled={active} />
+      {/* The round badge is 36px; the button around it is 44px so a thumb finds it. */}
+      <span
+        className={`grid h-9 w-9 place-items-center rounded-full bg-white/95 shadow-sm ring-1 ring-black/5 backdrop-blur transition duration-200 group-hover/heart:scale-110 group-hover/heart:text-brand group-active/heart:scale-95 ${
+          active ? "text-brand" : "text-ink"
+        }`}
+      >
+        <span key={taps} className={pop ? "anim-pop grid" : "grid"}>
+          <HeartIcon className="h-[18px] w-[18px]" filled={active} />
+        </span>
       </span>
     </button>
   );

@@ -16,6 +16,7 @@ import {
   MessageIcon,
   PackageIcon,
   PhoneIcon,
+  RotateCcwIcon,
   ShieldCheckIcon,
   TruckIcon,
   UsersIcon,
@@ -35,6 +36,7 @@ import { categoryLabeler } from "@/lib/categories";
 import { formatAED, ltr } from "@/lib/format";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { getRelatedProducts, type ProductView } from "@/lib/queries";
+import { merchantReturnPolicy, returnsLine } from "@/lib/returns";
 import { absoluteUrl } from "@/lib/seo";
 import { getStoreSettings } from "@/lib/settings";
 import { cityName, CONDITION_STYLES, productWhatsAppMessage, SITE, whatsappLink } from "@/lib/site";
@@ -227,7 +229,7 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
 
   // What Google reads for price, stock and delivery results. Photos and
   // addresses must be absolute. The delivery fee is the one checkout charges.
-  // No return policy here yet: it waits for the shop's confirmed policy.
+  // The return window is the one in Admin → Settings (7 days unless changed), the same number the Terms, the FAQ and My account use.
   const productUrl = absoluteUrl(`${base}/products/${product.slug}`);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -252,6 +254,9 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
             ? "https://schema.org/InStock"
             : "https://schema.org/OutOfStock",
       seller: { "@type": "Organization", name: settings.storeName, url: absoluteUrl(`${base}/`) },
+      ...(settings.returnWindowDays > 0
+        ? { hasMerchantReturnPolicy: merchantReturnPolicy(settings.returnWindowDays, absoluteUrl(`${base}/terms#returns`)) }
+        : {}),
       ...(settings.deliveryEnabled
         ? {
             shippingDetails: {
@@ -429,7 +434,7 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
                   <span className="icon-tile icon-tile-fill h-9 w-9">
                     <Icon className="icon-nudge h-[18px] w-[18px]" />
                   </span>
-                  <span className="text-[11px] text-muted">{label}</span>
+                  <span className="text-xs text-muted">{label}</span>
                   <span className="line-clamp-2 text-xs font-bold leading-snug text-ink" dir="auto">
                     {value}
                   </span>
@@ -490,6 +495,14 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
                 <li className={service}>
                   <span className={tile}><TruckIcon className={tileIcon} /></span>
                   {deliveryLine}
+                </li>
+              )}
+              {settings.returnWindowDays > 0 && (
+                <li className={service}>
+                  <span className={tile}><RotateCcwIcon className={tileIcon} /></span>
+                  <Link prefetch={false} href={`${base}/terms#returns`} className="underline-offset-2 hover:text-brand hover:underline">
+                    {returnsLine(settings.returnWindowDays, locale)}
+                  </Link>
                 </li>
               )}
             </ul>

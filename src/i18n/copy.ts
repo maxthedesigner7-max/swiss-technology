@@ -537,6 +537,16 @@ export const en = {
       { title: "See it before you pay", body: "Reserve any device for 24 hours and try it in our shop." },
       { title: "WhatsApp a real person", body: "Ask about any device before you buy." },
     ],
+    // The tiles under the home banner: short forms of the promises above. Delivery shows only while it is switched on
+    // (otherwise the free-pickup tile takes its place). {days} comes from SITE.deliveryDays.
+    trustTiles: {
+      warranty: { title: "Up to 6-month warranty", body: "Hardware & software cover" },
+      delivery: { title: "Delivery within {days} days", body: "Or free store pickup" },
+      pickup: { title: "Free store pickup", body: "Collect from our Sharjah store" },
+      graded: { title: "Inspected & graded", body: "An honest condition grade" },
+      seeFirst: { title: "See it before you pay", body: "Reserve for 24 hours" },
+      whatsapp: { title: "WhatsApp a real person", body: "Ask before you buy" },
+    },
     floatingWhatsapp: "Chat with us on WhatsApp",
     bottomBarLabel: "Quick links",
     bottomWhatsapp: "WhatsApp",
@@ -1144,6 +1154,14 @@ export const ar = {
       { title: "عاينه قبل أن تدفع", body: "احجز أي جهاز لمدة 24 ساعة وجرّبه في متجرنا." },
       { title: "تحدّث مع شخص حقيقي", body: "اسألنا عبر واتساب عن أي جهاز قبل الشراء." },
     ],
+    trustTiles: {
+      warranty: { title: "ضمان حتى 6 أشهر", body: "تغطية للعتاد والبرمجيات" },
+      delivery: { title: "توصيل خلال {days} أيام", body: "أو استلام مجاني من المتجر" },
+      pickup: { title: "استلام مجاني", body: "من متجرنا في الشارقة" },
+      graded: { title: "مفحوص ومصنّف", body: "تقييم صادق للحالة" },
+      seeFirst: { title: "عاينه قبل أن تدفع", body: "احجزه لمدة 24 ساعة" },
+      whatsapp: { title: "تحدّث مع شخص حقيقي", body: "اسأل قبل الشراء" },
+    },
     floatingWhatsapp: "تحدّث معنا على واتساب",
     bottomBarLabel: "روابط سريعة",
     bottomWhatsapp: "واتساب",
