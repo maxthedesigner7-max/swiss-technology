@@ -379,7 +379,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
             </p>
             <ul className="border-b border-rule">
               <li>
-                <Link prefetch={false} href={`${base}/shop`} className="flex items-center justify-between px-4 py-2.5 text-sm font-semibold text-brand">
+                <Link prefetch={false} href={`${base}/categories`} className="flex items-center justify-between px-4 py-2.5 text-sm font-semibold text-brand">
                   <span className="flex items-center gap-3">
                     <span className="icon-tile h-9 w-9">
                       <GridIcon className="h-[18px] w-[18px]" />

@@ -84,9 +84,9 @@ export function MegaMenu({ menu }: { menu: MenuCategory[] }) {
         <div className="anim-drop absolute inset-x-0 top-full z-40 border-y border-rule bg-white shadow-[0_24px_40px_-24px_rgba(0,0,0,0.35)]">
           <div className="container-page grid max-h-[75vh] min-h-[360px] grid-cols-[230px_1fr_250px] overflow-y-auto">
             <ul className="border-e border-rule py-5 pe-4">
-              {/* Above the categories: one place to see them all (the shop page lists every category with its count). */}
+              {/* Above the categories: one place to see them all. */}
               <li className="mb-1.5 border-b border-rule pb-1.5">
-                <Link prefetch={false} href={`${base}/shop`} className="flex items-center justify-between gap-2 rounded-md py-2.5 text-sm font-bold text-brand hover:underline">
+                <Link prefetch={false} href={`${base}/categories`} className="flex items-center justify-between gap-2 rounded-md py-2.5 text-sm font-bold text-brand hover:underline">
                   <span className="flex items-center gap-2.5">
                     <span className="icon-tile icon-tile-fill h-8 w-8">
                       <GridIcon className="h-4 w-4" />

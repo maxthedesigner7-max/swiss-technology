@@ -11,6 +11,7 @@ import {
 import { HomeHero } from "@/components/home-hero";
 import { ProductCard } from "@/components/product-card";
 import { StaticImage } from "@/components/static-image";
+import { CategoryTileGrid } from "@/components/store/category-tiles";
 import { Rail } from "@/components/store/rail";
 import { ShelfGrid } from "@/components/store/shelf-grid";
 import { ShelfTabs } from "@/components/store/shelf-tabs";
@@ -19,7 +20,6 @@ import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
 import { BrandLogo } from "@/components/brand-icons";
 import { getCategories } from "@/lib/categories";
 import { categoryLabelIn } from "@/lib/category-list";
-import { formatAED } from "@/lib/format";
 import { storeStatus } from "@/lib/opening-hours";
 import { getAllActiveProducts, type ProductView } from "@/lib/queries";
 import { getStoreSettings } from "@/lib/settings";
@@ -44,11 +44,6 @@ function fill(template: string, values: Record<string, string | number>): string
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
 }
 
-/** "1 device" / "21 devices". */
-function devicesLabel(t: Copy["store"], n: number): string {
-  return fill(n === 1 ? t.device : t.devices, { n });
-}
-
 /** Cards only need the listing basics; leave the long text out of the page payload. */
 function forCard(product: ProductView): ProductView {
   return { ...product, description: "", descriptionAr: null, features: [], featuresAr: [] };
@@ -60,7 +55,7 @@ function inStockFirst(products: ProductView[]): ProductView[] {
 
 function SectionTitle({ id, title, href, linkLabel }: { id?: string; title: string; href?: string; linkLabel?: string }) {
   return (
-    <div className="flex items-end justify-between gap-4">
+    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
       <h2 id={id} className="store-title">
         {title}
       </h2>
@@ -142,7 +137,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
 
 /* ------------------------------------------------------------------ */
 
-/** Every category at a glance: 3 × 2 small tiles on phones, one row of six on laptops. */
+/** Every category at a glance: 3 × 2 small tiles on phones, one row of six on laptops, and a link to all of them. */
 function CategoryTiles({
   copy,
   categories,
@@ -155,39 +150,8 @@ function CategoryTiles({
   const t = copy.store;
   return (
     <section className="container-page pt-6 sm:pt-10" aria-labelledby="home-categories">
-      <SectionTitle id="home-categories" title={t.shopByCategory} />
-      <ul className="mt-3 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-4 lg:grid-cols-6">
-        {categories.map((category) => (
-          <li key={category.key} className="min-w-0">
-            <Link
-              prefetch={false}
-              href={categoryHref(copy.base, category.key)}
-              className="group flex h-full flex-col overflow-hidden rounded-xl bg-surface ring-1 ring-transparent transition-shadow hover:ring-ink/15"
-            >
-              <span className="relative block aspect-[4/3] overflow-hidden bg-line">
-                {category.image && (
-                  <StaticImage
-                    src={category.image}
-                    alt=""
-                    fill
-                    sizes="(max-width: 1024px) 33vw, 210px"
-                    className="object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.06]"
-                  />
-                )}
-              </span>
-              <span className="block px-2 pb-2.5 pt-1.5 sm:px-3 sm:pb-3 sm:pt-2">
-                <span className="block text-[13px] font-extrabold leading-tight text-ink [overflow-wrap:anywhere] sm:text-[15px]">
-                  {label(category.key)}
-                </span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted sm:text-xs">
-                  <span className="hidden sm:inline">{devicesLabel(t, category.count)} · </span>
-                  {category.fromPrice !== null && fill(t.fromPrice, { price: formatAED(category.fromPrice) })}
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <SectionTitle id="home-categories" title={t.shopByCategory} href={`${copy.base}/categories`} linkLabel={t.viewAllCategories} />
+      <CategoryTileGrid copy={copy} categories={categories} label={label} />
     </section>
   );
 }

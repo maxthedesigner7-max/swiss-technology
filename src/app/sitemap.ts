@@ -8,7 +8,7 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 // Public storefront pages. Cart, checkout and wishlist are per-visitor and stay out.
-const PAGES = ["", "/shop", "/about", "/faq", "/contact", "/bulk-orders", "/track", "/privacy", "/terms"];
+const PAGES = ["", "/shop", "/categories", "/about", "/faq", "/contact", "/bulk-orders", "/track", "/privacy", "/terms"];
 
 /**
  * The English page and its Arabic twin, each listed on its own (as Google
