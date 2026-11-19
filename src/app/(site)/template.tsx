@@ -11,7 +11,7 @@ import { ViewTransition } from "react";
 export default function SiteTemplate({ children }: { children: React.ReactNode }) {
   return (
     <ViewTransition enter="page" exit="page" default="none">
-      <main className="flex-1">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
     </ViewTransition>
   );
 }

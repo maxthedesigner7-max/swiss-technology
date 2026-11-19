@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AddToCartButton } from "@/components/add-to-cart";
-import { BatteryIcon, StarIcon, StoreIcon } from "@/components/icons";
+import { BatteryIcon, StarIcon } from "@/components/icons";
 import { CardQuickAdd, CardSecondPhoto } from "@/components/product-card-actions";
 import { StaticImage } from "@/components/static-image";
 import { WishlistButton } from "@/components/wishlist-button";
@@ -76,6 +76,7 @@ export function ProductCard({
   const spec = cardSpecLine(product, "RAM") ?? [product.storage, color].filter(Boolean).join(" · ");
   const conditionTag = CONDITION_STYLES[product.condition]?.replace(/ring-1 ring-\S+/g, "") ?? "bg-zinc-100 text-zinc-700";
   const battery = batteryPercent(product.battery);
+  const [batteryBefore, batteryAfter = ""] = t.battery.split("{pct}");
 
   return (
     <article className="group relative isolate flex min-w-0 flex-col">
@@ -100,21 +101,21 @@ export function ProductCard({
       </div>
 
       <div className="pointer-events-none absolute start-2 top-2 z-[2] flex flex-col items-start gap-1">
-        <span className={`rounded-sm px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide rtl:tracking-normal ${conditionTag}`}>
+        <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide shadow-xs backdrop-blur-xs rtl:tracking-normal ${conditionTag}`}>
           {(copy.conditions as Record<string, string>)[product.condition] ?? product.condition}
         </span>
-        {battery && (
-          <span className="inline-flex items-center gap-0.5 rounded-sm bg-white/95 px-1.5 py-0.5 text-[10px] font-extrabold text-ink shadow-sm">
-            <BatteryIcon className="h-3 w-3" />
-            <span className="sr-only">{t.battery.replace("{pct}", "")}</span>
-            <span dir="ltr">{battery}</span>
+        {discount > 0 && (
+          <span className="rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-extrabold text-white shadow-xs">
+            -{discount}%
           </span>
         )}
-        {/* Most listings are one-of-a-kind used devices, so "only 1 left" would sit on nearly every card
-            and say nothing. The badge is for real scarcity: two or three units. */}
-        {product.stock > 1 && product.stock <= 3 && (
-          <span className="rounded-sm bg-ink px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white rtl:tracking-normal">
-            {t.onlyFew.replace("{n}", String(product.stock))}
+        {product.stock > 0 && product.stock <= 2 && (
+          <span className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
+            </span>
+            {product.stock === 1 ? (copy.locale === "ar" ? "آخر قطعة!" : "Only 1 left!") : t.onlyFew.replace("{n}", String(product.stock))}
           </span>
         )}
       </div>
@@ -122,8 +123,19 @@ export function ProductCard({
       <WishlistButton slug={product.slug} name={product.name} className="absolute end-2 top-2 z-[2]" />
 
       <div className="flex flex-1 flex-col pt-3">
-        <p className="deal-text h-4 leading-4">{discount > 0 ? t.off.replace("{n}", String(discount)) : ""}</p>
-        <h3 className="mt-1.5 line-clamp-2 min-h-[2.5rem] text-sm leading-5 text-ink">
+        <div className="flex items-center justify-between gap-1 text-xs text-muted">
+          <span className="truncate text-[11px]" dir="auto">
+            {spec || copy.product.certifiedPreOwned}
+          </span>
+          {battery && (
+            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+              <BatteryIcon className="h-2.5 w-2.5 text-emerald-600" />
+              <span dir="ltr">{battery}</span>
+            </span>
+          )}
+        </div>
+
+        <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-ink">
           <Link
             prefetch={false}
             href={href}
@@ -134,29 +146,27 @@ export function ProductCard({
           </Link>
         </h3>
 
-        {/* Star ratings stay hidden until there are verified buyer reviews: the
-            ones in the catalogue came over from the old website. */}
-        <div className="mt-2 flex h-4 items-center gap-1.5 text-xs text-muted">
-          <span className="truncate" dir="auto">
-            {spec || copy.product.certifiedPreOwned}
-          </span>
-        </div>
+        {/* The price and savings at the foot of the card */}
+        <div className="mt-auto pt-2.5">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <Price value={product.price} className="text-base font-extrabold text-ink" />
+            {discount > 0 && product.oldPrice && (
+              <span className="text-xs text-faint line-through">{formatAED(product.oldPrice)}</span>
+            )}
+          </div>
 
-        <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2">
-          <Price value={product.price} className="text-base font-extrabold text-ink" />
-          {discount > 0 && product.oldPrice && <span className="text-xs text-faint line-through">{formatAED(product.oldPrice)}</span>}
-        </p>
-
-        <p className={`mt-1.5 flex items-center gap-1.5 text-xs font-semibold ${product.stock > 0 ? "text-deal" : "text-faint"}`}>
-          {product.stock > 0 ? (
-            <>
-              <StoreIcon className="h-3.5 w-3.5" />
-              {t.freePickup}
-            </>
-          ) : (
-            t.soldOut
+          {discount > 0 && product.oldPrice && (
+            <p className="mt-0.5 text-[11px] font-semibold text-deal">
+              {copy.locale === "ar"
+                ? `وفر ${formatAED(product.oldPrice - product.price)}`
+                : `Save ${formatAED(product.oldPrice - product.price)}`}
+            </p>
           )}
-        </p>
+
+          {product.stock <= 0 && (
+            <p className="mt-1 text-xs font-semibold text-faint">{t.soldOut}</p>
+          )}
+        </div>
 
         {withCart && (
           <div className="relative z-[2] mt-3">

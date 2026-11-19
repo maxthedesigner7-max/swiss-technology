@@ -3,6 +3,7 @@ import { CategoriesProvider } from "@/components/categories-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CartToast } from "@/components/store/cart-toast";
+import { BottomBar } from "@/components/store/bottom-bar";
 import { FloatingActions } from "@/components/store/floating-actions";
 import { VisitTracker } from "@/components/visit-tracker";
 import { getVisibleCategories } from "@/lib/categories";
@@ -35,6 +36,7 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
         {children}
         <SiteFooter payments={payments} />
         <FloatingActions />
+        <BottomBar />
         <CartToast />
         <VisitTracker />
       </div>

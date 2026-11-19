@@ -63,6 +63,33 @@ function cleanSource(raw: unknown, ownHost: string | null): string | null {
 
 let writes = 0;
 
+type ViewEntry = {
+  visitor: string;
+  path: string;
+  product: string | null;
+  landing: boolean;
+  source: string | null;
+  device: string;
+  locale: string;
+};
+
+const viewBuffer: ViewEntry[] = [];
+let flushTimer: NodeJS.Timeout | null = null;
+
+async function flushViews(): Promise<void> {
+  if (flushTimer) {
+    clearTimeout(flushTimer);
+    flushTimer = null;
+  }
+  if (viewBuffer.length === 0) return;
+  const batch = viewBuffer.splice(0, viewBuffer.length);
+  try {
+    await prisma.pageView.createMany({ data: batch });
+  } catch (error) {
+    console.error("[track] batch view write failed", error);
+  }
+}
+
 export async function POST(request: NextRequest) {
   const userAgent = request.headers.get("user-agent") ?? "";
   // Staff browsing their own shop shouldn't inflate the numbers.
@@ -94,21 +121,27 @@ export async function POST(request: NextRequest) {
   const product = path.match(/^(?:\/ar)?\/products\/([^/]+)$/)?.[1]?.slice(0, 120) ?? null;
 
   after(async () => {
-    await prisma.pageView
-      .create({
-        data: {
-          visitor,
-          path,
-          product,
-          landing,
-          source,
-          device: deviceOf(userAgent),
-          locale: path === "/ar" || path.startsWith("/ar/") ? "ar" : "en",
-        },
-      })
-      .catch((error) => console.error("[track] could not record a view", error));
+    viewBuffer.push({
+      visitor,
+      path,
+      product,
+      landing,
+      source,
+      device: deviceOf(userAgent),
+      locale: path === "/ar" || path.startsWith("/ar/") ? "ar" : "en",
+    });
 
     writes += 1;
+
+    // Flush immediately if buffer reaches 20 entries, otherwise debounce 8s
+    if (viewBuffer.length >= 20) {
+      await flushViews();
+    } else if (!flushTimer) {
+      flushTimer = setTimeout(() => {
+        void flushViews();
+      }, 8000);
+    }
+
     if (writes % 500 === 0) {
       await prisma.pageView
         .deleteMany({ where: { createdAt: { lt: new Date(Date.now() - RETENTION_DAYS * 86_400_000) } } })

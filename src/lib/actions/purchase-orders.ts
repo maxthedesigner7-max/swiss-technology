@@ -3,6 +3,7 @@
 import type { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { revalidateStorefront } from "@/lib/revalidate";
 import { logActivity } from "@/lib/activity";
 import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -376,13 +377,9 @@ export async function receivePurchaseOrder(formData: FormData): Promise<void> {
   });
 
   revalidatePurchasing(id, po.supplierId);
-  revalidatePath("/admin/inventory");
-  revalidatePath("/admin/products");
-  revalidatePath("/shop");
-  revalidatePath("/");
-  for (const product of balances.values()) {
-    revalidatePath(`/products/${product.slug}`);
-  }
+  revalidateStorefront({
+    slugs: [...balances.values()].map((product) => product.slug),
+  });
 
   redirect(`/admin/purchase-orders/${id}?ok=received&units=${unitsReceived}`);
 }

@@ -33,7 +33,8 @@ import { phoneKey } from "@/lib/customers";
 import { prisma } from "@/lib/db";
 import { looksLikeBot } from "@/lib/bot-check";
 import { FIELD_LIMITS, tooLongMessage } from "@/lib/form-limits";
-import { mailConfigured, sendMail } from "@/lib/mailer";
+import { mailConfigured } from "@/lib/mailer";
+import { sendOrQueueMail } from "@/lib/email-queue";
 import { referenceCandidates } from "@/lib/order-reference";
 import { applyOrderStatus, ORDER_STATUS_INCLUDE } from "@/lib/order-status";
 import { clearRateLimit, minutesFromSeconds, rateLimit, requestIp } from "@/lib/rate-limit";
@@ -294,7 +295,7 @@ export async function requestPasswordResetAction(
     const link = absoluteUrl(`${accountBase(locale)}/reset?token=${encodeURIComponent(token)}`);
     // Sent after the response, so its timing doesn't reveal whether the account exists.
     after(async () => {
-      await sendMail({ to: account.email, ...resetEmail(account.name, link, locale) });
+      await sendOrQueueMail({ to: account.email, ...resetEmail(account.name, link, locale) });
     });
   }
   // Same answer either way: this form must not reveal who has an account.
@@ -622,7 +623,7 @@ export async function requestReturnAction(_prev: AccountFormState, formData: For
 
   if (mailConfigured()) {
     after(async () => {
-      await sendMail({
+      await sendOrQueueMail({
         to: settings.email,
         subject: `Return request — ${order.reference}`,
         text: [

@@ -12,6 +12,7 @@ import {
   type AccountFormState,
 } from "@/lib/actions/account";
 import { FIELD_LIMITS } from "@/lib/form-limits";
+import { getEmiratesList, getPopularAreas } from "@/lib/uae-locations";
 
 export type BookAddress = { id: string; label: string; address: string; emirate: string; isDefault: boolean };
 
@@ -36,6 +37,9 @@ function AddressForm({
   }, null);
   const value = (key: "label" | "address" | "emirate") => state?.values?.[key] ?? entry?.[key] ?? "";
   const idPrefix = entry ? `address-${entry.id}` : "address-new";
+  const [formEmirate, setFormEmirate] = useState<string>(() => value("emirate") || (copy.locale.startsWith("ar") ? "دبي" : "Dubai"));
+  const [formAddress, setFormAddress] = useState<string>(() => value("address"));
+  const popularAreas = getPopularAreas(formEmirate, copy.locale);
 
   return (
     <form action={action} className="anim-fade-up grid gap-4 sm:grid-cols-2">
@@ -58,32 +62,72 @@ function AddressForm({
         <label className="label" htmlFor={`${idPrefix}-emirate`}>
           {a.emirate}
         </label>
-        <input
+        <select
           id={`${idPrefix}-emirate`}
           name="emirate"
           className="field"
-          autoComplete="address-level1"
-          placeholder={a.emiratePlaceholder}
-          defaultValue={value("emirate")}
-          maxLength={FIELD_LIMITS.emirate}
-          list="account-emirates"
+          value={formEmirate}
+          onChange={(e) => setFormEmirate(e.target.value)}
           required
-        />
+        >
+          <option value="">{a.emiratePlaceholder || "Select Emirate"}</option>
+          {getEmiratesList(copy.locale).map((em) => (
+            <option key={em.value} value={em.value}>
+              {em.label}
+            </option>
+          ))}
+        </select>
       </div>
       <div className="sm:col-span-2">
-        <label className="label" htmlFor={`${idPrefix}-address`}>
-          {a.address}
-        </label>
+        <div className="flex items-center justify-between">
+          <label className="label" htmlFor={`${idPrefix}-address`}>
+            {a.address}
+          </label>
+          {popularAreas.length > 0 && (
+            <span className="text-[11px] text-muted">
+              {copy.locale.startsWith("ar") ? "اختر منطقة أو اكتب بالتفصيل" : "Quick area or enter details"}
+            </span>
+          )}
+        </div>
         <input
           id={`${idPrefix}-address`}
           name="address"
           className="field"
           autoComplete="street-address"
-          placeholder={a.addressPlaceholder}
-          defaultValue={value("address")}
+          placeholder={
+            copy.locale.startsWith("ar")
+              ? "المنطقة، اسم الشارع، المبنى / الفيلا، رقم الشقة"
+              : "Area, Street, Building / Villa, Apartment / Suite"
+          }
+          value={formAddress}
+          onChange={(e) => setFormAddress(e.target.value)}
           maxLength={FIELD_LIMITS.address}
           required
         />
+        {popularAreas.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-muted me-1">
+              {copy.locale.startsWith("ar") ? "مناطق شائعة:" : "Popular areas:"}
+            </span>
+            {popularAreas.slice(0, 7).map((area) => (
+              <button
+                key={area}
+                type="button"
+                onClick={() => {
+                  setFormAddress((prev) => {
+                    const trimmed = prev.trim();
+                    if (!trimmed) return area + ", ";
+                    if (trimmed.includes(area)) return trimmed;
+                    return `${area}, ${trimmed}`;
+                  });
+                }}
+                className="inline-flex items-center rounded-full border border-rule bg-surface/80 px-2.5 py-0.5 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
+              >
+                + {area}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       {!first && !entry?.isDefault && (
         <label className="flex items-center gap-2.5 text-sm text-ink-soft sm:col-span-2">

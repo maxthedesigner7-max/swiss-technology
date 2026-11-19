@@ -112,15 +112,15 @@ export function OrderCard({ order, locale, compact = false }: { order: AccountOr
 
   return (
     <article className="card overflow-hidden">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-surface/60 px-4 py-3 sm:px-5">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <Link href={order.detailPath} className="font-mono font-semibold text-ink hover:text-brand" dir="ltr">
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-line bg-surface/60 px-3.5 py-2.5 sm:px-5 sm:py-3">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm">
+          <Link href={order.detailPath} className="font-mono font-bold text-ink hover:text-brand" dir="ltr">
             {order.reference}
           </Link>
           <span className="text-faint">·</span>
           <span className="text-muted">{fillCopy(a.placedOn, { date: formatAccountDate(order.createdAt, locale) })}</span>
-          <span className="inline-flex items-center gap-1 text-muted">
-            {order.fulfillment === "pickup" ? <StoreIcon className="h-3.5 w-3.5" /> : <TruckIcon className="h-3.5 w-3.5" />}
+          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-ink ring-1 ring-line">
+            {order.fulfillment === "pickup" ? <StoreIcon className="h-3 w-3 text-brand" /> : <TruckIcon className="h-3 w-3 text-brand" />}
             {order.fulfillment === "pickup" ? a.pickupAt : a.deliveryTo}
           </span>
         </div>
@@ -136,10 +136,10 @@ export function OrderCard({ order, locale, compact = false }: { order: AccountOr
         </div>
       )}
 
-      <ul className="divide-y divide-line px-4 sm:px-5">
+      <ul className="divide-y divide-line px-3.5 sm:px-5">
         {shown.map((item) => (
-          <li key={item.id} className="flex items-center gap-3 py-3">
-            <span className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-md bg-white ring-1 ring-line">
+          <li key={item.id} className="flex items-center gap-2.5 sm:gap-3 py-2.5 sm:py-3">
+            <span className="relative grid h-12 w-12 sm:h-14 sm:w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-white ring-1 ring-line">
               {item.image ? (
                 <Image src={item.image} alt="" fill sizes="56px" className="object-contain p-1" />
               ) : (
@@ -148,52 +148,52 @@ export function OrderCard({ order, locale, compact = false }: { order: AccountOr
             </span>
             <div className="min-w-0 flex-1">
               {item.slug && item.available ? (
-                <Link href={`${locale === "ar" ? "/ar" : ""}/products/${item.slug}`} className="line-clamp-2 text-sm font-medium text-ink hover:text-brand">
+                <Link href={`${locale === "ar" ? "/ar" : ""}/products/${item.slug}`} className="line-clamp-2 text-xs sm:text-sm font-medium text-ink hover:text-brand">
                   {item.name}
                 </Link>
               ) : (
-                <p className="line-clamp-2 text-sm font-medium text-ink">{item.name}</p>
+                <p className="line-clamp-2 text-xs sm:text-sm font-medium text-ink">{item.name}</p>
               )}
-              <p className="mt-0.5 text-xs text-muted">
+              <p className="mt-0.5 text-[11px] sm:text-xs text-muted">
                 {item.qty} × {formatAED(item.price)}
               </p>
             </div>
           </li>
         ))}
         {compact && order.items.length > shown.length && (
-          <li className="py-2 text-xs text-muted">+{order.items.length - shown.length}</li>
+          <li className="py-1.5 text-xs text-muted">+{order.items.length - shown.length}</li>
         )}
       </ul>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 sm:px-5">
-        <p className="text-sm">
+      <footer className="flex flex-wrap items-center justify-between gap-2.5 border-t border-line px-3.5 py-2.5 sm:px-5 sm:py-3">
+        <p className="text-xs sm:text-sm">
           <span className="text-muted">
             {a.total} · {fillCopy(a.itemsCount, { n: units })}
           </span>{" "}
-          <strong className="text-base text-ink">{formatAED(order.total - order.refundedAmount)}</strong>
+          <strong className="text-sm sm:text-base text-ink">{formatAED(order.total - order.refundedAmount)}</strong>
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {!compact && (
             <a
               href={whatsappLink(fillCopy(a.askAboutOrder, { reference: order.reference }))}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-outline h-9 px-3 text-[13px]"
+              className="btn btn-outline h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-[13px]"
             >
-              <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
+              <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />
               {a.ask}
             </a>
           )}
           {!compact && again.length > 0 && <BuyAgainButton lines={again} />}
           {!compact && (
-            <Link href={order.receiptPath} className="btn btn-outline h-9 px-3 text-[13px]">
-              <ReceiptIcon className="h-4 w-4" />
+            <Link href={order.receiptPath} className="btn btn-outline h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-[13px]">
+              <ReceiptIcon className="h-3.5 w-3.5" />
               {a.receipt}
             </Link>
           )}
-          <Link href={order.detailPath} className="btn btn-primary h-9 px-3 text-[13px]">
+          <Link href={order.detailPath} className="btn btn-primary h-8 px-3 text-xs sm:h-9 sm:px-3 sm:text-[13px]">
             {a.viewOrder}
-            <ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />
+            <ArrowRightIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 rtl:-scale-x-100" />
           </Link>
         </div>
       </footer>

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { revalidateStorefront } from "@/lib/revalidate";
 import { logActivity } from "@/lib/activity";
 import { requirePermission, requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -32,13 +33,6 @@ function num(formData: FormData, key: string): number | null {
   return Number.isFinite(value) ? Math.round(value) : null;
 }
 
-function revalidateStorefront() {
-  revalidatePath("/");
-  revalidatePath("/shop");
-  revalidatePath("/admin");
-  revalidatePath("/admin/orders");
-  revalidatePath("/admin/inventory");
-}
 
 class OutOfStockError extends Error {
   constructor(readonly productName: string) {

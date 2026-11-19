@@ -14,7 +14,11 @@ const SORTS = [
   { value: "popular", label: "mostViewed" },
 ] as const;
 
-/** Search box and sort menu above the results; `children` is the phone-only Filters button. */
+/**
+ * Search box and sort menu above the results; `children` is the phone-only
+ * Filters button. On phones the box only shows while a search is active (the
+ * header's search is always on screen), which lifts the first device higher.
+ */
 export function ShopToolbar({ children }: { children?: ReactNode }) {
   const copy = useCopy();
   const base = copy.base;
@@ -41,7 +45,7 @@ export function ShopToolbar({ children }: { children?: ReactNode }) {
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <form
         action={`${base}/shop`}
-        className="relative w-full sm:flex-1"
+        className={`relative w-full sm:flex-1 ${q ? "" : "max-sm:hidden"}`}
         onSubmit={(event) => {
           event.preventDefault();
           const value = String(new FormData(event.currentTarget).get("q") ?? "").trim();

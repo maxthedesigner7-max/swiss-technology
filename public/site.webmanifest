@@ -1,0 +1,21 @@
+{
+  "name": "Swiss Technology",
+  "short_name": "SwissTech",
+  "description": "Certified Pre-Owned phones, tablets and laptops in the UAE",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e10c0c",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

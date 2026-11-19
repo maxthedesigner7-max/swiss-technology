@@ -1,3 +1,4 @@
+import { categoryHref } from "@/lib/category-list";
 import type { ProductView } from "@/lib/queries";
 import { CONDITIONS, inPriceBand, priceBand, PRICE_BANDS, type PriceBandKey } from "@/lib/site";
 import { processorFamily, ramKey, ramSize } from "@/lib/pc-specs";
@@ -36,6 +37,7 @@ export type ShopFilters = {
   battery?: number;
   inStock: boolean;
   deals: boolean;
+  page: number;
 };
 
 export type ShopSearchParams = Record<string, string | string[] | undefined>;
@@ -62,6 +64,9 @@ export function parseShopParams(params: ShopSearchParams): ShopFilters {
   let max = amount(params.max);
   if (min !== undefined && max !== undefined && min > max) [min, max] = [max, min];
 
+  const rawPage = parseInt(one(params.page), 10);
+  const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+
   return {
     category: one(params.category) || undefined,
     q: one(params.q) || undefined,
@@ -79,6 +84,42 @@ export function parseShopParams(params: ShopSearchParams): ShopFilters {
     battery: (BATTERY_FLOORS as readonly number[]).includes(battery) ? battery : undefined,
     inStock: one(params.stock) === "1",
     deals: one(params.deals) === "1",
+    page,
+  };
+}
+
+export const PAGE_SIZE = 24;
+
+export function paginateItems<T>(
+  items: T[],
+  page: number,
+  pageSize = PAGE_SIZE,
+): {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  hasPrev: boolean;
+  hasNext: boolean;
+  from: number;
+  to: number;
+} {
+  const total = items.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const validPage = Math.min(Math.max(1, page), totalPages);
+  const start = (validPage - 1) * pageSize;
+  const end = Math.min(start + pageSize, total);
+  return {
+    items: items.slice(start, end),
+    total,
+    page: validPage,
+    pageSize,
+    totalPages,
+    hasPrev: validPage > 1,
+    hasNext: validPage < totalPages,
+    from: total === 0 ? 0 : start + 1,
+    to: end,
   };
 }
 
@@ -102,12 +143,18 @@ export function shopHref(base: string, filters: ShopFilters): string {
   set("battery", filters.battery);
   if (filters.inStock) params.set("stock", "1");
   if (filters.deals) params.set("deals", "1");
+  if (filters.page && filters.page > 1) params.set("page", String(filters.page));
   // The default sort is left out of the address: best match while searching, newest otherwise.
   const sort = !filters.q && filters.sort === "relevance" ? "newest" : filters.sort;
   if (sort !== (filters.q ? "relevance" : "newest")) params.set("sort", sort);
   const qs = params.toString();
+  // A category with nothing else chosen has its own page.
+  if (filters.category && qs === new URLSearchParams({ category: filters.category }).toString()) {
+    return categoryHref(base, filters.category);
+  }
   return qs ? `${base}/shop?${qs}` : `${base}/shop`;
 }
+
 
 /** Adds the value if it's missing, removes it if it's there. */
 export function toggled(list: string[], value: string): string[] {
@@ -127,6 +174,7 @@ export function clearedFilters(filters: ShopFilters): ShopFilters {
     colors: [],
     inStock: false,
     deals: false,
+    page: 1,
   };
 }
 

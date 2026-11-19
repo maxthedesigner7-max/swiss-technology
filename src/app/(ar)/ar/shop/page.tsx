@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
+import { getVisibleCategories } from "@/lib/categories";
+import { categoryHref } from "@/lib/category-list";
 import { ShopView } from "@/components/shop/shop-view";
 import type { ShopSearchParams } from "@/lib/shop-filters";
 import { alternatesFor } from "@/lib/seo";
@@ -13,5 +16,11 @@ export const metadata: Metadata = {
 };
 
 export default async function ArabicShopPage({ searchParams }: { searchParams: Promise<ShopSearchParams> }) {
-  return <ShopView locale="ar" params={await searchParams} />;
+  const query = await searchParams;
+  // An old "/shop?category=x" link, with nothing else chosen, goes to the category's own page.
+  const only = Object.keys(query).length === 1 && typeof query.category === "string" ? query.category : null;
+  if (only && (await getVisibleCategories()).some((category) => category.key === only)) {
+    permanentRedirect(categoryHref("/ar", only));
+  }
+  return <ShopView locale="ar" params={query} />;
 }

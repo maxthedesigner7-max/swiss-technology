@@ -1,4 +1,5 @@
 "use client";
+import { categoryHref } from "@/lib/category-list";
 
 import Image from "@/components/image";
 import Link from "next/link";
@@ -50,7 +51,7 @@ export function MegaMenu({ menu }: { menu: MenuCategory[] }) {
   };
 
   if (categories.length === 0) return null;
-  const catHref = (key: string, extra = "") => `${base}/shop?category=${encodeURIComponent(key)}${extra}`;
+  const catHref = (key: string, extra = "") => extra ? `${base}/shop?category=${encodeURIComponent(key)}${extra}` : categoryHref(base, key);
   const pick = active?.picks[0];
 
   return (

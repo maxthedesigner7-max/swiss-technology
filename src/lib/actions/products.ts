@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { revalidateStorefront } from "@/lib/revalidate";
 import { logActivity } from "@/lib/activity";
 import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -212,10 +213,7 @@ export async function saveProduct(_prev: ProductFormState, formData: FormData): 
     });
   }
 
-  revalidatePath("/admin/products");
-  revalidatePath("/admin/inventory");
-  revalidatePath("/shop");
-  revalidatePath("/");
+  revalidateStorefront();
   redirect("/admin/products");
 }
 
@@ -425,10 +423,7 @@ export async function deleteProduct(formData: FormData): Promise<void> {
     summary: `Product deleted — ${product?.name ?? id}${product && product.stock > 0 ? ` (${product.stock} units written off)` : ""}`,
   });
 
-  revalidatePath("/admin/products");
-  revalidatePath("/admin/inventory");
-  revalidatePath("/shop");
-  revalidatePath("/");
+  revalidateStorefront();
 }
 
 export async function setProductStatus(formData: FormData): Promise<void> {
@@ -447,10 +442,7 @@ export async function setProductStatus(formData: FormData): Promise<void> {
     summary: `Product marked ${status} — ${product.name}`,
   });
 
-  revalidatePath("/admin/products");
-  revalidatePath("/admin/inventory");
-  revalidatePath("/shop");
-  revalidatePath("/");
+  revalidateStorefront();
 }
 
 export async function duplicateProduct(formData: FormData): Promise<void> {
@@ -552,10 +544,7 @@ export async function bulkUpdateProducts(formData: FormData): Promise<void> {
     meta: { action, ids, changed },
   });
 
-  revalidatePath("/admin/products");
-  revalidatePath("/admin/inventory");
-  revalidatePath("/shop");
-  revalidatePath("/");
+  revalidateStorefront();
   redirect(productReturnPath(formData, changed));
 }
 

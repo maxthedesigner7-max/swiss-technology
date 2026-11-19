@@ -1,4 +1,5 @@
 "use client";
+import { categoryHref } from "@/lib/category-list";
 
 import Image from "@/components/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -134,7 +135,7 @@ export function HeaderSearch({ menu, className = "" }: { menu: MenuCategory[]; c
     for (const suggestion of fresh?.suggestions ?? []) {
       const href =
         suggestion.kind === "category"
-          ? `${base}/shop?category=${encodeURIComponent(suggestion.key)}`
+          ? categoryHref(base, suggestion.key)
           : `${base}/shop?brand=${encodeURIComponent(suggestion.name)}`;
       options.push({ id: `s-${suggestion.kind}-${suggestion.kind === "category" ? suggestion.key : suggestion.name}`, kind: "suggestion", href, suggestion });
     }
@@ -146,7 +147,7 @@ export function HeaderSearch({ menu, className = "" }: { menu: MenuCategory[]; c
     }
   } else {
     for (const category of [...menu].filter((entry) => entry.count > 0).sort((a, b) => b.count - a.count).slice(0, 6)) {
-      options.push({ id: `c-${category.key}`, kind: "popular", href: `${base}/shop?category=${category.key}`, category });
+      options.push({ id: `c-${category.key}`, kind: "popular", href: categoryHref(base, category.key), category });
     }
   }
 
@@ -369,7 +370,7 @@ export function HeaderSearch({ menu, className = "" }: { menu: MenuCategory[]; c
                   .sort((a, b) => b.count - a.count)
                   .slice(0, 4)
                   .map((category) => {
-                    const href = `${base}/shop?category=${category.key}`;
+                    const href = categoryHref(base, category.key);
                     return (
                       <a
                         key={category.key}

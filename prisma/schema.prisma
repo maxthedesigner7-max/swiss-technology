@@ -538,3 +538,21 @@ model CustomerAddress {
 
   @@index([customerId])
 }
+
+// Outgoing transactional email queue (orders, receipts, password resets)
+// Ensures emails are never lost even under SMTP timeouts or network drops.
+model QueuedEmail {
+  id        String    @id @default(cuid())
+  to        String
+  subject   String
+  text      String
+  html      String?
+  status    String    @default("pending") // pending, sent, failed
+  attempts  Int       @default(0)
+  lastError String?
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  @@index([status, createdAt])
+}
+

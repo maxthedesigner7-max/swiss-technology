@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { revalidateStorefront } from "@/lib/revalidate";
 import { logActivity } from "@/lib/activity";
 import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -107,6 +108,8 @@ export async function saveDiscount(
 
   revalidatePath("/admin/discounts");
   revalidatePath("/checkout");
+  revalidatePath("/ar/checkout");
+  revalidatePath("/ar/checkout");
   redirect("/admin/discounts?updated=1");
 }
 
@@ -129,6 +132,7 @@ export async function toggleDiscount(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/discounts");
   revalidatePath("/checkout");
+  revalidatePath("/ar/checkout");
 }
 
 export async function deleteDiscount(formData: FormData): Promise<void> {
@@ -150,6 +154,7 @@ export async function deleteDiscount(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/discounts");
   revalidatePath("/checkout");
+  revalidatePath("/ar/checkout");
 }
 
 /**

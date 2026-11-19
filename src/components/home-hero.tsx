@@ -1,13 +1,12 @@
 import Image from "@/components/image";
 import Link from "next/link";
 import { HeroBanner, type HeroSlide, type ProductSlide } from "@/components/hero-banner";
-import { ArrowRightIcon, ChevronRightIcon, StoreIcon } from "@/components/icons";
-import { batteryPercent } from "@/components/product-card";
+import { ArrowRightIcon, ChevronRightIcon, SparkleIcon, StoreIcon } from "@/components/icons";
+import { batteryPercent, Price } from "@/components/product-card";
 import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
 import { getLiveBanners } from "@/lib/banners";
 import { imageRatio } from "@/lib/image-ratio";
 import type { ProductView } from "@/lib/queries";
-import { discountOf } from "@/lib/store-menu";
 
 const MAX_SLIDES = 6;
 const MIN_SLIDES = 3;
@@ -47,10 +46,10 @@ function fill(template: string, values: Record<string, string | number>): string
 
 /**
  * The top of the home page: the banner slider with two tiles that never
- * rotate beside it (under it on tablets), so the deals and "see it before you
- * pay" are always in view rather than waiting on slide three. Phones skip the
- * tiles: the price drops and the promises have their own sections lower down,
- * which leaves room for the categories on the first screen.
+ * rotate beside it (under it on tablets): the newest devices, and "see it
+ * before you pay". The price drops are not repeated here, since they have their
+ * own big panel lower down. Phones skip the tiles, which leaves room for the
+ * categories on the first screen.
  */
 export async function HomeHero({ locale, products }: { locale: Locale; products: ProductView[] }) {
   const copy = dictionaries[locale] as unknown as Copy;
@@ -66,9 +65,8 @@ export async function HomeHero({ locale, products }: { locale: Locale; products:
   const base = copy.base;
 
   const inStock = products.filter((product) => product.stock > 0);
-  const deals = inStock.filter((product) => discountOf(product) > 0).sort((a, b) => discountOf(b) - discountOf(a));
-  const topDiscount = deals.length ? Math.round(discountOf(deals[0]) * 100) : 0;
-  const dealImage = deals.find((product) => product.images.length > 0)?.images[0] ?? null;
+  // The newest devices (the catalogue arrives newest first). The price drops have their own big panel lower down.
+  const newest = inStock.filter((product) => product.images.length > 0).slice(0, 3);
 
   const tile = "group relative flex min-h-[132px] flex-col justify-between overflow-hidden rounded-lg p-4 sm:min-h-[150px] sm:p-5";
 
@@ -82,37 +80,33 @@ export async function HomeHero({ locale, products }: { locale: Locale; products:
         <HeroBanner slides={slides} />
 
         <div className="grid grid-cols-2 gap-3 max-sm:hidden sm:gap-4 lg:h-[380px] lg:grid-cols-1 lg:grid-rows-2">
-          {deals.length > 0 ? (
-            <Link
-              prefetch={false}
-              href={`${base}/shop?deals=1&sort=discount`}
-              className={`${tile} bg-bar bg-[radial-gradient(120%_90%_at_0%_0%,rgb(255_255_255/0.2),transparent_55%),radial-gradient(90%_80%_at_100%_100%,rgb(0_0_0/0.28),transparent_60%)] text-white`}
-            >
-              {dealImage && (
-                <span className="absolute -bottom-8 -end-8 hidden h-32 w-32 overflow-hidden rounded-full ring-4 ring-white/20 sm:block xl:h-36 xl:w-36">
-                  <Image
-                    src={dealImage}
-                    alt=""
-                    fill
-                    sizes="144px"
-                    className="object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-110"
-                  />
+          {newest.length > 0 ? (
+            <div className={`${tile} border border-rule bg-white`}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand rtl:tracking-normal">
+                  <SparkleIcon className="h-4 w-4" />
+                  {t.newEyebrow}
                 </span>
-              )}
-              <span className="relative">
-                <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-white/75 rtl:tracking-normal">
-                  {copy.store.dealsEyebrow}
-                </span>
-                <span className="mt-1 block text-xl font-extrabold leading-tight sm:text-2xl xl:text-[28px]">
-                  {fill(copy.store.dealsUpTo, { n: topDiscount })}
-                </span>
-                <span className="mt-1 block text-xs text-white/80">{fill(t.dealsCount, { n: deals.length })}</span>
-              </span>
-              <span className="relative mt-3 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.12em] rtl:tracking-normal">
-                {t.dealsCta}
-                <ArrowRightIcon className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
-              </span>
-            </Link>
+                <Link prefetch={false} href={`${base}/shop`} className="text-xs font-bold text-brand hover:underline">
+                  {copy.store.viewAll}
+                </Link>
+              </div>
+              <ul className="mt-2 space-y-1.5">
+                {newest.map((product) => (
+                  <li key={product.slug}>
+                    <Link prefetch={false} href={`${base}/products/${product.slug}`} className="group/new flex items-center gap-2.5 rounded-md py-0.5 transition-colors hover:bg-surface">
+                      <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-md bg-surface">
+                        <Image src={product.images[0]} alt="" fill sizes="32px" className="object-cover" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-xs font-semibold text-ink group-hover/new:text-brand" dir="auto">
+                        {product.name}
+                      </span>
+                      <Price value={product.price} className="shrink-0 text-xs font-bold text-ink" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : (
             <Link prefetch={false} href={`${base}/shop`} className={`${tile} bg-ink text-white`}>
               <span>

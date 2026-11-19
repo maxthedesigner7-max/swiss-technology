@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
+import { getVisibleCategories } from "@/lib/categories";
 import { SITE_URL } from "@/lib/seo";
 
 // Built per request: the product list lives in the database, which isn't
@@ -29,11 +30,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     select: { slug: true, updatedAt: true },
     orderBy: { updatedAt: "desc" },
   });
+  const categories = await getVisibleCategories();
   const latest = products[0]?.updatedAt ?? new Date();
 
   return [
     // Home and shop change whenever a listing does; the info pages have no reliable date.
     ...PAGES.flatMap((path) => entries(path, path === "" ? 1 : 0.6, path === "" || path === "/shop" ? latest : undefined)),
+    ...categories.flatMap((category) => entries(`/category/${category.key}`, 0.7, latest)),
     ...products.flatMap((product) => entries(`/products/${product.slug}`, 0.8, product.updatedAt)),
   ];
 }

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { ProductView } from "@/lib/queries";
-import { buildFacets, filterProducts, parseShopParams, sortProducts, splitByStock } from "@/lib/shop-filters";
+import {
+  buildFacets,
+  filterProducts,
+  paginateItems,
+  parseShopParams,
+  shopHref,
+  sortProducts,
+  splitByStock,
+} from "@/lib/shop-filters";
 
 function product(id: string, overrides: Partial<ProductView> = {}): ProductView {
   return {
@@ -76,5 +84,57 @@ describe("shop: sold-out devices", () => {
   it("still finds sold-out devices, so they can be shown under Recently sold", () => {
     const watches = filterProducts(CATALOGUE, parseShopParams({ category: "watches" }));
     expect(splitByStock(watches)).toEqual({ available: [], sold: [CATALOGUE[0]] });
+  });
+});
+
+describe("category addresses", () => {
+  it("gives a lone category its own page and keeps filtered views on the shop page", () => {
+    const only = parseShopParams({ category: "iphone" });
+    expect(shopHref("", only)).toBe("/category/iphone");
+    expect(shopHref("/ar", only)).toBe("/ar/category/iphone");
+    expect(shopHref("", parseShopParams({ category: "iphone", brand: "Apple" }))).toBe("/shop?category=iphone&brand=Apple");
+    expect(shopHref("", parseShopParams({}))).toBe("/shop");
+  });
+});
+
+describe("shop pagination", () => {
+  it("parses page from query params with safe defaults", () => {
+    expect(parseShopParams({}).page).toBe(1);
+    expect(parseShopParams({ page: "3" }).page).toBe(3);
+    expect(parseShopParams({ page: "-5" }).page).toBe(1);
+    expect(parseShopParams({ page: "invalid" }).page).toBe(1);
+  });
+
+  it("includes page in shopHref only when greater than 1", () => {
+    const p1 = parseShopParams({ page: "1", brand: "Apple" });
+    expect(shopHref("", p1)).toBe("/shop?brand=Apple");
+
+    const p2 = parseShopParams({ page: "2", brand: "Apple" });
+    expect(shopHref("", p2)).toBe("/shop?brand=Apple&page=2");
+  });
+
+  it("paginates items array correctly", () => {
+    const list = Array.from({ length: 50 }, (_, i) => ({ id: `p-${i + 1}` }));
+    const page1 = paginateItems(list, 1, 20);
+    expect(page1.items).toHaveLength(20);
+    expect(page1.totalPages).toBe(3);
+    expect(page1.hasPrev).toBe(false);
+    expect(page1.hasNext).toBe(true);
+    expect(page1.from).toBe(1);
+    expect(page1.to).toBe(20);
+
+    const page2 = paginateItems(list, 2, 20);
+    expect(page2.items).toHaveLength(20);
+    expect(page2.from).toBe(21);
+    expect(page2.to).toBe(40);
+    expect(page2.hasPrev).toBe(true);
+    expect(page2.hasNext).toBe(true);
+
+    const page3 = paginateItems(list, 3, 20);
+    expect(page3.items).toHaveLength(10);
+    expect(page3.from).toBe(41);
+    expect(page3.to).toBe(50);
+    expect(page3.hasPrev).toBe(true);
+    expect(page3.hasNext).toBe(false);
   });
 });

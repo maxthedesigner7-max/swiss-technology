@@ -8,7 +8,8 @@ import { BULK_LIMITS, BULK_SUBJECT_PREFIX } from "@/lib/bulk-orders";
 import { linkCustomer } from "@/lib/customers";
 import { prisma } from "@/lib/db";
 import { FIELD_LIMITS, tooLongMessage } from "@/lib/form-limits";
-import { mailConfigured, sendMail } from "@/lib/mailer";
+import { mailConfigured } from "@/lib/mailer";
+import { sendOrQueueMail } from "@/lib/email-queue";
 import { withFreshReference } from "@/lib/order-reference";
 import { minutesFromSeconds, rateLimit, requestIp } from "@/lib/rate-limit";
 import { getStoreSettings } from "@/lib/settings";
@@ -222,7 +223,7 @@ export async function sendBulkRequest(_prev: BulkFormState, formData: FormData):
   if (mailConfigured()) {
     after(async () => {
       const settings = await getStoreSettings();
-      await sendMail({
+      await sendOrQueueMail({
         to: settings.email,
         subject: `New bulk request — ${quantity.toLocaleString("en-AE")} × ${products}`.slice(0, 200),
         text: [`From: ${name}`, `Phone: ${phone}`, ...(email ? [`Email: ${email}`] : []), "", body, "", "Reply from Admin → Messages."].join("\n"),

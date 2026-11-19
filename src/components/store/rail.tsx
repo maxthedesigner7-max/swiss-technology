@@ -63,12 +63,6 @@ export function Rail({
     "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-rule bg-white/95 text-ink shadow-[0_6px_18px_-6px_rgba(0,0,0,0.3)] backdrop-blur transition duration-300 ease-[var(--ease-out)] hover:scale-105 hover:border-ink sm:grid";
   const hiddenArrow = "pointer-events-none scale-90 opacity-0";
   const variantClass = variant === "wide" ? "rail-wide" : variant === "half" ? "rail-half" : "";
-  // Fade the side(s) where more cards wait, so the shelf reads as scrollable.
-  const fadeLeft = rtl ? !edges.end : !edges.start;
-  const fadeRight = rtl ? !edges.start : !edges.end;
-  const mask = `linear-gradient(to right, ${fadeLeft ? "transparent 0, #000 40px" : "#000 0"}, ${
-    fadeRight ? "#000 calc(100% - 40px), transparent 100%" : "#000 100%"
-  })`;
 
   return (
     <div className={`relative ${className}`}>
@@ -78,7 +72,6 @@ export function Rail({
         role="region"
         aria-label={label}
         tabIndex={0}
-        style={{ maskImage: mask, WebkitMaskImage: mask }}
       >
         {children}
       </div>

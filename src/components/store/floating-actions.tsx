@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronRightIcon, WhatsAppIcon } from "@/components/icons";
 import { useCopy } from "@/i18n/provider";
+import { showsBottomBar } from "@/lib/chrome";
 import { whatsappLink } from "@/lib/site";
 
 const SHOW_TOP_AFTER = 900;
@@ -16,10 +17,10 @@ const TUCK_STEP = 8;
 /**
  * The buttons floating in the page corner: WhatsApp (with a slow pulse ring
  * and a label that slides out on hover) and, once the visitor has scrolled a
- * good way down, a back-to-top button. Product pages on phones already have
- * WhatsApp in their sticky buy bar, so it steps aside there; checkout keeps
- * the screen clear. On phones the WhatsApp button is smaller, and both hide
- * while scrolling down.
+ * good way down, a back-to-top button. Below the desktop width WhatsApp lives
+ * in the bottom bar (and in the product page's sticky buy bar), so only the
+ * back-to-top button floats there, above the bar; checkout keeps the screen
+ * clear. On phones the button hides while scrolling down.
  */
 export function FloatingActions() {
   const copy = useCopy();
@@ -55,12 +56,13 @@ export function FloatingActions() {
 
   if (pathname.endsWith("/checkout")) return null;
   const productPage = pathname.includes("/products/");
+  const barShown = showsBottomBar(pathname);
 
   return (
     <aside
       aria-label={copy.store.floatingWhatsapp}
       className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] end-4 z-40 flex flex-col items-end gap-3 transition duration-300 ease-[var(--ease-out)] print:hidden sm:end-6 ${
-        productPage ? "max-lg:bottom-24" : ""
+        productPage ? "max-lg:bottom-24" : barShown ? "max-lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom))]" : ""
       } ${
         tucked
           ? "max-sm:pointer-events-none max-sm:translate-y-[calc(100%+2rem)] max-sm:opacity-0 max-sm:focus-within:pointer-events-auto max-sm:focus-within:translate-y-0 max-sm:focus-within:opacity-100"
@@ -85,16 +87,14 @@ export function FloatingActions() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={copy.store.floatingWhatsapp}
-        className={`group relative flex h-12 items-center rounded-full bg-wa text-white shadow-[0_10px_28px_-8px_rgba(0,0,0,0.45)] ring-2 ring-white transition-colors hover:bg-wa-dark sm:h-14 sm:ring-4 ${
-          productPage ? "max-lg:hidden" : ""
-        }`}
+        className="group relative flex h-12 items-center rounded-full bg-wa text-white shadow-[0_10px_28px_-8px_rgba(0,0,0,0.45)] ring-2 ring-white transition-colors hover:bg-wa-dark sm:h-14 sm:ring-4"
       >
         {/* Slow pulse ring, skipped for reduced motion. */}
         <span className="absolute inset-0 rounded-full bg-wa opacity-40 motion-safe:animate-ping [animation-duration:2.8s]" aria-hidden="true" />
         <span className="relative grid h-12 w-12 place-items-center sm:h-14 sm:w-14">
-          <WhatsAppIcon className="h-7 w-7 sm:h-8 sm:w-8" />
+          <WhatsAppIcon className="h-6 w-6 sm:h-8 sm:w-8" />
         </span>
-        <span className="relative max-w-0 overflow-hidden whitespace-nowrap text-sm font-bold transition-[max-width,padding] duration-500 ease-[var(--ease-out)] group-hover:max-w-56 group-hover:pe-5 group-focus-visible:max-w-56 group-focus-visible:pe-5">
+        <span className="relative hidden max-w-0 overflow-hidden whitespace-nowrap text-sm font-bold transition-[max-width,padding] duration-500 ease-[var(--ease-out)] group-hover:max-w-56 group-hover:pe-5 group-focus-visible:max-w-56 group-focus-visible:pe-5 lg:inline">
           {copy.store.floatingWhatsapp}
         </span>
       </a>

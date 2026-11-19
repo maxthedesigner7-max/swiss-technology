@@ -46,3 +46,8 @@ export function categoryKeyFromName(name: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 50);
 }
+
+/** A category's own landing page. */
+export function categoryHref(base: string, key: string): string {
+  return `${base}/category/${encodeURIComponent(key)}`;
+}

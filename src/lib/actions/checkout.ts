@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import { revalidateStorefront } from "@/lib/revalidate";
 import { logActivity } from "@/lib/activity";
 import { getActiveSale, withSale } from "@/lib/banners";
 import { accountCopy } from "@/i18n/account-copy";
@@ -11,7 +12,8 @@ import { linkCustomer } from "@/lib/customers";
 import { prisma } from "@/lib/db";
 import { evaluateDiscount, normalizeDiscountCode } from "@/lib/discounts";
 import { logStockMovement } from "@/lib/inventory";
-import { mailConfigured, sendMail } from "@/lib/mailer";
+import { mailConfigured } from "@/lib/mailer";
+import { sendOrQueueMail } from "@/lib/email-queue";
 import { receiptEmail } from "@/lib/order-email";
 import { absoluteUrl, receiptPath } from "@/lib/receipt";
 import { FIELD_LIMITS, tooLongMessage } from "@/lib/form-limits";
@@ -398,14 +400,12 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     summary: `Order placed online — ${fulfillment === "pickup" ? "store pickup" : "delivery"}, ${paymentLabel(paymentMethod).toLowerCase()}, AED ${total.toLocaleString("en-AE")}${appliedDiscount.current ? ` · ${appliedDiscount.current.code} −AED ${discountAmount.toLocaleString("en-AE")}` : ""}`,
   });
 
-  revalidatePath("/");
-  revalidatePath("/shop");
-  revalidatePath("/admin");
-  revalidatePath("/admin/orders");
-  revalidatePath("/admin/inventory");
-  revalidatePath("/admin/discounts");
+  revalidateStorefront({
+    slugs: lines.map((line) => line.slug),
+    discounts: Boolean(appliedDiscount.current),
+    checkout: true,
+  });
   if (account) revalidatePath(locale === "ar" ? "/ar/account" : "/account", "layout");
-  for (const line of lines) revalidatePath(`/products/${line.slug}`);
 
   const placed: Omit<PlacedOrder, "receiptPath" | "receiptUrl" | "emailed"> = {
     reference: created.reference,
@@ -430,12 +430,12 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const path = receiptPath(created.reference, locale);
   const receiptUrl = absoluteUrl(path);
 
-  // Email the receipt after the response, so a slow mail server never holds up checkout.
-  const emailed = Boolean(placed.email) && mailConfigured();
-  if (emailed) {
+  // Persist receipt email into the queue and dispatch after response.
+  const emailed = Boolean(placed.email);
+  if (placed.email) {
     after(async () => {
       const mail = receiptEmail(placed, receiptUrl, settings, locale);
-      await sendMail({ to: placed.email, ...mail });
+      await sendOrQueueMail({ to: placed.email, ...mail });
     });
   }
 

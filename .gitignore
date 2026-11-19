@@ -37,6 +37,9 @@ yarn-error.log*
 # local sqlite database
 /prisma/dev.db
 /prisma/dev.db-journal
+/prisma/dev.db-shm
+/prisma/dev.db-wal
+.claude/
 
 # admin-uploaded product photos
 /public/uploads

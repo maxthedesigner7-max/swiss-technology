@@ -201,7 +201,8 @@ export async function accountOrders(
 
 export async function accountStats(customerId: string) {
   const mine = { customerId, inAccount: true };
-  const [orders, active, spent, saved] = await Promise.all([
+  const oneYearAgo = new Date(Date.now() - 365 * DAY_MS);
+  const [orders, active, spent, saved, activeWarranties] = await Promise.all([
     prisma.order.count({ where: mine }),
     prisma.order.count({ where: { ...mine, ...filterWhere("active") } }),
     prisma.order.aggregate({
@@ -209,12 +210,22 @@ export async function accountStats(customerId: string) {
       _sum: { total: true, refundedAmount: true },
     }),
     prisma.wishlistItem.count({ where: { customerId } }),
+    prisma.orderItem.count({
+      where: {
+        order: {
+          ...mine,
+          status: { in: ["confirmed", "completed"] },
+          createdAt: { gte: oneYearAgo },
+        },
+      },
+    }),
   ]);
   return {
     orders,
     active,
     spent: Math.max(0, (spent._sum.total ?? 0) - (spent._sum.refundedAmount ?? 0)),
     saved,
+    activeWarranties,
   };
 }
 
@@ -409,6 +420,12 @@ export type AccountDevice = {
   /** Delivered / collected (otherwise still on its way, or waiting to be collected). */
   received: boolean;
   pickup: boolean;
+  /** Live 1-Year Swiss Warranty tracking */
+  warrantyDaysTotal: number;
+  warrantyDaysLeft: number;
+  warrantyPercentLeft: number;
+  isWarrantyActive: boolean;
+  warrantyExpiresAt: Date;
 };
 
 /**
@@ -455,6 +472,16 @@ export async function accountDevices(customerId: string, locale: AccountLocale):
     for (const item of order.items) {
       const qty = item.qty - (back.get(item.id) ?? 0);
       if (qty <= 0) continue;
+      const purchasedAt = order.deliveredAt ?? order.createdAt;
+      const warrantyDaysTotal = 365;
+      const warrantyExpiresAt = new Date(purchasedAt.getTime() + warrantyDaysTotal * DAY_MS);
+      const diffMs = warrantyExpiresAt.getTime() - Date.now();
+      const warrantyDaysLeft = Math.max(0, Math.ceil(diffMs / DAY_MS));
+      const isWarrantyActive = diffMs > 0;
+      const warrantyPercentLeft = isWarrantyActive
+        ? Math.min(100, Math.max(5, Math.round((warrantyDaysLeft / warrantyDaysTotal) * 100)))
+        : 0;
+
       devices.push({
         key: item.id,
         name: item.name,
@@ -465,9 +492,14 @@ export async function accountDevices(customerId: string, locale: AccountLocale):
         serials: item.units.map((unit) => unit.serial).filter((serial) => !isPlaceholderSerial(serial)),
         orderReference: order.reference,
         orderPath: orderDetailPath(order.reference, locale),
-        purchasedAt: order.deliveredAt ?? order.createdAt,
+        purchasedAt,
         received,
         pickup: order.fulfillment === "pickup",
+        warrantyDaysTotal,
+        warrantyDaysLeft,
+        warrantyPercentLeft,
+        isWarrantyActive,
+        warrantyExpiresAt,
       });
     }
   }

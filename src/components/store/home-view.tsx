@@ -1,3 +1,4 @@
+import { categoryHref } from "@/lib/category-list";
 import Link from "next/link";
 import {
   AwardIcon,
@@ -16,13 +17,15 @@ import { StaticImage } from "@/components/static-image";
 import { Rail } from "@/components/store/rail";
 import { ShelfGrid } from "@/components/store/shelf-grid";
 import { ShelfTabs } from "@/components/store/shelf-tabs";
+import { TrustStrip } from "@/components/store/trust-strip";
 import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
+import { BrandLogo } from "@/components/brand-icons";
 import { getCategories } from "@/lib/categories";
 import { categoryLabelIn } from "@/lib/category-list";
 import { formatAED } from "@/lib/format";
 import { storeStatus } from "@/lib/opening-hours";
 import { getAllActiveProducts, type ProductView } from "@/lib/queries";
-import { CONDITION_STYLES, CONDITIONS, MAPS_DIRECTIONS_URL, MAPS_PLACE_URL, SITE, whatsappLink } from "@/lib/site";
+import { MAPS_DIRECTIONS_URL, MAPS_PLACE_URL, SITE, whatsappLink } from "@/lib/site";
 import { buildMenu, discountOf, showcase, type MenuCategory } from "@/lib/store-menu";
 
 /*
@@ -38,7 +41,6 @@ import { buildMenu, discountOf, showcase, type MenuCategory } from "@/lib/store-
 const SHELF = 6;
 const DEALS = 8;
 const BRANDS = 8;
-const WHY_ICONS = [AwardIcon, ShieldCheckIcon, StoreIcon, WhatsAppIcon];
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
@@ -101,7 +103,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
       key: category.key,
       label: label(category.key),
       count: category.count,
-      href: `${base}/shop?category=${encodeURIComponent(category.key)}`,
+      href: categoryHref(base, category.key),
       cta: fill(t.shopAllIn, { category: label(category.key) }),
       products: inStockFirst(products.filter((product) => product.category === category.key)).slice(0, SHELF),
     })),
@@ -115,11 +117,11 @@ export async function HomeView({ locale }: { locale: Locale }) {
     <>
       <HomeHero locale={locale} products={products} />
 
+      <TrustStrip copy={copy} />
+
       {homeCategories.length > 0 && <CategoryTiles copy={copy} categories={homeCategories} label={label} />}
 
       {deals.length > 0 && <PriceDrops copy={copy} deals={deals.slice(0, DEALS).map(forCard)} total={deals.length} top={Math.round(discountOf(deals[0]) * 100)} />}
-
-      <WhyBuy copy={copy} />
 
       {shelf.length > 0 && (
         <section data-reveal className="container-page pt-10 sm:pt-14">
@@ -135,11 +137,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
 
       {brands.length > 0 && <Brands copy={copy} brands={brands} />}
 
-      <GradeGuide copy={copy} products={inStock} />
-
       <StoreVisit copy={copy} />
-
-      <AboutText copy={copy} />
     </>
   );
 }
@@ -165,7 +163,7 @@ function CategoryTiles({
           <li key={category.key} className="min-w-0">
             <Link
               prefetch={false}
-              href={`${copy.base}/shop?category=${encodeURIComponent(category.key)}`}
+              href={categoryHref(copy.base, category.key)}
               className="group flex h-full flex-col overflow-hidden rounded-xl bg-surface ring-1 ring-transparent transition-shadow hover:ring-ink/15"
             >
               <span className="relative block aspect-[4/3] overflow-hidden bg-line">
@@ -253,54 +251,29 @@ function PriceDrops({ copy, deals, total, top }: { copy: Copy; deals: ProductVie
   );
 }
 
-/** Why buy here: the four promises in one block (they used to repeat in five places). */
-function WhyBuy({ copy }: { copy: Copy }) {
-  const t = copy.store;
-  return (
-    <section data-reveal className="container-page pt-8 sm:pt-14" aria-labelledby="home-why">
-      <div className="rounded-xl bg-surface px-4 py-5 sm:px-8 sm:py-8">
-        <h2 id="home-why" className="text-base font-extrabold text-ink sm:text-xl">
-          {t.whyShop}
-        </h2>
-        <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-5 sm:mt-6 sm:gap-x-6 lg:grid-cols-4">
-          {t.whyItems.map((item, index) => {
-            const Icon = WHY_ICONS[index] ?? ShieldCheckIcon;
-            return (
-              <li key={item.title} className="group flex min-w-0 items-start gap-2.5 sm:gap-3">
-                <span className="icon-tile icon-tile-fill h-9 w-9 sm:h-11 sm:w-11">
-                  <Icon className="icon-nudge h-[18px] w-[18px] sm:h-5 sm:w-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[13px] font-extrabold leading-snug text-ink sm:text-[15px]">{item.title}</span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-muted sm:text-[13px]">{item.body}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/** The brands on the shelf: a row to swipe on phones, a grid on larger screens. */
+/** The brands on the shelf: compact, sleek brand badges. */
 function Brands({ copy, brands }: { copy: Copy; brands: [string, number][] }) {
   const t = copy.store;
   return (
-    <section data-reveal className="container-page pt-10 sm:pt-14" aria-labelledby="home-brands">
+    <section data-reveal className="container-page pt-6 sm:pt-8" aria-labelledby="home-brands">
       <SectionTitle id="home-brands" title={t.brandsTitle} />
-      <ul className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-5 sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible sm:px-0 lg:grid-cols-8">
+      <ul className="no-scrollbar -mx-4 mt-2.5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-3 sm:grid sm:grid-cols-4 sm:gap-2.5 sm:overflow-visible sm:px-0 lg:grid-cols-8">
         {brands.map(([name, count]) => (
           <li key={name} className="shrink-0">
             <Link
               prefetch={false}
               href={`${copy.base}/shop?brand=${encodeURIComponent(name)}`}
-              className="lift group flex h-14 min-w-[104px] flex-col items-center justify-center rounded-lg border border-rule bg-white px-4 transition-colors hover:border-ink sm:h-24"
+              className="lift group flex h-11 min-w-[106px] items-center justify-between gap-2 rounded-lg border border-rule bg-white px-3 transition-colors hover:border-brand hover:bg-brand/5 sm:h-12"
             >
-              <span className="text-base font-black tracking-tight text-ink transition group-hover:text-brand sm:text-xl" dir="ltr">
-                {name}
+              <div className="flex items-center gap-2">
+                <BrandLogo name={name} className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                <span className="text-xs font-bold text-ink transition group-hover:text-brand sm:text-sm" dir="ltr">
+                  {name}
+                </span>
+              </div>
+              <span className="rounded-full bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-faint">
+                {count}
               </span>
-              <span className="text-[11px] text-faint sm:text-xs">{devicesLabel(t, count)}</span>
             </Link>
           </li>
         ))}
@@ -309,55 +282,9 @@ function Brands({ copy, brands }: { copy: Copy; brands: [string, number][] }) {
   );
 }
 
-/** The four condition grades as one compact list, each opening that grade in the shop. */
-function GradeGuide({ copy, products }: { copy: Copy; products: ProductView[] }) {
-  const h = copy.home;
-  const level: Record<string, number> = { "Like New": 4, Excellent: 3, Good: 2, Fair: 1 };
-  return (
-    <section data-reveal className="container-page pt-10 sm:pt-14" aria-labelledby="home-grades">
-      <SectionTitle id="home-grades" title={h.gradesTitle} href={`${copy.base}/faq`} linkLabel={copy.hero.gradeCta} />
-      <p className="mt-1 text-sm text-muted">{h.gradesSubtitle}</p>
-      <ul className="mt-4 grid gap-px overflow-hidden rounded-lg border border-rule bg-rule sm:mt-6 sm:grid-cols-2 lg:grid-cols-4">
-        {CONDITIONS.map((condition) => {
-          const count = products.filter((product) => product.condition === condition).length;
-          const name = copy.conditions[condition] ?? condition;
-          const tag = CONDITION_STYLES[condition]?.replace(/ring-1 ring-\S+/g, "") ?? "";
-          return (
-            <li key={condition} className="bg-white">
-              <Link
-                prefetch={false}
-                href={`${copy.base}/shop?condition=${encodeURIComponent(condition)}`}
-                className="group flex h-full items-center gap-3 px-3 py-3 transition-colors hover:bg-surface sm:flex-col sm:items-stretch sm:gap-2.5 sm:p-4"
-              >
-                <span className="flex w-[5.5rem] shrink-0 items-center justify-between gap-2 sm:w-auto">
-                  <span className={`rounded-sm px-1.5 py-0.5 text-[11px] font-extrabold uppercase rtl:tracking-normal ${tag}`}>{name}</span>
-                  <span className="hidden text-xs text-faint sm:inline">{fill(h.gradeCount, { n: count })}</span>
-                </span>
-                <span className="hidden gap-1 sm:flex" aria-hidden="true">
-                  {[0, 1, 2, 3].map((step) => (
-                    <span key={step} className={`h-1.5 flex-1 rounded-full ${step < (level[condition] ?? 0) ? "bg-ink" : "bg-line"}`} />
-                  ))}
-                </span>
-                <span className="min-w-0 flex-1 text-[13px] leading-snug text-ink-soft sm:text-sm">{copy.grades[condition]}</span>
-                <span className="shrink-0 text-xs text-faint sm:hidden">{fill(h.gradeCount, { n: count })}</span>
-                <span className="hidden items-center gap-1 text-xs font-semibold text-brand sm:inline-flex">
-                  {fill(h.gradeBrowse, { grade: name })}
-                  <ChevronRightIcon className="h-3.5 w-3.5 rtl:-scale-x-100" />
-                </span>
-                <ChevronRightIcon className="h-4 w-4 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 sm:hidden" />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
 /**
- * Address, opening hours with an "Open now" label, actions, and a map
- * preview that opens Google Maps. The live map stays on the Contact page:
- * it loads a lot of Google's code, which phones feel while scrolling.
+ * Address, opening hours with an "Open now" label, actions, and a map preview.
+ * Streamlined to be compact and balanced without dominating the screen.
  */
 function StoreVisit({ copy }: { copy: Copy }) {
   const h = copy.home;
@@ -367,107 +294,87 @@ function StoreVisit({ copy }: { copy: Copy }) {
     : fill(status.tomorrow ? h.opensTomorrow : h.opensToday, { time: status.opens });
 
   return (
-    <section data-reveal className="container-page pt-10 sm:pt-14" aria-labelledby="home-visit">
-      <div className="grid overflow-hidden rounded-xl border border-rule lg:grid-cols-[1fr_1.2fr]">
-        <a
-          href={MAPS_PLACE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="map-preview group relative block min-h-[132px] overflow-hidden border-b border-rule lg:order-last lg:min-h-[340px] lg:border-b-0 lg:border-s"
-        >
-          <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-brand shadow-lg ring-4 ring-brand/15 transition-transform duration-300 group-hover:scale-110">
-            <MapPinIcon className="h-6 w-6" />
-          </span>
-          <span className="absolute bottom-3 end-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-ink shadow-md transition-colors group-hover:bg-ink group-hover:text-white">
-            {h.mapOpen}
-            <ExternalLinkIcon className="h-3.5 w-3.5" />
-          </span>
-        </a>
-        <div className="p-5 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <h2 id="home-visit" className="store-title">
-              {h.visitTitle}
-            </h2>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
-                status.open ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"
-              }`}
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-              {statusText}
-            </span>
+    <section data-reveal className="container-page pt-6 sm:pt-8" aria-labelledby="home-visit">
+      <div className="grid overflow-hidden rounded-xl border border-rule bg-white lg:grid-cols-[1.3fr_1fr]">
+        <div className="flex flex-col justify-between p-4 sm:p-6">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <h2 id="home-visit" className="text-base font-bold text-ink sm:text-lg">
+                {h.visitTitle}
+              </h2>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  status.open ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"
+                }`}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+                {statusText}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs text-muted">{h.visitSubtitle}</p>
+
+            <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+              <a href={MAPS_PLACE_URL} target="_blank" rel="noopener noreferrer" className="group flex items-start gap-2.5 text-xs">
+                <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                <span>
+                  <span className="block font-bold text-ink group-hover:text-brand" dir="ltr">
+                    {SITE.street}
+                  </span>
+                  <span className="block text-muted" dir="ltr">
+                    {SITE.city}, {SITE.country}
+                  </span>
+                </span>
+              </a>
+
+              <dl className="space-y-1 text-xs">
+                {SITE.hours.map((slot, index) => (
+                  <div key={slot.days} className="flex items-center gap-2">
+                    <ClockIcon className={`h-3.5 w-3.5 shrink-0 text-brand ${index ? "invisible" : ""}`} />
+                    <dt className="text-muted">{h.hoursDays[index] ?? slot.days}</dt>
+                    <dd className="ms-auto font-semibold text-ink" dir="ltr">
+                      {slot.time}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
-          <p className="mt-1 text-sm text-muted">{h.visitSubtitle}</p>
-          <a href={MAPS_PLACE_URL} target="_blank" rel="noopener noreferrer" className="group mt-5 flex items-start gap-3">
-            <MapPinIcon className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
-            <span className="text-sm">
-              <span className="block font-bold text-ink group-hover:text-brand" dir="ltr">
-                {SITE.street}
-              </span>
-              <span className="block text-muted" dir="ltr">
-                {SITE.city}, {SITE.country}
-              </span>
-            </span>
-          </a>
-          <dl className="mt-4 space-y-1.5 text-sm">
-            {SITE.hours.map((slot, index) => (
-              <div key={slot.days} className="flex items-center gap-3">
-                <ClockIcon className={`h-5 w-5 shrink-0 text-brand ${index ? "invisible" : ""}`} />
-                <dt className="text-muted">{h.hoursDays[index] ?? slot.days}</dt>
-                <dd className="ms-auto font-semibold text-ink" dir="ltr">
-                  {slot.time}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-6 flex flex-wrap gap-2.5">
-            <a href={MAPS_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-              <MapPinIcon className="h-4 w-4" />
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <a href={MAPS_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary h-8 px-3 text-xs">
+              <MapPinIcon className="h-3.5 w-3.5" />
               {h.directions}
             </a>
             <a
               href={whatsappLink("Hi Swiss Technology, I'd like to visit the store.")}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-whatsapp"
+              className="btn btn-whatsapp h-8 px-3 text-xs"
             >
-              <WhatsAppIcon className="h-[18px] w-[18px]" />
+              <WhatsAppIcon className="h-3.5 w-3.5" />
               {copy.product.chatOnWhatsapp}
             </a>
-            <a href={`tel:${SITE.phoneHref}`} className="btn btn-outline">
-              <PhoneIcon className="h-4 w-4" />
+            <a href={`tel:${SITE.phoneHref}`} className="btn btn-outline h-8 px-3 text-xs">
+              <PhoneIcon className="h-3.5 w-3.5" />
               <span dir="ltr">{SITE.phone}</span>
             </a>
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
 
-/** The About text at the bottom of the page; the rest opens with "Read more". */
-function AboutText({ copy }: { copy: Copy }) {
-  const t = copy.store;
-  const [first, ...rest] = t.seoBody;
-  return (
-    <section className="container-page pt-10 sm:pt-14">
-      <div className="rounded-lg bg-surface p-5 sm:p-10">
-        <h2 className="text-lg font-bold text-ink sm:text-xl">{t.seoTitle}</h2>
-        <p className="mt-3 text-sm leading-relaxed text-ink-soft">{first}</p>
-        {rest.length > 0 && (
-          <details className="group [&_summary::-webkit-details-marker]:hidden">
-            <summary className="mt-3 inline-flex cursor-pointer list-none items-center gap-1 text-sm font-semibold text-brand hover:underline">
-              <span className="group-open:hidden">{t.readMore}</span>
-              <span className="hidden group-open:inline">{t.readLess}</span>
-              <ChevronRightIcon className="h-4 w-4 rotate-90 transition-transform group-open:-rotate-90" />
-            </summary>
-            {rest.map((paragraph) => (
-              <p key={paragraph.slice(0, 24)} className="mt-3 text-sm leading-relaxed text-ink-soft">
-                {paragraph}
-              </p>
-            ))}
-          </details>
-        )}
+        <a
+          href={MAPS_PLACE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="map-preview group relative block min-h-[140px] overflow-hidden border-t border-rule lg:border-t-0 lg:border-s"
+        >
+          <span className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-brand shadow-md ring-4 ring-brand/15 transition-transform duration-300 group-hover:scale-110">
+            <MapPinIcon className="h-5 w-5" />
+          </span>
+          <span className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 rounded-full bg-white/90 backdrop-blur-sm px-2.5 py-1 text-[11px] font-bold text-ink shadow transition-colors group-hover:bg-ink group-hover:text-white">
+            {h.mapOpen}
+            <ExternalLinkIcon className="h-3 w-3" />
+          </span>
+        </a>
       </div>
     </section>
   );

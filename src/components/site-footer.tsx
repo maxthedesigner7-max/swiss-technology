@@ -1,4 +1,5 @@
 "use client";
+import { categoryHref } from "@/lib/category-list";
 
 import { useCategories, useCategoryLabel } from "@/components/categories-provider";
 import Image from "@/components/image";
@@ -18,6 +19,7 @@ import {
   WalletIcon,
   WhatsAppIcon,
 } from "@/components/icons";
+import { isFocusedPage } from "@/lib/chrome";
 import { MAPS_DIRECTIONS_URL, MAPS_PLACE_URL, otherLanguagePath, SITE, whatsappLink } from "@/lib/site";
 import { useCopy } from "@/i18n/provider";
 
@@ -47,8 +49,32 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
   const moreHrefs = [`${base}/bulk-orders`, `${base}/track`, MAPS_DIRECTIONS_URL];
   const onHome = pathname === `${base}/` || pathname === base || pathname === "/";
 
+  // Cart and checkout: one quiet line, so the order stays the only thing on the page.
+  if (isFocusedPage(pathname)) {
+    return (
+      <footer className="mt-10 border-t border-rule bg-white print:hidden">
+        <div className="container-page flex flex-col items-center gap-2 py-5 text-center text-xs text-ink-soft sm:flex-row sm:justify-between sm:text-start">
+          <p className="font-semibold uppercase tracking-wide text-ink rtl:tracking-normal">{t.copyright.replace("{year}", String(year))}</p>
+          <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <a href={`tel:${SITE.phoneHref}`} className="hover:text-brand" dir="ltr">
+              {SITE.phone}
+            </a>
+            <span aria-hidden="true">|</span>
+            <Link prefetch={false} href={`${base}/terms`} className="hover:text-brand">
+              {copy.footer.terms}
+            </Link>
+            <span aria-hidden="true">|</span>
+            <Link prefetch={false} href={`${base}/privacy`} className="hover:text-brand">
+              {copy.footer.privacy}
+            </Link>
+          </p>
+        </div>
+      </footer>
+    );
+  }
+
   return (
-    <footer className="mt-16 border-t border-rule bg-white print:hidden">
+    <footer className={`border-t border-rule bg-white print:hidden ${onHome ? "mt-8 sm:mt-10" : "mt-16"}`}>
       {/* Why shop with us: the four promises, each with its icon. */}
       {!onHome && (
       <div className="border-b border-rule bg-surface">
@@ -71,12 +97,12 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
       </div>
       )}
 
-      <div className="container-page grid grid-cols-1 py-4 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 sm:py-10 lg:grid-cols-[1fr_1fr_1fr_1.15fr_1.35fr]">
+      <div className={`container-page grid grid-cols-1 py-4 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-[1fr_1fr_1fr_1.15fr_1.35fr] ${onHome ? "sm:py-7" : "sm:py-10"}`}>
         <FooterGroup title={copy.footer.shop}>
           <ul>
             {categories.slice(0, 6).map((category) => (
               <li key={category.key}>
-                <Link prefetch={false} href={`${base}/shop?category=${category.key}`} className={link}>
+                <Link prefetch={false} href={categoryHref(base, category.key)} className={link}>
                   {categoryLabel(category.key)}
                 </Link>
               </li>
@@ -212,32 +238,34 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
         </div>
       </div>
 
-      {/* More from us */}
-      <div className="border-y border-rule bg-surface">
-        <div className="container-page grid gap-6 py-6 lg:grid-cols-[0.8fr_1fr_1fr_1fr] lg:items-start">
-          <p className="text-lg text-ink">{t.moreTitle}</p>
-          {t.moreItems.map((item, index) => {
-            const href = moreHrefs[index] ?? `${base}/`;
-            const external = href.startsWith("http");
-            return (
-              <div key={item.title}>
-                <p className="text-sm font-bold text-ink">{item.title}</p>
-                <p className="mt-0.5 text-sm text-ink-soft">
-                  {item.body}{" "}
-                  <a
-                    href={href}
-                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="inline-flex items-center gap-0.5 font-bold text-brand hover:underline"
-                  >
-                    {item.cta}
-                    <ChevronRightIcon className="h-4 w-4 rtl:-scale-x-100" />
-                  </a>
-                </p>
-              </div>
-            );
-          })}
+      {/* More from us (shown on subpages; omitted on home to avoid duplicating the Store Visit card right above) */}
+      {!onHome && (
+        <div className="border-y border-rule bg-surface">
+          <div className="container-page grid gap-6 py-6 lg:grid-cols-[0.8fr_1fr_1fr_1fr] lg:items-start">
+            <p className="text-lg text-ink">{t.moreTitle}</p>
+            {t.moreItems.map((item, index) => {
+              const href = moreHrefs[index] ?? `${base}/`;
+              const external = href.startsWith("http");
+              return (
+                <div key={item.title}>
+                  <p className="text-sm font-bold text-ink">{item.title}</p>
+                  <p className="mt-0.5 text-sm text-ink-soft">
+                    {item.body}{" "}
+                    <a
+                      href={href}
+                      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="inline-flex items-center gap-0.5 font-bold text-brand hover:underline"
+                    >
+                      {item.cta}
+                      <ChevronRightIcon className="h-4 w-4 rtl:-scale-x-100" />
+                    </a>
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="container-page flex flex-col items-center gap-4 py-6 text-center sm:flex-row sm:justify-between sm:text-start">
         <div>

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateStorefront } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { logActivity } from "@/lib/activity";
 import { requirePermission } from "@/lib/auth";
@@ -22,12 +23,7 @@ function int(formData: FormData, key: string): number | null {
 class StockChangedError extends Error {}
 
 function revalidateStock(slug?: string) {
-  revalidatePath("/admin/inventory");
-  revalidatePath("/admin/products");
-  revalidatePath("/admin");
-  revalidatePath("/shop");
-  revalidatePath("/");
-  if (slug) revalidatePath(`/products/${slug}`);
+  revalidateStorefront({ slugs: slug ? [slug] : undefined });
 }
 
 /** Receives new units: increments stock, blends the cost and dates the batch. */

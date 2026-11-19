@@ -7,6 +7,7 @@ import {
   ArrowRightIcon,
   CartIcon,
   CheckIcon,
+  ChevronRightIcon,
   CreditCardIcon,
   MapPinIcon,
   ReceiptIcon,
@@ -42,6 +43,7 @@ import { useCopy } from "@/i18n/provider";
 import { StickySubmit } from "@/components/sticky-submit";
 import { FIELD_LIMITS } from "@/lib/form-limits";
 import { useProductsBySlugs } from "@/lib/use-products-by-slugs";
+import { getEmiratesList, getPopularAreas } from "@/lib/uae-locations";
 
 /** Cart → Details & payment → Confirmation, as the big stores show at checkout. */
 function CheckoutSteps({ current }: { current: 1 | 2 }) {
@@ -175,6 +177,13 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
   const savedAddresses = account?.addresses ?? [];
   const [addressChoice, setAddressChoice] = useState<string>(() => savedAddresses[0]?.id ?? NEW_ADDRESS);
   const chosenAddress = savedAddresses.find((entry) => entry.id === addressChoice) ?? null;
+  const [selectedEmirate, setSelectedEmirate] = useState<string>(
+    () => values?.emirate || (copy.locale.startsWith("ar") ? "دبي" : "Dubai")
+  );
+  const [addressText, setAddressText] = useState<string>(
+    () => (savedAddresses.length > 0 && !(state && !state.ok) ? "" : (values?.address ?? ""))
+  );
+  const popularAreas = getPopularAreas(selectedEmirate, copy.locale);
 
   const { products, loading } = useProductsBySlugs(
     lines.map((line) => line.slug).join(","),
@@ -237,7 +246,7 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
               </div>
               {success.discountCode && success.discountAmount > 0 && (
                 <div className="flex justify-between text-emerald-700">
-                  <dt>Discount ({success.discountCode})</dt>
+                  <dt>{copy.checkout.discount} ({success.discountCode})</dt>
                   <dd className="font-medium">−{formatAED(success.discountAmount)}</dd>
                 </div>
               )}
@@ -281,7 +290,7 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
                 </p>
               )}
               <p className="mt-1 text-muted">
-                Payment: {paymentLabel(success.paymentMethod)}
+                {copy.receipt.payment}: {copy.receipt.paymentMethods[success.paymentMethod as keyof typeof copy.receipt.paymentMethods] ?? paymentLabel(success.paymentMethod)}
               </p>
             </div>
             {success.notes && (
@@ -429,6 +438,28 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
       >
         <input type="hidden" name="items" value={JSON.stringify(lines)} />
         <input type="hidden" name="locale" value={copy.locale} />
+
+        {/* Phones: the total and the devices in one tap-to-open line at the top; the full summary is further down. */}
+        <details className="card group overflow-hidden lg:hidden [&_summary::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5">
+            <span className="min-w-0 text-sm font-bold text-ink">
+              {copy.checkout.orderSummary} <span className="font-normal text-muted">({rows.reduce((sum, row) => sum + row.qty, 0)})</span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2">
+              <span className="text-base font-extrabold text-ink">{formatAED(total)}</span>
+              <ChevronRightIcon className="h-4 w-4 rotate-90 text-faint transition-transform group-open:-rotate-90" />
+            </span>
+          </summary>
+          <ul className="divide-y divide-line border-t border-line px-5">
+            {rows.map((row) => (
+              <li key={row.slug} className="flex items-center gap-3 py-2.5 text-xs">
+                <span className="min-w-0 flex-1 truncate font-semibold text-ink">{row.product.name}</span>
+                <span className="shrink-0 text-faint">{copy.checkout.qty.replace("{n}", String(row.qty))}</span>
+                <span className="shrink-0 font-semibold text-ink">{formatAED(row.product.price * row.qty)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
 
         <div className="space-y-4">
           <section className="card anim-fade-up p-5 sm:p-6">
@@ -580,42 +611,77 @@ export function CheckoutForm({ settings, account = null }: { settings: StoreSett
                   </>
                 ) : (
                   <>
-                    <div className="sm:col-span-2">
-                      <label className="label" htmlFor="checkout-address">
-                        {copy.checkout.streetAddress}
+                    <div>
+                      <label className="label" htmlFor="checkout-emirate">
+                        {copy.checkout.cityEmirate}
                       </label>
+                      <select
+                        id="checkout-emirate"
+                        name="emirate"
+                        className="field"
+                        value={selectedEmirate}
+                        onChange={(e) => setSelectedEmirate(e.target.value)}
+                        required
+                      >
+                        <option value="">{copy.checkout.emiratePlaceholder || "Select Emirate"}</option>
+                        {getEmiratesList(copy.locale).map((em) => (
+                          <option key={em.value} value={em.value}>
+                            {em.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <div className="flex items-center justify-between">
+                        <label className="label" htmlFor="checkout-address">
+                          {copy.checkout.streetAddress}
+                        </label>
+                        {popularAreas.length > 0 && (
+                          <span className="text-[11px] text-muted">
+                            {copy.locale.startsWith("ar") ? "اختر منطقة للسرعة أو اكتب بالتفصيل" : "Quick area or enter details"}
+                          </span>
+                        )}
+                      </div>
                       <input
                         id="checkout-address"
                         maxLength={FIELD_LIMITS.address}
                         name="address"
                         className="field"
                         autoComplete="street-address"
-                        placeholder={copy.checkout.addressPlaceholder}
-                        // A fresh "New address" starts empty; after an error it keeps what was typed.
-                        defaultValue={savedAddresses.length > 0 && !(state && !state.ok) ? "" : values?.address}
+                        placeholder={
+                          copy.locale.startsWith("ar")
+                            ? "المنطقة، الشارع، المبنى / الفيلا، رقم الشقة"
+                            : "Area, Street, Building / Villa, Apartment / Suite"
+                        }
+                        value={addressText}
+                        onChange={(e) => setAddressText(e.target.value)}
                         required
                       />
-                    </div>
-                    <div>
-                      <label className="label" htmlFor="checkout-emirate">
-                        {copy.checkout.cityEmirate}
-                      </label>
-                      <input
-                        id="checkout-emirate"
-                        maxLength={FIELD_LIMITS.emirate}
-                        name="emirate"
-                        className="field"
-                        autoComplete="address-level1"
-                        placeholder={copy.checkout.emiratePlaceholder}
-                        defaultValue={savedAddresses.length > 0 && !(state && !state.ok) ? "" : values?.emirate}
-                        list="checkout-emirates"
-                        required
-                      />
-                      <datalist id="checkout-emirates">
-                        {a.emirates.map((name) => (
-                          <option key={name} value={name} />
-                        ))}
-                      </datalist>
+                      {popularAreas.length > 0 && (
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          <span className="text-xs text-muted me-1">
+                            {copy.locale.startsWith("ar") ? "مناطق شائعة:" : "Popular areas:"}
+                          </span>
+                          {popularAreas.slice(0, 8).map((area) => (
+                            <button
+                              key={area}
+                              type="button"
+                              onClick={() => {
+                                setAddressText((prev) => {
+                                  const trimmed = prev.trim();
+                                  if (!trimmed) return area + ", ";
+                                  if (trimmed.includes(area)) return trimmed;
+                                  return `${area}, ${trimmed}`;
+                                });
+                              }}
+                              className="inline-flex items-center rounded-full border border-rule bg-surface/80 px-2.5 py-0.5 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
+                            >
+                              + {area}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </>
                 )}

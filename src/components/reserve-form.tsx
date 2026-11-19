@@ -6,6 +6,10 @@ import { reserveProduct, type FormState } from "@/lib/actions/storefront";
 import { FIELD_LIMITS } from "@/lib/form-limits";
 import { useCopy } from "@/i18n/provider";
 
+/**
+ * "Reserve for 24 hours". Closed, it is one button that fits a half-width cell;
+ * opened, the form (or the thank-you) spans the whole row of a two-column parent.
+ */
 export function ReserveForm({ slug, productName }: { slug: string; productName: string }) {
   const copy = useCopy();
   const [open, setOpen] = useState(false);
@@ -13,7 +17,7 @@ export function ReserveForm({ slug, productName }: { slug: string; productName: 
 
   if (state?.ok) {
     return (
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+      <div className="col-span-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
         {state.message}
       </div>
     );
@@ -21,14 +25,14 @@ export function ReserveForm({ slug, productName }: { slug: string; productName: 
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="btn btn-outline w-full">
+      <button type="button" onClick={() => setOpen(true)} className="btn btn-outline w-full px-3 text-center leading-tight">
         {copy.forms.reserveCta}
       </button>
     );
   }
 
   return (
-    <form action={action} className="card p-5">
+    <form action={action} className="card col-span-2 p-5">
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="locale" value={copy.locale} />
       <BotTrap />
