@@ -40,25 +40,17 @@ export const HERO_MAX_SLIDES = 4;
 /** Campaigns go first; at most this many, so a device always gets a turn. */
 export const HERO_MAX_CAMPAIGNS = 3;
 
-/** The shortest and longest a slide stays before the next one comes in. */
-export const HERO_MIN_DWELL_MS = 6000;
-export const HERO_MAX_DWELL_MS = 10000;
+/** How long each slide stays before the next one comes in; the bar under the active thumbnail fills over this time. */
+export const HERO_SLIDE_MS = 3000;
 
-/** Nielsen Norman Group: people read about 3 words a second; a little more time takes in the photo and the price. */
-export function dwellMs(words: number): number {
-  const ms = Math.round((words / 3 + 3) * 1000);
-  return Math.min(HERO_MAX_DWELL_MS, Math.max(HERO_MIN_DWELL_MS, ms));
-}
+/** Nielsen Norman Group: people read about 3 words a second. */
+export const READING_WORDS_PER_SECOND = 3;
+
+/** About how many words a visitor gets through while a slide stays. */
+export const HERO_READABLE_WORDS = Math.floor((HERO_SLIDE_MS / 1000) * READING_WORDS_PER_SECOND);
 
 export function wordCount(...parts: (string | null | undefined)[]): number {
   return parts.reduce<number>((sum, part) => sum + (part ? part.trim().split(/\s+/).filter(Boolean).length : 0), 0);
-}
-
-/** How long a slide stays: its text, plus a few words' worth for the brand, grade and price of a device. */
-export function slideDwellMs(slide: HeroSlide): number {
-  return slide.kind === "campaign"
-    ? dwellMs(wordCount(slide.eyebrow, slide.title, slide.subtitle, slide.ctaLabel))
-    : dwellMs(wordCount(slide.name) + 4);
 }
 
 /** The slide's identity in the banner's click and view counts. */

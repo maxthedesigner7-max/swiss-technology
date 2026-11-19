@@ -94,9 +94,10 @@ describe("banner checks", () => {
     expect(levels(base)).not.toContain("warn");
   });
 
-  it("says the stay in whole seconds", () => {
-    const stay = bannerChecks(base).find((check) => /Stays on screen/.test(check.text))!;
-    expect(stay.text).toMatch(/about \d+ seconds/);
+  it("says how long a slide stays", () => {
+    const stay = bannerChecks(base).find((check) => /A slide stays/.test(check.text))!;
+    expect(stay.level).toBe("ok");
+    expect(stay.text).toMatch(/stays 3 seconds/);
   });
 
   it("warns about a long headline", () => {
@@ -104,12 +105,25 @@ describe("banner checks", () => {
     expect(bannerChecks(long).some((check) => check.level === "warn" && /headline/i.test(check.text))).toBe(true);
   });
 
-  it("warns when there is more text than a slide's time allows", () => {
-    const wordy = { ...base, subtitle: Array.from({ length: 30 }, (_, i) => `w${i}`).join(" ") };
-    expect(bannerChecks(wordy).some((check) => check.level === "warn" && /seconds/.test(check.text))).toBe(true);
-    // 21 words (7 seconds of reading plus 3 for the photo) still fits in 10 seconds.
-    const fits = { ...base, eyebrow: "", ctaLabel: "", title: "Headline here", subtitle: Array.from({ length: 18 }, (_, i) => `w${i}`).join(" ") };
-    expect(bannerChecks(fits).some((check) => check.level === "warn" && /seconds/.test(check.text))).toBe(false);
+  it("warns when the headline and button are more than can be read in a slide's 3 seconds", () => {
+    const wordy = { ...base, title: "Short headline", ctaLabel: Array.from({ length: 9 }, (_, i) => `w${i}`).join(" ") };
+    expect(bannerChecks(wordy).some((check) => check.level === "warn" && /3 seconds/.test(check.text))).toBe(true);
+    // Nine words (3 seconds of reading) still fit.
+    expect(bannerChecks(base).some((check) => check.level === "warn" && /seconds/.test(check.text))).toBe(false);
+  });
+
+  it("only mentions, and does not warn about, a long supporting line", () => {
+    const longLine = { ...base, subtitle: Array.from({ length: 30 }, (_, i) => `w${i}`).join(" ") };
+    const checks = bannerChecks(longLine);
+    expect(checks.some((check) => check.level === "warn" && /seconds/.test(check.text))).toBe(false);
+    expect(checks.some((check) => /skimmed/.test(check.text))).toBe(true);
+  });
+
+  it("does not flag a too-long headline twice", () => {
+    const long = { ...base, title: Array.from({ length: HEADLINE_MAX_WORDS + 3 }, (_, i) => `word${i}`).join(" ") };
+    const warnings = bannerChecks(long).filter((check) => check.level === "warn");
+    expect(warnings.filter((check) => /headline/i.test(check.text))).toHaveLength(1);
+    expect(warnings.some((check) => /seconds/.test(check.text))).toBe(false);
   });
 
   it("warns about a small photo and says nothing about one that is sharp enough", () => {

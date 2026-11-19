@@ -490,7 +490,7 @@
 
   /* Hero banner: the active thumbnail's bar fills while its slide is showing. */
   .hero-progress {
-    animation: grow-x var(--hero-interval, 6s) linear both;
+    animation: grow-x var(--hero-interval, 3s) linear both;
     transform-origin: left;
   }
   [dir="rtl"] .hero-progress {

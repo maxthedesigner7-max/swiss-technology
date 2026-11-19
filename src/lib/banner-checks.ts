@@ -1,10 +1,10 @@
 /**
  * Plain-language checks on a campaign banner while it is being written
- * (Admin → Banners): is the headline short, is there time to read the text,
- * is the photo big enough. Pure, so the form can run them as you type.
+ * (Admin → Banners): is the headline short, can the headline and button be
+ * read in the few seconds a slide stays, is the photo big enough. Pure, so the form can run them as you type.
  */
 import { FILL_FROM, FILL_TO } from "@/lib/hero-photo-fit";
-import { dwellMs, HERO_MAX_DWELL_MS, wordCount } from "@/lib/hero-slides";
+import { HERO_READABLE_WORDS, HERO_SLIDE_MS, wordCount } from "@/lib/hero-slides";
 
 /** A headline this short is read at a glance. */
 export const HEADLINE_MAX_WORDS = 8;
@@ -12,8 +12,6 @@ export const HEADLINE_MAX_WORDS = 8;
 export const PHOTO_MIN_WIDTH = 1000;
 /** The size to aim for. */
 export const PHOTO_GOOD_WIDTH = 1200;
-/** Seconds a slide keeps for looking at its photo, on top of reading the text (see `dwellMs`). */
-const PHOTO_LOOK_SECONDS = 3;
 
 export type BannerCheck = { level: "ok" | "warn" | "info"; text: string };
 
@@ -47,17 +45,26 @@ export function bannerChecks(input: BannerCheckInput): BannerCheck[] {
     checks.push({ level: "warn", text: "No Arabic headline: Arabic visitors will see the English one." });
   }
 
-  const words = wordCount(input.eyebrow, input.title, input.subtitle, input.ctaLabel);
-  if (words > 0) {
-    // About 3 words a second to read, and a moment for the photo, must fit the longest a slide stays.
-    if (words / 3 + PHOTO_LOOK_SECONDS > HERO_MAX_DWELL_MS / 1000) {
+  // A slide stays only a few seconds, so what must be read is the headline and the button; the rest is skimmed.
+  const stay = HERO_SLIDE_MS / 1000;
+  const mustRead = wordCount(input.title, input.ctaLabel);
+  const everything = wordCount(input.eyebrow, input.title, input.subtitle, input.ctaLabel);
+  if (mustRead > HERO_READABLE_WORDS) {
+    // A headline that is already too long has been flagged above; don't say the same thing twice.
+    if (headline <= HEADLINE_MAX_WORDS) {
       checks.push({
         level: "warn",
-        text: `${plural(words, "word")} in all take about ${Math.ceil(words / 3)} seconds to read. With a moment for the photo that is more than the ${HERO_MAX_DWELL_MS / 1000} seconds a slide stays, so shorten the text.`,
+        text: `The headline and button are ${mustRead} words. A slide stays ${stay} seconds on computers, which is about ${HERO_READABLE_WORDS} words of reading, so shorten them.`,
       });
-    } else {
-      checks.push({ level: "ok", text: `Stays on screen about ${Math.round(dwellMs(words) / 1000)} seconds on computers, long enough to read it.` });
     }
+  } else if (mustRead > 0) {
+    const skimmed = everything - mustRead;
+    checks.push({
+      level: "ok",
+      text:
+        `A slide stays ${stay} seconds on computers: the headline and button (${plural(mustRead, "word")}) can be read in that time.` +
+        (everything > HERO_READABLE_WORDS && skimmed > 0 ? ` The other ${plural(skimmed, "word")} will mostly be skimmed, so keep the message in the headline.` : ""),
+    });
   }
 
   if (!input.image) {

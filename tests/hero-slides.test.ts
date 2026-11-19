@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   chooseSlides,
-  dwellMs,
   HERO_MAX_CAMPAIGNS,
-  HERO_MAX_DWELL_MS,
   HERO_MAX_SLIDES,
-  HERO_MIN_DWELL_MS,
+  HERO_READABLE_WORDS,
+  HERO_SLIDE_MS,
   leadPhoto,
   pickOfTheDay,
-  slideDwellMs,
   slideStatKey,
   uaeDayNumber,
   wordCount,
@@ -30,25 +28,9 @@ describe("how long a slide stays", () => {
     expect(wordCount()).toBe(0);
   });
 
-  it("allows about three words a second plus a few seconds, kept between 6 and 10 seconds", () => {
-    expect(dwellMs(4)).toBe(HERO_MIN_DWELL_MS);
-    expect(dwellMs(20)).toBe(9667);
-    expect(dwellMs(200)).toBe(HERO_MAX_DWELL_MS);
-  });
-
-  it("gives a text-heavy campaign longer than a device", () => {
-    const device = { kind: "product", name: "MacBook Pro 14 M2 Pro 512GB" } as ProductSlide;
-    const campaign = {
-      kind: "campaign",
-      eyebrow: "White Friday",
-      title: "White Friday deals on graded tech",
-      subtitle: "10% off every in-stock device. iPhones, iPads, laptops and more, in store and online.",
-      ctaLabel: "Shop the deals",
-    } as CampaignSlide;
-    expect(slideDwellMs(device)).toBeGreaterThanOrEqual(HERO_MIN_DWELL_MS);
-    expect(slideDwellMs(device)).toBeLessThan(7000);
-    expect(slideDwellMs(campaign)).toBeGreaterThan(slideDwellMs(device));
-    expect(slideDwellMs(campaign)).toBeLessThanOrEqual(HERO_MAX_DWELL_MS);
+  it("keeps every slide on screen for 3 seconds, enough to read about 9 words", () => {
+    expect(HERO_SLIDE_MS).toBe(3000);
+    expect(HERO_READABLE_WORDS).toBe(9);
   });
 
   it("names a slide for the counts by what it is", () => {

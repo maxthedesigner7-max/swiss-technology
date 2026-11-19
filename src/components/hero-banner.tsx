@@ -7,7 +7,7 @@ import Image from "@/components/image";
 import { ProductSlideBody } from "@/components/product-slide";
 import { useCopy } from "@/i18n/provider";
 import { formatAED } from "@/lib/format";
-import { HERO_MIN_DWELL_MS, type HeroSlide, slideDwellMs, slideStatKey } from "@/lib/hero-slides";
+import { HERO_SLIDE_MS, type HeroSlide, slideStatKey } from "@/lib/hero-slides";
 import { sendHeroEvents } from "@/lib/hero-stats";
 
 function slideName(slide: HeroSlide): string {
@@ -74,10 +74,9 @@ const SEEN_AFTER_MS = 1000;
  * tint, photo beside it), a labelled thumbnail per slide, arrows, and Pause /
  * Play. Slides take turns: the old one fades out, then the new one fades in,
  * so two lines of text are never on screen together. On a computer with a
- * mouse it moves on by itself after about as long as the slide takes to read
- * (6 to 10 seconds), and holds still while the mouse is over it, keyboard
- * focus is inside it, the tab is in the background or the banner is scrolled
- * out of view. The first time a visitor picks a slide themselves (an arrow, a
+ * mouse it moves on by itself every 3 seconds (HERO_SLIDE_MS), and holds
+ * still while the mouse is over it, keyboard focus is inside it, the tab is in
+ * the background or the banner is scrolled out of view. The first time a visitor picks a slide themselves (an arrow, a
  * thumbnail, a swipe or the keyboard) it stops moving on its own for good,
  * until they press Play. Touch tablets and visitors who asked their device for
  * less motion start paused.
@@ -121,8 +120,6 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
 
   const playing = !stopped && (choice ? choice === "play" : motionOk && !touch);
   const autoplay = ready && !phone && count > 1 && playing && !hovered && !keyboard && !hidden && inView;
-  const current = slides[Math.min(index, count - 1)];
-  const dwell = current ? slideDwellMs(current) : HERO_MIN_DWELL_MS;
 
   /** Show slide `next` (wrapping round). A visitor's own pick also ends the automatic slideshow. */
   const show = (next: number, byVisitor = true) => {
@@ -134,9 +131,9 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
   // Restarts whenever the slide changes, so every slide gets its full time.
   useEffect(() => {
     if (!autoplay) return;
-    const timer = window.setTimeout(advance, dwell);
+    const timer = window.setTimeout(advance, HERO_SLIDE_MS);
     return () => window.clearTimeout(timer);
-  }, [autoplay, index, dwell]);
+  }, [autoplay, index]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -220,7 +217,7 @@ export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
       className="min-w-0"
       aria-roledescription="carousel"
       aria-label={t.carousel}
-      style={{ ["--hero-interval" as string]: `${dwell}ms` }}
+      style={{ ["--hero-interval" as string]: `${HERO_SLIDE_MS}ms` }}
       onClickCapture={countClick}
       onFocus={(event) => {
         if (focusVisible(event.target)) setKeyboard(true);
