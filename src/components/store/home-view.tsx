@@ -35,10 +35,10 @@ import { buildMenu, discountOf, showcase, type MenuCategory } from "@/lib/store-
  * Arabic storefronts; everything shown is worked out from the live catalogue.
  */
 
-/** Cards per shelf tab: one row on a laptop; phones show the first four (2 × 2). */
-const SHELF = 6;
-const DEALS = 8;
-const BRANDS = 8;
+/** Cards per shelf tab: two rows on a laptop; phones show the first six (3 × 2). */
+const SHELF = 12;
+const DEALS = 16;
+const BRANDS = 12;
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
