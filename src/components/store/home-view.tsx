@@ -21,7 +21,7 @@ import { BrandLogo } from "@/components/brand-icons";
 import { getCategories } from "@/lib/categories";
 import { categoryLabelIn } from "@/lib/category-list";
 import { storeStatus } from "@/lib/opening-hours";
-import { getAllActiveProducts, type ProductView } from "@/lib/queries";
+import { getAllActiveProducts, getNewArrivals, type ProductView } from "@/lib/queries";
 import { getStoreSettings } from "@/lib/settings";
 import { MAPS_DIRECTIONS_URL, MAPS_PLACE_URL, SITE, whatsappLink } from "@/lib/site";
 import { buildMenu, discountOf, showcase, type MenuCategory } from "@/lib/store-menu";
@@ -35,10 +35,10 @@ import { buildMenu, discountOf, showcase, type MenuCategory } from "@/lib/store-
  * Arabic storefronts; everything shown is worked out from the live catalogue.
  */
 
-/** Cards per shelf tab: two rows on a laptop; phones show the first six (3 × 2). */
-const SHELF = 12;
-const DEALS = 16;
-const BRANDS = 12;
+/** Cards per shelf tab: multiple rows on a laptop; phones show the first twelve (3 × 4). */
+const SHELF = 30;
+const DEALS = 32;
+const BRANDS = 20;
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
@@ -73,7 +73,12 @@ export async function HomeView({ locale }: { locale: Locale }) {
   const copy = dictionaries[locale] as unknown as Copy;
   const t = copy.store;
   const base = copy.base;
-  const [products, categories, settings] = await Promise.all([getAllActiveProducts(), getCategories(), getStoreSettings()]);
+  const [products, categories, settings, newArrivals] = await Promise.all([
+    getAllActiveProducts(),
+    getCategories(),
+    getStoreSettings(),
+    getNewArrivals(24),
+  ]);
   const label = (key: string) => categoryLabelIn(categories, key, locale);
   const menu = buildMenu(products, categories);
   const onHome = new Set(categories.filter((category) => category.showOnHome).map((category) => category.key));
@@ -115,6 +120,8 @@ export async function HomeView({ locale }: { locale: Locale }) {
       {homeCategories.length > 0 && <CategoryTiles copy={copy} categories={homeCategories} label={label} />}
 
       {deals.length > 0 && <PriceDrops copy={copy} deals={deals.slice(0, DEALS).map(forCard)} total={deals.length} top={Math.round(discountOf(deals[0]) * 100)} />}
+
+      {newArrivals.length > 0 && <NewArrivals copy={copy} products={newArrivals.map(forCard)} />}
 
       {shelf.length > 0 && (
         <section data-reveal className="container-page pt-10 sm:pt-14">
@@ -240,6 +247,17 @@ function Brands({ copy, brands }: { copy: Copy; brands: [string, number][] }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** Newly listed devices: a full product grid under a "New arrivals" heading. */
+function NewArrivals({ copy, products }: { copy: Copy; products: ProductView[] }) {
+  const t = copy.store;
+  return (
+    <section data-reveal className="container-page pt-10 sm:pt-14" aria-labelledby="home-new-arrivals">
+      <SectionTitle id="home-new-arrivals" title={t.newArrivals} />
+      <ShelfGrid copy={copy} products={products} />
     </section>
   );
 }
