@@ -88,7 +88,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
   const label = (key: string) => categoryLabelIn(categories, key, locale);
   const menu = buildMenu(products, categories);
   const onHome = new Set(categories.filter((category) => category.showOnHome).map((category) => category.key));
-  const homeCategories = menu.filter((category) => category.count > 0 && onHome.has(category.key));
+  const homeCategories = menu.filter((category) => onHome.has(category.key));
   const homeSections = categories
     .filter((category) => category.visible && category.showHomeSection)
     .map((category) => ({

@@ -16,7 +16,7 @@ export async function CategoriesView({ locale }: { locale: Locale }) {
   const t = copy.store;
   const base = copy.base;
   const [products, categories] = await Promise.all([getAllActiveProducts(), getCategories()]);
-  const menu = buildMenu(products, categories).filter((category) => category.count > 0);
+  const menu = buildMenu(products, categories);
   const label = (key: string) => categoryLabelIn(categories, key, locale);
   const devices = menu.reduce((sum, category) => sum + category.count, 0);
 

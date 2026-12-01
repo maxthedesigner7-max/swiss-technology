@@ -389,9 +389,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
                   <ChevronRightIcon className="h-4 w-4 text-faint rtl:-scale-x-100" />
                 </Link>
               </li>
-              {menu
-                .filter((category) => category.count > 0)
-                .map((category) => (
+              {menu.map((category) => (
                   <li key={category.key} className="border-t border-line first:border-t-0">
                     <details className="group [&_summary::-webkit-details-marker]:hidden">
                       <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm font-semibold text-ink">

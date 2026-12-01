@@ -38,7 +38,7 @@ export function MegaMenu({ menu }: { menu: MenuCategory[] }) {
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
-  const categories = menu.filter((category) => category.count > 0);
+  const categories = menu;
   const active = categories.find((category) => category.key === activeKey) ?? categories[0];
 
   const schedule = (next: boolean) => {

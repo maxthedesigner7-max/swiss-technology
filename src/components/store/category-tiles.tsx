@@ -75,7 +75,10 @@ export function CategoryTileGrid({
                   {label(category.key)}
                 </span>
                 <span className="mt-0.5 block text-xs leading-snug text-muted">
-                  <span className={page ? undefined : "hidden sm:inline"}>{devicesLabel(t, category.count)} · </span>
+                  <span className={page ? undefined : "hidden sm:inline"}>
+                    {devicesLabel(t, category.count)}
+                    {category.fromPrice !== null ? " · " : ""}
+                  </span>
                   {category.fromPrice !== null && fill(t.fromPrice, { price: formatAED(category.fromPrice) })}
                 </span>
                 {page && description && (
