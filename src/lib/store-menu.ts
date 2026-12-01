@@ -20,6 +20,14 @@ export type ProductLite = {
 
 export type MenuCategory = {
   key: string;
+  /** Optional custom icon key from Admin → Categories. */
+  icon?: string | null;
+  /** Optional short badge (English / Arabic). */
+  badge?: string | null;
+  badgeAr?: string | null;
+  /** Optional custom description (English / Arabic). */
+  description?: string | null;
+  descriptionAr?: string | null;
   /** Devices in this category that can be bought. */
   count: number;
   /** Lowest price in the category, or null when it is empty. */
@@ -72,6 +80,11 @@ export function buildMenu(products: ProductView[], categories: CategoryInfo[]): 
       const items = products.filter((product) => product.category === category.key && product.stock > 0);
       return {
         key: category.key,
+        icon: category.icon ?? null,
+        badge: category.badge ?? null,
+        badgeAr: category.badgeAr ?? null,
+        description: category.description ?? null,
+        descriptionAr: category.descriptionAr ?? null,
         count: items.length,
         fromPrice: items.length ? Math.min(...items.map((product) => product.price)) : null,
         image: category.image || items.find((product) => product.images.length > 0)?.images[0] || null,

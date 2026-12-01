@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-icons";
-import { categoryIcon, CloseIcon, FilterIcon, GridIcon, PackageIcon, WhatsAppIcon } from "@/components/icons";
+import { CategoryGlyph, categoryIcon, CloseIcon, FilterIcon, GridIcon, PackageIcon, WhatsAppIcon } from "@/components/icons";
 import { ProductCard } from "@/components/product-card";
 import { FilterDrawer } from "@/components/shop/filter-drawer";
 import { activeChips, FilterPanel } from "@/components/shop/filter-panel";
@@ -22,7 +22,7 @@ import {
   type ShopSearchParams,
 } from "@/lib/shop-filters";
 import { getVisibleCategories } from "@/lib/categories";
-import { categoryLabelIn } from "@/lib/category-list";
+import { categoryBadgeIn, categoryDescriptionIn, categoryLabelIn } from "@/lib/category-list";
 import { formatAED } from "@/lib/format";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { absoluteUrl } from "@/lib/seo";
@@ -91,9 +91,13 @@ export async function ShopView({
     },
   ];
   const fromPrice = available.length ? Math.min(...available.map((product) => product.price)) : null;
+  const activeCategory = filters.category ? categories.find((entry) => entry.key === filters.category) : undefined;
+  const customDescription = filters.category ? categoryDescriptionIn(categories, filters.category, locale) : null;
+  const categoryBadge = filters.category ? categoryBadgeIn(categories, filters.category, locale) : null;
   const intro =
     categoryPage && filters.category
-      ? (available.length ? t.categoryIntro : t.categoryIntroEmpty)
+      ? customDescription ??
+        (available.length ? t.categoryIntro : t.categoryIntroEmpty)
           .replaceAll("{name}", heading)
           .replace("{n}", String(available.length))
           .replace("{price}", fromPrice === null ? "" : formatAED(fromPrice))
@@ -139,8 +143,20 @@ export async function ShopView({
             </>
           )}
         </nav>
-        <h1 className="text-2xl font-normal text-ink max-sm:pt-4 sm:mt-3 sm:text-[28px]">
-          {heading} <span className="text-faint">({available.length})</span>
+        <h1 className="flex flex-wrap items-center gap-2.5 text-2xl font-normal text-ink max-sm:pt-4 sm:mt-3 sm:text-[28px]">
+          {categoryPage && activeCategory && (
+            <span className="icon-tile icon-tile-fill h-9 w-9 shrink-0">
+              <CategoryGlyph categoryKey={activeCategory.key} name={activeCategory.name} icon={activeCategory.icon} className="h-4 w-4" />
+            </span>
+          )}
+          <span>
+            {heading} <span className="text-faint">({available.length})</span>
+          </span>
+          {categoryPage && categoryBadge && (
+            <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-bold text-brand">
+              {categoryBadge}
+            </span>
+          )}
         </h1>
         {intro ? (
           <p className="mt-1 max-w-3xl text-sm text-muted">{intro}</p>
@@ -181,8 +197,9 @@ export async function ShopView({
                 }`}
               >
                 {(() => {
+                  const match = category.key ? categories.find((entry) => entry.key === category.key) : undefined;
                   const Icon = category.key
-                    ? categoryIcon(category.key, categories.find((entry) => entry.key === category.key)?.name ?? "")
+                    ? categoryIcon(category.key, match?.name ?? "", match?.icon)
                     : GridIcon;
                   return <Icon className={`h-4 w-4 ${on ? "text-white" : "text-brand"}`} />;
                 })()}

@@ -1,6 +1,6 @@
-import { categoryHref } from "@/lib/category-list";
 import Link from "next/link";
 import {
+  CategoryGlyph,
   ChevronRightIcon,
   ClockIcon,
   ExternalLinkIcon,
@@ -19,7 +19,13 @@ import { TrustStrip } from "@/components/store/trust-strip";
 import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
 import { BrandLogo } from "@/components/brand-icons";
 import { getCategories } from "@/lib/categories";
-import { categoryLabelIn } from "@/lib/category-list";
+import {
+  categoryBadgeIn,
+  categoryDescriptionIn,
+  categoryHref,
+  categoryLabelIn,
+  type CategoryInfo,
+} from "@/lib/category-list";
 import { storeStatus } from "@/lib/opening-hours";
 import { getAllActiveProducts, getNewArrivals, type ProductView } from "@/lib/queries";
 import { getStoreSettings } from "@/lib/settings";
@@ -83,6 +89,16 @@ export async function HomeView({ locale }: { locale: Locale }) {
   const menu = buildMenu(products, categories);
   const onHome = new Set(categories.filter((category) => category.showOnHome).map((category) => category.key));
   const homeCategories = menu.filter((category) => category.count > 0 && onHome.has(category.key));
+  const homeSections = categories
+    .filter((category) => category.visible && category.showHomeSection)
+    .map((category) => ({
+      category,
+      products: showcase(
+        products.filter((product) => product.category === category.key),
+        category.homeLimit ?? 8,
+      ),
+    }))
+    .filter((entry) => entry.products.length > 0);
 
   const inStock = products.filter((product) => product.stock > 0);
   const deals = inStock.filter((product) => discountOf(product) > 0).sort((a, b) => discountOf(b) - discountOf(a));
@@ -134,6 +150,16 @@ export async function HomeView({ locale }: { locale: Locale }) {
           />
         </section>
       )}
+
+      {homeSections.map(({ category, products: sectionProducts }) => (
+        <CategorySection
+          key={category.key}
+          copy={copy}
+          category={category}
+          categories={categories}
+          products={sectionProducts.map(forCard)}
+        />
+      ))}
 
       {brands.length > 0 && <Brands copy={copy} brands={brands} />}
 
@@ -216,6 +242,53 @@ function PriceDrops({ copy, deals, total, top }: { copy: Copy; deals: ProductVie
           </Rail>
         </div>
       </div>
+    </section>
+  );
+}
+
+/** Dedicated category section enabled from Admin → Categories ("Show own section on home page"). */
+function CategorySection({
+  copy,
+  category,
+  categories,
+  products,
+}: {
+  copy: Copy;
+  category: CategoryInfo;
+  categories: CategoryInfo[];
+  products: ProductView[];
+}) {
+  const t = copy.store;
+  const title = categoryLabelIn(categories, category.key, copy.locale);
+  const description = categoryDescriptionIn(categories, category.key, copy.locale);
+  const badge = categoryBadgeIn(categories, category.key, copy.locale);
+  const href = categoryHref(copy.base, category.key);
+
+  return (
+    <section data-reveal className="container-page pt-10 sm:pt-14" aria-labelledby={`home-cat-${category.key}`}>
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="icon-tile icon-tile-fill h-9 w-9 shrink-0">
+              <CategoryGlyph categoryKey={category.key} name={category.name} icon={category.icon} className="h-4 w-4" />
+            </span>
+            <h2 id={`home-cat-${category.key}`} className="store-title">
+              {title}
+            </h2>
+            {badge && (
+              <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-bold text-brand">
+                {badge}
+              </span>
+            )}
+          </div>
+          {description && <p className="mt-1.5 max-w-2xl text-sm text-muted">{description}</p>}
+        </div>
+        <Link prefetch={false} href={href} className="group inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand hover:underline">
+          {fill(t.shopAllIn, { category: title })}
+          <ChevronRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
+        </Link>
+      </div>
+      <ShelfGrid copy={copy} products={products} />
     </section>
   );
 }

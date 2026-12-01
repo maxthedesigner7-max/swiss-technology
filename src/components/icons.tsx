@@ -687,15 +687,92 @@ export function PlayIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-export function categoryIcon(key: string, name = ""): (props: IconProps) => React.ReactElement {
+export function PlugIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <path d="M12 22v-5" />
+      <path d="M9 8V2M15 8V2" />
+      <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" />
+    </Stroke>
+  );
+}
+
+export function CableIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <path d="M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1" />
+      <path d="M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9" />
+      <path d="M21 21v-2h-4" />
+      <path d="M3 5h4V3" />
+      <path d="M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3" />
+    </Stroke>
+  );
+}
+
+export function KeyboardIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <Stroke className={className}>
+      <rect x="2" y="6" width="20" height="12" rx="2" />
+      <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6" />
+    </Stroke>
+  );
+}
+
+export const CATEGORY_ICON_COMPONENTS: Record<string, (props: IconProps) => React.ReactElement> = {
+  smartphone: SmartphoneIcon,
+  tablet: TabletIcon,
+  laptop: LaptopIcon,
+  monitor: MonitorIcon,
+  keyboard: KeyboardIcon,
+  charger: PlugIcon,
+  cable: CableIcon,
+  parts: ChipIcon,
+  memory: MemoryIcon,
+  storage: HardDriveIcon,
+  watch: WatchIcon,
+  headphones: HeadphonesIcon,
+  gamepad: GamepadIcon,
+  camera: CameraIcon,
+  boxes: BoxesIcon,
+  package: PackageIcon,
+  tag: TagIcon,
+  sparkles: SparkleIcon,
+  grid: GridIcon,
+};
+
+export function categoryIcon(key: string, name = "", icon?: string | null): (props: IconProps) => React.ReactElement {
+  if (icon && icon in CATEGORY_ICON_COMPONENTS) {
+    return CATEGORY_ICON_COMPONENTS[icon];
+  }
   const text = `${key} ${name}`.toLowerCase();
   if (/(ipad|tablet)/.test(text)) return TabletIcon;
-  if (/(iphone|phone|android|mobile)/.test(text)) return SmartphoneIcon;
+  if (/(iphone|phone|android|mobile)/.test(text) && !/(part|repair|screen|battery)/.test(text)) return SmartphoneIcon;
   if (/(laptop|macbook|notebook)/.test(text)) return LaptopIcon;
-  if (/(desktop|pc|monitor|imac|computer)/.test(text)) return MonitorIcon;
+  if (/(desktop|pc|monitor|display|imac|computer)/.test(text) && !/accessor/.test(text)) return MonitorIcon;
   if (/(watch|wearable)/.test(text)) return WatchIcon;
+  if (/(charger|charging|power|adapter|magsafe|watt)/.test(text)) return PlugIcon;
+  if (/(cable|cord|usb|hdmi|lightning)/.test(text)) return CableIcon;
+  if (/(part|repair|screen|replacement|spare|motherboard|chip)/.test(text)) return ChipIcon;
+  if (/(keyboard|mouse|peripheral|dock|hub|stand)/.test(text)) return KeyboardIcon;
+  if (/(ram|memory)/.test(text)) return MemoryIcon;
+  if (/(storage|ssd|hdd|nvme|drive)/.test(text)) return HardDriveIcon;
   if (/(access|audio|headphone|earbud|airpod|speaker)/.test(text)) return HeadphonesIcon;
   if (/(gam|console|playstation|xbox)/.test(text)) return GamepadIcon;
   if (/(camera|photo)/.test(text)) return CameraIcon;
   return GridIcon;
+}
+
+export function CategoryGlyph({
+  categoryKey,
+  name = "",
+  icon,
+  className = "h-5 w-5",
+}: {
+  categoryKey: string;
+  name?: string;
+  icon?: string | null;
+  className?: string;
+}) {
+  const renderIcon = categoryIcon(categoryKey, name, icon);
+  return renderIcon({ className });
 }

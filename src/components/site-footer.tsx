@@ -100,7 +100,10 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
       <div className={`container-page grid grid-cols-1 py-4 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-[1fr_1fr_1fr_1.15fr_1.35fr] ${onHome ? "sm:py-7" : "sm:py-10"}`}>
         <FooterGroup title={copy.footer.shop}>
           <ul>
-            {categories.slice(0, 6).map((category) => (
+            {categories
+              .filter((category) => category.showInFooter !== false)
+              .slice(0, 10)
+              .map((category) => (
               <li key={category.key}>
                 <Link prefetch={false} href={categoryHref(base, category.key)} className={link}>
                   {categoryLabel(category.key)}

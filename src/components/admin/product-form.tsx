@@ -176,9 +176,14 @@ export function ProductForm({ product, categories }: { product?: ProductFormValu
                 </datalist>
               </div>
               <div>
-                <label className="label" htmlFor="category">
-                  Category
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="label" htmlFor="category">
+                    Category
+                  </label>
+                  <Link href="/admin/categories" className="mb-1.5 text-[11px] font-semibold text-brand hover:underline">
+                    Manage sections →
+                  </Link>
+                </div>
                 <select
                   id="category"
                   name="category"

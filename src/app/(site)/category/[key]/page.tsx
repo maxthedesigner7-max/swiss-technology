@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ShopView } from "@/components/shop/shop-view";
 import { dictionaries } from "@/i18n/copy";
 import { getVisibleCategories } from "@/lib/categories";
-import { categoryLabelIn } from "@/lib/category-list";
+import { categoryDescriptionIn, categoryLabelIn } from "@/lib/category-list";
 import { getAllActiveProducts } from "@/lib/queries";
 import { alternatesFor, clipText } from "@/lib/seo";
 import type { ShopSearchParams } from "@/lib/shop-filters";
@@ -21,11 +21,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const name = categoryLabelIn(categories, key, "en");
   const available = (await getAllActiveProducts()).filter((product) => product.category === key && product.stock > 0);
   const from = available.length ? formatAED(Math.min(...available.map((product) => product.price))) : "";
+  const customDescription = categoryDescriptionIn(categories, key, "en");
   const description = clipText(
-    (available.length ? t.categoryIntro : t.categoryIntroEmpty)
-      .replaceAll("{name}", name)
-      .replace("{n}", String(available.length))
-      .replace("{price}", from),
+    customDescription ??
+      (available.length ? t.categoryIntro : t.categoryIntroEmpty)
+        .replaceAll("{name}", name)
+        .replace("{n}", String(available.length))
+        .replace("{price}", from),
   );
   return {
     title: t.categoryTitle.replace("{name}", name),

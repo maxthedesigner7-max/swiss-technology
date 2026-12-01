@@ -74,7 +74,10 @@ export function HeaderSearch({ menu, className = "" }: { menu: MenuCategory[]; c
   const pathname = usePathname();
   const categoryLabel = useCategoryLabel();
   const allCategories = useCategories();
-  const iconFor = (key: string) => categoryIcon(key, allCategories.find((category) => category.key === key)?.name ?? "");
+  const iconFor = (key: string) => {
+    const match = allCategories.find((category) => category.key === key);
+    return categoryIcon(key, match?.name ?? "", match?.icon);
+  };
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const timer = useRef<number | undefined>(undefined);

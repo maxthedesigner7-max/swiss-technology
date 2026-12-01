@@ -98,7 +98,8 @@ export function MegaMenu({ menu }: { menu: MenuCategory[] }) {
               </li>
               {categories.map((category) => {
                 const on = category.key === active.key;
-                const Icon = categoryIcon(category.key, englishName(category.key));
+                const Icon = categoryIcon(category.key, englishName(category.key), category.icon);
+                const badge = copy.locale === "ar" ? category.badgeAr || category.badge : category.badge;
                 return (
                   <li key={category.key}>
                     <Link prefetch={false}
@@ -109,13 +110,18 @@ export function MegaMenu({ menu }: { menu: MenuCategory[] }) {
                         on ? "bg-brand/5 ps-2 text-brand" : "text-ink hover:text-brand"
                       }`}
                     >
-                      <span className="flex items-center gap-2.5">
-                        <span className="icon-tile icon-tile-fill h-8 w-8" aria-current={on}>
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span className="icon-tile icon-tile-fill h-8 w-8 shrink-0" aria-current={on}>
                           <Icon className="h-4 w-4" />
                         </span>
-                        <span className={on ? "underline decoration-2 underline-offset-[6px]" : ""}>{categoryLabel(category.key)}</span>
+                        <span className={`truncate ${on ? "underline decoration-2 underline-offset-[6px]" : ""}`}>{categoryLabel(category.key)}</span>
+                        {badge && (
+                          <span className="shrink-0 rounded-full bg-brand/10 px-1.5 py-0.5 text-[10px] font-bold normal-case tracking-normal text-brand">
+                            {badge}
+                          </span>
+                        )}
                       </span>
-                      <span className="text-xs font-medium text-faint">{category.count}</span>
+                      <span className="shrink-0 text-xs font-medium text-faint">{category.count}</span>
                     </Link>
                   </li>
                 );

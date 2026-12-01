@@ -1,4 +1,4 @@
-import { categoryHref } from "@/lib/category-list";
+import { categoryHref, categoryLabelIn } from "@/lib/category-list";
 import Link from "next/link";
 import {
   AwardIcon,
@@ -32,7 +32,7 @@ import { Rail } from "@/components/store/rail";
 import { BatteryMeter, ConditionNote } from "@/components/storefront-sections";
 import { WishlistButton } from "@/components/wishlist-button";
 import { dictionaries, type Copy, type Locale } from "@/i18n/copy";
-import { categoryLabeler } from "@/lib/categories";
+import { getCategories } from "@/lib/categories";
 import { formatAED, ltr } from "@/lib/format";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { getRelatedProducts, type ProductView } from "@/lib/queries";
@@ -174,14 +174,14 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
   const copy = dictionaries[locale];
   const l = LABELS[locale];
   const base = copy.base;
-  const [related, settings, categoryLabel] = await Promise.all([
+  const [related, settings, categories] = await Promise.all([
     getRelatedProducts(product.category, product.id, 10),
     getStoreSettings(),
-    categoryLabeler(locale),
+    getCategories(),
   ]);
 
   const ar = locale === "ar";
-  const category = categoryLabel(product.category);
+  const category = categoryLabelIn(categories, product.category, locale);
   const condition = (copy.conditions as Record<string, string>)[product.condition] ?? product.condition;
   // Arabic copy when the catalogue has it, English otherwise.
   const description = (ar && product.descriptionAr) || product.description;
@@ -194,10 +194,11 @@ export async function ProductDetailView({ product, locale }: { product: ProductV
   const whatsappHref = whatsappLink(productWhatsAppMessage(product.name, product.price));
 
   type SpecIcon = (props: { className?: string }) => React.ReactElement;
+  const categoryInfo = categories.find((entry) => entry.key === product.category);
   const specs = (
     [
       [l.spec.brand, product.brand, TagIcon],
-      [l.spec.category, category, categoryIcon(product.category)],
+      [l.spec.category, category, categoryIcon(product.category, categoryInfo?.name ?? "", categoryInfo?.icon)],
       [l.spec.processor, product.processor, ChipIcon],
       [l.spec.ram, product.ram, MemoryIcon],
       [l.spec.storage, product.storage, HardDriveIcon],

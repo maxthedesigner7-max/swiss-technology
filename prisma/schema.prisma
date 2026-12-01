@@ -418,16 +418,24 @@ model RateLimitBucket {
 
 // Shop categories, managed in Admin → Categories. Product.category holds `key`.
 model Category {
-  id         String   @id @default(cuid())
-  key        String   @unique // URL slug, e.g. "laptops"; fixed once created
-  name       String
-  nameAr     String?
-  sortOrder  Int      @default(0)
-  visible    Boolean  @default(true) // shown in the shop filters and footer
-  showOnHome Boolean  @default(true) // shown as a tile on the home page
-  image      String? // optional tile photo; otherwise the newest product photo
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id              String   @id @default(cuid())
+  key             String   @unique // URL slug, e.g. "laptops"
+  name            String
+  nameAr          String?
+  icon            String?  // optional icon key; null auto-picks from key/name
+  description     String?  // optional section intro (English)
+  descriptionAr   String?  // optional section intro (Arabic)
+  badge           String?  // optional short tag, e.g. "New", "Popular"
+  badgeAr         String?
+  sortOrder       Int      @default(0)
+  visible         Boolean  @default(true) // shown in shop filters, menus & category pages
+  showOnHome      Boolean  @default(true) // shown as a tile on the home page
+  showInFooter    Boolean  @default(true) // shown in the storefront footer
+  showHomeSection Boolean  @default(false) // shown as its own product section on the home page
+  homeLimit       Int      @default(8) // max products in its dedicated home page section
+  image           String?  // optional tile photo; otherwise the newest product photo
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   @@index([sortOrder])
 }

@@ -20,20 +20,39 @@ export const getCategories = cache(async (): Promise<CategoryInfo[]> => {
         DEFAULT_CATEGORIES.map((category, index) =>
           prisma.category.upsert({
             where: { key: category.key },
-            create: { ...category, sortOrder: index },
+            create: {
+              key: category.key,
+              name: category.name,
+              nameAr: category.nameAr,
+              visible: category.visible,
+              showOnHome: category.showOnHome,
+              showInFooter: category.showInFooter ?? true,
+              showHomeSection: category.showHomeSection ?? false,
+              homeLimit: category.homeLimit ?? 8,
+              image: category.image,
+              sortOrder: index,
+            },
             update: {},
           }),
         ),
       );
       rows = await prisma.category.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
     }
-    return rows.map(({ key, name, nameAr, visible, showOnHome, image }) => ({
-      key,
-      name,
-      nameAr,
-      visible,
-      showOnHome,
-      image,
+    return rows.map((row) => ({
+      key: row.key,
+      name: row.name,
+      nameAr: row.nameAr,
+      icon: row.icon,
+      description: row.description,
+      descriptionAr: row.descriptionAr,
+      badge: row.badge,
+      badgeAr: row.badgeAr,
+      visible: row.visible,
+      showOnHome: row.showOnHome,
+      showInFooter: row.showInFooter,
+      showHomeSection: row.showHomeSection,
+      homeLimit: row.homeLimit,
+      image: row.image,
     }));
   } catch (error) {
     console.error("[categories] falling back to defaults", error);

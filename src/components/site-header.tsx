@@ -397,7 +397,7 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
                       <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm font-semibold text-ink">
                         <span className="flex items-center gap-3">
                           {(() => {
-                            const Icon = categoryIcon(category.key, englishName(category.key));
+                            const Icon = categoryIcon(category.key, englishName(category.key), category.icon);
                             return (
                               <span className="icon-tile h-9 w-9">
                                 <Icon className="h-[18px] w-[18px]" />
