@@ -44,6 +44,7 @@ import { buildMenu, discountOf, showcase, type MenuCategory } from "@/lib/store-
 /** Cards per shelf tab: multiple rows on a laptop; phones show the first twelve (3 × 4). */
 const SHELF = 30;
 const DEALS = 32;
+const NEW_ARRIVALS = 6;
 const BRANDS = 20;
 
 function fill(template: string, values: Record<string, string | number>): string {
@@ -83,7 +84,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
     getAllActiveProducts(),
     getCategories(),
     getStoreSettings(),
-    getNewArrivals(24),
+    getNewArrivals(NEW_ARRIVALS),
   ]);
   const label = (key: string) => categoryLabelIn(categories, key, locale);
   const menu = buildMenu(products, categories);
