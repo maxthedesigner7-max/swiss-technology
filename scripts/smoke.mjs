@@ -61,7 +61,7 @@ check("Arabic link preview is in Arabic", meta(arabic.text, "og:locale") === "ar
 const arabicTitle = arabic.text.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
 check("Arabic home title names the shop once", arabicTitle.split("Swiss Technology").length === 2, arabicTitle);
 
-for (const path of ["/shop", "/ar/shop", "/about", "/contact", "/faq", "/track", "/account/login"]) {
+for (const path of ["/shop", "/ar/shop", "/about", "/contact", "/faq", "/account/login"]) {
   const page = await get(path);
   check(`${path} answers 200`, page.status === 200, `got ${page.status}`);
 }

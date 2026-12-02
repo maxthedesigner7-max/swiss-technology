@@ -69,7 +69,7 @@ export function ClaimOrderForm({ defaultPhone }: { defaultPhone: string }) {
       </div>
       <div>
         <label className="label" htmlFor="claim-phone">
-          {copy.track.phone}
+          {copy.locale === "ar" ? "رقم الجوال" : "Mobile number"}
         </label>
         <input
           id="claim-phone"

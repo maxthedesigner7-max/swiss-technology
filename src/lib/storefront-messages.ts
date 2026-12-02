@@ -77,10 +77,6 @@ const en = {
   percentOff: (percent: string) => `${percent}% off`,
   amountOff: (amount: number) => `${aed(amount)} off`,
 
-  // Order tracking
-  trackMissing: "Please enter your order reference and mobile number.",
-  trackNotFound: "We couldn't find an order with that reference and mobile number. Please check both and try again.",
-
   // Bulk orders
   bulkProductsRequired: "Please tell us which products you need.",
   bulkQuantityInvalid: "Please enter a quantity of 2 or more.",
@@ -149,9 +145,6 @@ const ar: StorefrontMessages = {
   freeDelivery: "توصيل مجاني",
   percentOff: (percent) => `خصم ${percent}%`,
   amountOff: (amount) => `خصم ${aed(amount)}`,
-
-  trackMissing: "يرجى إدخال رقم مرجع الطلب ورقم الجوال.",
-  trackNotFound: "لم نجد طلبًا بهذا المرجع ورقم الجوال. يرجى التحقق منهما والمحاولة مرة أخرى.",
 
   bulkProductsRequired: "يرجى إخبارنا بالمنتجات التي تحتاجها.",
   bulkQuantityInvalid: "يرجى إدخال كمية من 2 فأكثر.",

@@ -46,7 +46,7 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
 
   const heading = "text-sm font-bold text-ink";
   const link = "block py-2.5 text-sm text-ink-soft transition hover:text-brand sm:py-[5px]";
-  const moreHrefs = [`${base}/bulk-orders`, `${base}/track`, MAPS_DIRECTIONS_URL];
+  const moreHrefs = [`${base}/bulk-orders`, MAPS_DIRECTIONS_URL];
   const onHome = pathname === `${base}/` || pathname === base || pathname === "/";
 
   // Cart and checkout: one quiet line, so the order stays the only thing on the page.
@@ -125,11 +125,6 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
 
         <FooterGroup title={t.customerCare}>
           <ul>
-            <li>
-              <Link prefetch={false} href={`${base}/track`} className={link}>
-                {copy.nav.track}
-              </Link>
-            </li>
             <li>
               <Link prefetch={false} href={`${base}/bulk-orders`} className={link}>
                 {t.bulkOrders}
@@ -249,7 +244,7 @@ export function SiteFooter({ payments = ["pay-in-store"] }: { payments?: string[
       {/* More from us (shown on subpages; omitted on home to avoid duplicating the Store Visit card right above) */}
       {!onHome && (
         <div className="border-y border-rule bg-surface">
-          <div className="container-page grid gap-6 py-6 lg:grid-cols-[0.8fr_1fr_1fr_1fr] lg:items-start">
+          <div className="container-page grid gap-6 py-6 lg:grid-cols-[0.8fr_1fr_1fr] lg:items-start">
             <p className="text-lg text-ink">{t.moreTitle}</p>
             {t.moreItems.map((item, index) => {
               const href = moreHrefs[index] ?? `${base}/`;

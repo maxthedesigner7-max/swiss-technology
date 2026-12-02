@@ -1,5 +1,4 @@
 import Image from "@/components/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckIcon, WhatsAppIcon } from "@/components/icons";
 import { PrintReceiptButton } from "@/components/print-receipt-button";
@@ -23,8 +22,7 @@ function formatOrderDate(date: Date, locale: Locale): string {
 
 /**
  * The customer's own order page: live status, the receipt, and a button to
- * save it as a PDF. Reached by the private link from checkout / email, or via
- * the Track order page.
+ * save it as a PDF. Reached by the private link from checkout / email.
  */
 export async function OrderReceipt({
   reference,
@@ -70,7 +68,6 @@ export async function OrderReceipt({
 
   const copy = dictionaries[locale];
   const t = copy.receipt;
-  const base = copy.base;
   const tracking = orderTracking(order);
   const unitCount = order.items.reduce((sum, item) => sum + item.qty, 0);
   const paymentMethods = t.paymentMethods as Record<string, string>;
@@ -277,9 +274,6 @@ export async function OrderReceipt({
             <WhatsAppIcon className="h-[18px] w-[18px]" />
             {t.askOnWhatsapp}
           </a>
-          <Link href={`${base}/track`} className="btn btn-outline flex-1">
-            {t.trackAnother}
-          </Link>
         </div>
         <p className="mt-3 text-center text-xs text-muted print:hidden">{t.downloadHint}</p>
       </div>

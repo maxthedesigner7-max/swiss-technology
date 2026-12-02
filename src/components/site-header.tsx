@@ -21,10 +21,8 @@ import {
   MapPinIcon,
   MenuIcon,
   MessageIcon,
-  PackageIcon,
   PhoneIcon,
   SparkleIcon,
-  TruckIcon,
   UserIcon,
   WhatsAppIcon,
 } from "@/components/icons";
@@ -47,7 +45,7 @@ function fill(template: string, values: Record<string, string | number>): string
 /**
  * The storefront's top, laid out like a big electronics retailer:
  *  1. a sticky brand-coloured bar — logo, a large search with instant
- *     results, language, order tracking, wishlist and cart;
+ *     results, language, account, wishlist and cart;
  *  2. a white category strip — "Shop by Category" mega menu, quick links and
  *     the store location (desktop);
  *  3. a slim notice under it.
@@ -185,7 +183,6 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
     { href: `${base}/shop?deals=1&sort=discount`, label: t.deals, icon: FlameIcon, hot: true },
     { href: `${base}/shop`, label: t.newArrivals, icon: SparkleIcon },
     { href: `${base}/bulk-orders`, label: t.bulkOrders, icon: BoxesIcon },
-    { href: `${base}/track`, label: copy.nav.track, icon: TruckIcon },
     { href: `${base}/about`, label: copy.nav.about, icon: InfoIcon },
     { href: `${base}/contact`, label: copy.nav.contact, icon: HeadsetIcon },
   ];
@@ -238,14 +235,6 @@ export function SiteHeader({ menu }: { menu: MenuCategory[] }) {
                 className="hidden items-center gap-1.5 text-sm font-bold hover:underline lg:flex"
               >
                 {copy.otherLanguageName}
-              </Link>
-
-              <Link prefetch={false}
-                href={`${base}/track`}
-                className="hidden items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] hover:underline lg:flex rtl:tracking-normal"
-              >
-                <PackageIcon className="h-6 w-6" />
-                {copy.nav.track}
               </Link>
 
               <Link prefetch={false}

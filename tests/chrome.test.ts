@@ -20,7 +20,7 @@ describe("page frames", () => {
   });
 
   it("shows the bottom bar except on product, cart and checkout pages", () => {
-    for (const path of ["/", "/shop", "/category/ipad", "/account", "/ar", "/ar/shop", "/track"]) expect(showsBottomBar(path)).toBe(true);
+    for (const path of ["/", "/shop", "/category/ipad", "/account", "/ar", "/ar/shop", "/about"]) expect(showsBottomBar(path)).toBe(true);
     for (const path of ["/products/iphone-15", "/ar/products/iphone-15", "/cart", "/checkout", "/ar/cart"]) expect(showsBottomBar(path)).toBe(false);
   });
 });
